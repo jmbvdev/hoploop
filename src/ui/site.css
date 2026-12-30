@@ -142,7 +142,9 @@ header nav :where(button:last-child) {
 .secondary {
 	background: transparent;
 }
-main:focus-visible {outline:none}
+main:focus-visible {
+	outline: none;
+}
 :focus-visible {
 	outline: 3px solid #ac3d12;
 	outline-offset: 4px;
@@ -260,7 +262,9 @@ small,
 	font-size: 10px;
 }
 .stamp b {
-	font: bold 2rem Georgia, serif;
+	font:
+		bold 2rem Georgia,
+		serif;
 }
 .sample,
 .hero + section {

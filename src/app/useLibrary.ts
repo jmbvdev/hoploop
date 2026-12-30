@@ -24,13 +24,16 @@ export function useLibrary(space: string, signed: boolean, online: boolean) {
 	const busy = useRef(false),
 		latest = useRef(entries),
 		alive = useRef(true);
-	const replace=useCallback((rows: Entry[]) => {
-		if (!alive.current) return;
-		latest.current = rows;
-		set(rows);
-		if (!write(storage, rows))
-			say("Offline storage failed. Export before closing.");
-	},[storage])
+	const replace = useCallback(
+		(rows: Entry[]) => {
+			if (!alive.current) return;
+			latest.current = rows;
+			set(rows);
+			if (!write(storage, rows))
+				say("Offline storage failed. Export before closing.");
+		},
+		[storage],
+	);
 	function save(trip: Adventure) {
 		const rest = latest.current.filter((e) => e.trip.uid !== trip.uid);
 		replace([

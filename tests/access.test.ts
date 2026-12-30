@@ -97,13 +97,7 @@ test("signed sandbox events reject forgery, duplicates, live events and expired 
 	};
 	const send = (b: unknown) => {
 		const raw = JSON.stringify(b);
-		return accept(
-			s,
-			raw,
-			`t=${t},v1=${sign(raw, t, secret)}`,
-			secret,
-			now,
-		);
+		return accept(s, raw, `t=${t},v1=${sign(raw, t, secret)}`, secret, now);
 	};
 	assert.throws(() => accept(s, "{}", "", secret, now));
 	assert.throws(() => send({ ...body, livemode: true }));
