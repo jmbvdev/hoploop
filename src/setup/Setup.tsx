@@ -1,3 +1,4 @@
+import { hints as extractHints } from "./hints.ts";
 import { useState, useRef, useEffect } from "react";
 import { type Brief, sample, briefSchema, clock } from "../travel/brief.ts";
 import type { Suggestion } from "../travel/ai.ts";
@@ -145,6 +146,10 @@ export function Setup({
 		}
 	}
 	async function extract() {
+		if (!session?.ai) {
+			show(extractHints(text));
+			return;
+		}
 		wait(true);
 		say("");
 		try {
@@ -243,8 +248,11 @@ export function Setup({
 								name="request"
 								value={text}
 								maxLength={500}
-								onChange={(e) => edit(e.target.value)}
-								placeholder="Budapest on 15 January 2027, €40 for museums and architecture…"
+								onChange={(e) => {
+									edit(e.target.value);
+									show(null);
+								}}
+								placeholder="Budapest on 2027-01-15, €40 for museums and architecture…"
 							/>
 						</label>
 						<div className="row">
@@ -257,20 +265,20 @@ export function Setup({
 							)}
 							<button
 								type="button"
-								disabled={!session?.ai || loading || text.length < 5}
+								disabled={loading || text.length < 5}
 								onClick={extract}
 							>
 								{loading
 									? "Reading…"
 									: session?.ai
 										? "Suggest fields"
-										: "Local AI off"}
+										: "Suggest fields without AI"}
 							</button>
 						</div>
 						{!session?.ai && (
 							<p>
-								Use your text as a reference while filling in the guide. It
-								stays in this screen.
+								Basic keyword matching · use YYYY-MM-DD dates. Your text stays
+								in this screen.
 							</p>
 						)}
 						{suggestions && (
