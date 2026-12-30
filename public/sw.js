@@ -1,0 +1,41 @@
+// Cache only the public, versioned application shell. Never cache API responses.
+const version = "hoploop-shell-v1";
+self.addEventListener("install", (event) =>
+	event.waitUntil(
+		(async () => {
+			const response = await fetch("/", { cache: "reload" });
+			if (!response.ok) throw Error("Shell unavailable");
+			const html = await response.clone().text();
+			const assets = [
+				...html.matchAll(/(?:src|href)="(\/assets\/[\w.-]+)"/g),
+			].map((m) => m[1]);
+			const cache = await caches.open(version);
+			await cache.addAll([...assets, "/mark.svg", "/budapest.svg"]);
+			await cache.put("/", response);
+		})(),
+	),
+);
+self.addEventListener("activate", (event) =>
+	event.waitUntil(
+		(async () => {
+			for (const key of await caches.keys())
+				if (key.startsWith("hoploop-shell-") && key !== version)
+					await caches.delete(key);
+			await self.clients.claim();
+		})(),
+	),
+);
+self.addEventListener("fetch", (event) => {
+	const url = new URL(event.request.url);
+	if (
+		event.request.method !== "GET" ||
+		url.origin !== location.origin ||
+		url.pathname.startsWith("/api/")
+	)
+		return;
+	event.respondWith(
+		fetch(event.request).catch(
+			async () => (await caches.match(event.request)) || Response.error(),
+		),
+	);
+});
