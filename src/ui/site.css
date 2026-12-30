@@ -55,32 +55,6 @@ footer {
 	margin-top: 54px;
 	font-size: 0.9rem;
 }
-footer details {
-	margin: 0;
-	border: none;
-	padding: 0;
-}
-footer button,
-header button {
-	border: none;
-	background: none;
-	padding: 10px;
-	font-size: 0.94rem;
-}
-footer button {
-	text-decoration: underline;
-}
-.brand {
-	font-size: 2rem;
-	font-weight: 850;
-	letter-spacing: -0.07em;
-	padding: 0;
-	gap: 9px;
-}
-header nav button:last-child {
-	border: 1.5px solid var(--ink);
-	padding: 9px 22px;
-}
 button,
 input,
 textarea,
@@ -109,7 +83,17 @@ button {
 		background 0.16s,
 		transform 0.16s;
 }
-button:hover:not(:disabled),
+footer button,
+header button {
+	border: none;
+	background: none;
+	padding: 10px;
+	font-size: 0.94rem;
+}
+footer button {
+	text-decoration: underline;
+}
+button:hover:where(:not(:disabled)),
 button[aria-pressed="true"],
 button[aria-current="step"] {
 	background: var(--lime);
@@ -118,6 +102,22 @@ button[aria-current="step"] {
 button:disabled {
 	opacity: 0.52;
 	cursor: default;
+}
+footer :where(details) {
+	margin: 0;
+	border: none;
+	padding: 0;
+}
+.brand {
+	font-size: 2rem;
+	font-weight: 850;
+	letter-spacing: -0.07em;
+	padding: 0;
+	gap: 9px;
+}
+header nav :where(button:last-child) {
+	border: 1.5px solid var(--ink);
+	padding: 9px 22px;
 }
 .primary,
 .secondary {
@@ -142,6 +142,7 @@ button:disabled {
 .secondary {
 	background: transparent;
 }
+main:focus-visible {outline:none}
 :focus-visible {
 	outline: 3px solid #ac3d12;
 	outline-offset: 4px;
@@ -212,7 +213,7 @@ small,
 	border: 1px solid var(--ink);
 }
 .intro h1 {
-	font-size: clamp(3.4rem, 5.62vw, 5rem);
+	font-size: clamp(3.4rem, 4.87vw, 4.12rem);
 	margin: 24px 0 20px;
 	line-height: 1.01;
 }
@@ -544,7 +545,7 @@ th {
 		padding: 32px 25px;
 	}
 	.intro h1 {
-		font-size: clamp(2.7rem, 5.8vw, 3.6rem);
+		font-size: clamp(2.44rem, 5.05vw, 3.05rem);
 	}
 	.primary,
 	.secondary {
@@ -586,8 +587,8 @@ th {
 	header nav.row {
 		gap: 3px;
 	}
-	header nav button,
-	header nav button:last-child {
+	header nav :where(button),
+	header nav :where(button:last-child) {
 		font-size: 0.83rem;
 		padding: 7px 10px;
 	}
@@ -654,7 +655,7 @@ th {
 	.grid {
 		gap: 8px;
 	}
-	.grid label {
+	.grid :where(label) {
 		margin: 2px 0;
 	}
 	.tabs button,
@@ -694,7 +695,7 @@ th {
 	footer {
 		margin-top: 32px;
 	}
-	footer button {
+	:where(footer) :where(button) {
 		padding-left: 0;
 		text-align: left;
 	}
