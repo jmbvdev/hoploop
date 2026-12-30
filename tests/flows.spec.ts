@@ -1,0 +1,64 @@
+import { expect, test, type Page } from "@playwright/test";
+const click = (page: Page, name: string) =>
+	page.getByRole("button", { name, exact: true }).click();
+test("a typed request is reviewed before a credit is consumed", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 360, height: 800 });
+	await page.goto("/");
+	await click(page, "Create adventure →");
+	await page.getByText("Type or speak a request").click();
+	await page
+		.getByLabel("Trip request")
+		.fill("Budapest 2027-01-15 to 2027-01-16, 2 people, €40 architecture");
+	await click(page, "Suggest fields without AI");
+	await expect(page.getByText("people · 2")).toBeVisible();
+	await click(page, "Use suggestions and review");
+	await click(page, "Trip");
+	await expect(page.getByLabel("First day")).toHaveValue("2027-01-15");
+	await expect(page.getByLabel("People")).toHaveValue("2");
+	await click(page, "Review");
+	await click(page, "Confirm and generate");
+	await expect(page.getByText(/Chapter 2 ·/)).toBeVisible();
+	expect(
+		await page.evaluate(() => document.documentElement.scrollWidth),
+	).toBeLessThanOrEqual(360);
+});
+test("request requires a manual decision and yields a local limited link", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await click(page, "Are you a recruiter? Request private demo access");
+	await page.getByLabel("Full name").fill("Demo Example");
+	await page.getByLabel("Professional email").fill("tester@example.invalid");
+	await page.getByLabel("Company or agency").fill("Fictional");
+	await click(page, "Request review");
+	await expect(page.getByRole("status")).toContainText("saved");
+	await click(page, "Sign in");
+	await page.getByLabel("Username").fill("testadmin");
+	await page.getByLabel(/Password/).fill("local-only-fiction");
+	await click(page, "Create free account");
+	await click(page, "testadmin");
+	await page.getByText("Administrator").click();
+	await page
+		.getByLabel("Local admin secret")
+		.fill("isolated-test-environment-only-admin-key");
+	await click(page, "Verify");
+	await click(page, "Review requests");
+	await click(page, "approve");
+	await expect(page.getByRole("status")).toContainText(/#invite=[\w-]{43}/);
+	await click(page, "revoke");
+	await expect(page.getByRole("status")).toContainText("Updated");
+});
+test("ticket savings are previewed and undo restores the original amount", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await click(page, "Play sample");
+	await click(page, "Spend less");
+	await expect(page.getByText(/€13.40 → €0.00/)).toBeVisible();
+	await click(page, "Apply revision");
+	await expect(page.getByText(/€0.00 tickets/)).toBeVisible();
+	await click(page, "Undo revision");
+	await expect(page.getByText(/€13.40 tickets/)).toBeVisible();
+});
