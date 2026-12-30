@@ -34,8 +34,14 @@ self.addEventListener("fetch", (event) => {
 	)
 		return;
 	event.respondWith(
-		fetch(event.request).catch(
-			async () => (await caches.match(event.request)) || Response.error(),
-		),
+		fetch(event.request).catch(async () => {
+			// Precache uses URL requests without the module loader's Origin header.
+			// Restrict URL-only lookup to the public content-hashed Vite bundles.
+			const key = /^\/assets\/index-[\w-]+\.(js|css)$/.test(url.pathname)
+				? url.href
+				: event.request;
+			const cache = await caches.open(version);
+			return (await cache.match(key)) || Response.error();
+		}),
 	);
 });
