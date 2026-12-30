@@ -15,7 +15,9 @@
 		"build": "vite build && node scripts/cache-version.ts",
 		"start": "node server/main.ts",
 		"e2e": "playwright test",
-		"verify": "npm run check && npm run e2e"
+		"verify": "npm run check && npm run e2e",
+		"build:demo": "vite build --mode demo --outDir netlify-demo && node scripts/cache-version.ts demo && node scripts/inspect-demo.ts",
+		"test:demo": "playwright test --config playwright.demo.ts"
 	},
 	"dependencies": {
 		"react": "19.3.1",

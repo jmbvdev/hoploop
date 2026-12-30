@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-const path = "dist/sw.js",
+const folder = process.argv[2] === "demo" ? "netlify-demo" : "dist";
+const path = `${folder}/sw.js`,
 	hash = createHash("sha256");
 for (const file of [
-	"dist/index.html",
-	"dist/mark.svg",
-	"dist/budapest.svg",
+	`${folder}/index.html`,
+	`${folder}/mark.svg`,
+	`${folder}/budapest.svg`,
 	path,
 ])
 	hash.update(readFileSync(file));

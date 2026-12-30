@@ -14,7 +14,13 @@ npm start
 
 Open [127.0.0.1:4173](http://127.0.0.1:4173). The Node server binds only to loopback. Keep the same origin for cookies and offline data. The production shell is cached on first use. Rebuild and restart after changes. Use `npm run verify` for all local checks with installed Chrome or `npm run check` without browser tests.
 
-No hosted deployment or GitHub Actions. No billing credentials, tokens or model downloads needed. Use synthetic data on a private device. SQLite lives in the ignored `.local` folder. Guest routes stay on the device. Sign in before creating a trip for private server saves.
+No GitHub Actions, billing credentials, tokens or model downloads needed. Use synthetic data on a private device. SQLite lives in the ignored `.local` folder. Guest routes stay on the device. Sign in before creating a trip for private server saves.
+
+## Public Netlify demo
+
+Run `npm run build:demo` and `npm run test:demo`. The output is a separate, browser-only planner. Upload only `netlify-demo/` to the authorized Netlify project after verifying its Free plan and remaining usage. The build checks the output file list and rejects local server references. Do not upload the repository or the local app's `dist/`.
+
+The public version uses keyword hints and deterministic scheduling. Trips and progress stay in the current browser. There is no login, model, email, billing, server sync or generation credit use. In the footer, **Clear saved trips** removes this browser's demo data. The local-only server features described below remain available separately.
 
 ## Optional local features
 
@@ -26,4 +32,4 @@ No hosted deployment or GitHub Actions. No billing credentials, tokens or model 
 
 [Walkthrough, architecture, API and verification](docs/PROJECT-WALKTHROUGH.md) · [Data sources, costs, model evidence and backlog](docs/BUILD.md)
 
-The illustrated map shows estimated legs. Check actual paths, accessibility, holiday hours and prices before traveling. No live routing, weather, booking, verified restaurants or support outside this area. This is a local portfolio build and does not meet the requirements for public operation.
+The illustrated map shows estimated legs. Check actual paths, accessibility, holiday hours and prices before traveling. No live routing, weather, booking, verified restaurants or support outside this area. The Node backend is for local use only.

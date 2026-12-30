@@ -11,9 +11,18 @@ import { Setup } from "../setup/Setup.tsx";
 import { Journey } from "../journey/Journey.tsx";
 import { Account } from "./Account.tsx";
 import { useLibrary } from "./useLibrary.ts";
-import { type Session, post, read, write, download } from "./client.ts";
+import {
+	type Session,
+	post,
+	read,
+	write,
+	download,
+	publicDemo,
+} from "./client.ts";
 type Page = "home" | "setup" | "demo" | "trip" | "edit" | "account" | "recruit";
-const invitation = location.hash.match(/^#invite=([\w-]{43})$/)?.[1] ?? "";
+const invitation = publicDemo
+	? ""
+	: (location.hash.match(/^#invite=([\w-]{43})$/)?.[1] ?? "");
 if (invitation) history.replaceState(null, "", "/");
 export function App() {
 	const [session, set] = useState<Session | null>(null),
@@ -24,7 +33,7 @@ export function App() {
 			down = () => connect(false);
 		window.addEventListener("online", up);
 		window.addEventListener("offline", down);
-		if (online)
+		if (online && !publicDemo)
 			post<Session>("session")
 				.then(set)
 				.catch(down)
@@ -35,7 +44,9 @@ export function App() {
 			window.removeEventListener("offline", down);
 		};
 	}, [online]);
-	const space = session?.space ?? read("hop.space", "guest");
+	const space = publicDemo
+		? "public-demo"
+		: (session?.space ?? read("hop.space", "guest"));
 	if (!ready) return <p>Opening your map…</p>;
 	return (
 		<Workspace
@@ -144,9 +155,15 @@ function Workspace({
 					<button type="button" onClick={() => view("")}>
 						Try demo
 					</button>
-					<button type="button" onClick={() => go("account")}>
-						{session?.name ?? "Sign in"}
-					</button>
+					{publicDemo ? (
+						<button type="button" onClick={() => go("setup")}>
+							Plan a trip
+						</button>
+					) : (
+						<button type="button" onClick={() => go("account")}>
+							{session?.name ?? "Sign in"}
+						</button>
+					)}
 				</nav>
 			</header>
 			<main tabIndex={-1}>
@@ -210,9 +227,11 @@ function Workspace({
 									</button>
 								</div>
 								<small>
-									{session
-										? `${session.credits} free plans left`
-										: "Manual mode"}{" "}
+									{publicDemo
+										? "Free demo · Saved in this browser"
+										: session
+											? `${session.credits} free plans left`
+											: "Manual mode"}{" "}
 									· No card needed
 								</small>
 							</div>
@@ -317,7 +336,7 @@ function Workspace({
 						propose={propose}
 					/>
 				)}
-				{(page === "account" || page === "recruit") && (
+				{!publicDemo && (page === "account" || page === "recruit") && (
 					<Account
 						key={page}
 						session={session}
@@ -330,18 +349,40 @@ function Workspace({
 			</main>
 			<footer>
 				<span>Hoploop · Budapest, Hungary</span>
-				<button type="button" onClick={() => go("recruit")}>
-					Are you a recruiter? Request private demo access
-				</button>
+				{!publicDemo && (
+					<button type="button" onClick={() => go("recruit")}>
+						Are you a recruiter? Request private demo access
+					</button>
+				)}
+				{publicDemo && (
+					<details>
+						<summary>Clear saved trips</summary>
+						<p>
+							This removes your trips, notes, progress and draft from this
+							browser.
+						</p>
+						<button
+							type="button"
+							onClick={() => {
+								library.clear();
+								location.reload();
+							}}
+						>
+							Delete all demo data
+						</button>
+					</details>
+				)}
 				<details>
 					<summary>Privacy & sources</summary>
 					<p>
-						Local prototype. Private notes, preferences and progress stay in
+						{publicDemo
+							? "Your plans and notes stay in this browser. No accounts, live AI or cloud sync. Avoid sensitive information. Clear saved trips to remove your data. "
+							: `Local prototype. Private notes, preferences and progress stay in
 						your browser and local server. No audio or location history. Delete
-						saved data under your account. Only open external links if you want
-						to share a request with that site. See each stop for sources.
-						Coordinates from Wikidata (CC0), checked 30 December 2026. XP has no
-						monetary value.
+						saved data under your account. `}
+						Only open external links if you want to share a request with that
+						site. See each stop for sources. Coordinates from Wikidata (CC0),
+						checked 30 December 2026. XP has no monetary value.
 					</p>
 				</details>
 			</footer>

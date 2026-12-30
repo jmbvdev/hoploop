@@ -1,3 +1,4 @@
+import { publicDemo } from "../app/client.ts";
 import { hints as extractHints } from "./hints.ts";
 import { useState, useRef, useEffect } from "react";
 import { type Brief, sample, briefSchema, clock } from "../travel/brief.ts";
@@ -146,7 +147,7 @@ export function Setup({
 		}
 	}
 	async function extract() {
-		if (!session?.ai) {
+		if (publicDemo || !session?.ai) {
 			show(extractHints(text));
 			return;
 		}
@@ -202,7 +203,7 @@ export function Setup({
 		wait(true);
 		try {
 			const preview = plan(b);
-			if (manual || initial) {
+			if (publicDemo || manual || initial) {
 				launch(b, preview);
 				return;
 			}
@@ -239,8 +240,10 @@ export function Setup({
 					<details>
 						<summary>Type or speak a request</summary>
 						<p>
-							Only on-device dictation is allowed. No audio is saved. The
-							optional local model sees only the text you submit.
+							Only on-device dictation is allowed. No audio is saved.{" "}
+							{publicDemo
+								? "Text is matched against keywords on your device."
+								: "The optional local model sees only the text you submit."}
 						</p>
 						<label>
 							Trip request
@@ -687,14 +690,19 @@ export function Setup({
 							<p>
 								{initial
 									? "Preview changes before applying them."
-									: invite
-										? "This will use one private invitation."
-										: "One successful server plan uses one credit. Edits and sample visits are free."}
+									: publicDemo
+										? "Build your itinerary in this browser. No sign-in or AI requests."
+										: invite
+											? "This will use one private invitation."
+											: "One successful server plan uses one credit. Edits and sample visits are free."}
 							</p>
 							<button
 								type="button"
 								className="primary"
-								disabled={loading || (!initial && !invite && !session?.credits)}
+								disabled={
+									loading ||
+									(!publicDemo && !initial && !invite && !session?.credits)
+								}
 								onClick={() => generate(false)}
 							>
 								{loading
