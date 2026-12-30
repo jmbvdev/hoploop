@@ -99,8 +99,8 @@ export class Store {
 				)
 					throw new Problem(403, "Invitation invalid, spent or expired.");
 			} else {
-				this.spend("visitor:" + device, 3);
-				this.spend("user:" + owner, 3);
+				this.spend(`visitor:${device}`, 3);
+				this.spend(`user:${owner}`, 3);
 			}
 			this.spend(
 				(invite ? "invited:" : "public:") + utcDay(now),

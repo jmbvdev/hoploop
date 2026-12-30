@@ -100,7 +100,7 @@ test("signed sandbox events reject forgery, duplicates, live events and expired 
 		return accept(
 			s,
 			raw,
-			"t=" + t + ",v1=" + sign(raw, t, secret),
+			`t=${t},v1=${sign(raw, t, secret)}`,
 			secret,
 			now,
 		);

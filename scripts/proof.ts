@@ -23,6 +23,6 @@ const trip = plan(confirmed);
 for (const day of trip)
 	console.log(
 		day.date,
-		day.stops.map((s) => clock(s.start) + " " + s.id),
+		day.stops.map((s) => `${clock(s.start)} ${s.id}`),
 	);
 console.log("Planned group HUF", total(trip));

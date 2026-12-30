@@ -9,7 +9,7 @@ export const state = z.enum([
 ]);
 export function sign(raw: string, t: number, secret: string) {
 	return createHmac("sha256", secret)
-		.update(t + "." + raw)
+		.update(`${t}.${raw}`)
 		.digest("hex");
 }
 // Local signed fixtures only. No Stripe keys, Checkout session or card data.

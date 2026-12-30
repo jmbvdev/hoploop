@@ -44,7 +44,7 @@ export function api(store: Store, settings: { ai: boolean; admin?: string }) {
 	) {
 		const now = Date.now(),
 			date = utcDay(now);
-		store.spend("minute:" + Math.floor(now / 60000), 120);
+		store.spend(`minute:${Math.floor(now / 60000)}`, 120);
 		const sid = digest(cookie);
 		const session = db
 			.prepare("SELECT * FROM sessions WHERE hash=? AND expires>?")
@@ -86,8 +86,8 @@ export function api(store: Store, settings: { ai: boolean; admin?: string }) {
 			credits:
 				3 -
 				Math.max(
-					store.count("user:" + owner),
-					store.count("visitor:" + device),
+					store.count(`user:${owner}`),
+					store.count(`visitor:${device}`),
 				),
 		});
 		if (path === "session") {
@@ -95,7 +95,7 @@ export function api(store: Store, settings: { ai: boolean; admin?: string }) {
 			return info();
 		}
 		if (path === "register" || path === "login") {
-			store.spend("auth:" + Math.floor(now / 60000), 10);
+			store.spend(`auth:${Math.floor(now / 60000)}`, 10);
 			const { name, password } = auth.parse(body);
 			const user = db
 				.prepare("SELECT id,password FROM users WHERE name=?")
@@ -110,7 +110,7 @@ export function api(store: Store, settings: { ai: boolean; admin?: string }) {
 				db.prepare("INSERT INTO users VALUES(?,?,?,0)").run(
 					uid,
 					name,
-					salt + ":" + key.toString("hex"),
+					`${salt}:${key.toString("hex")}`,
 				);
 				rotate(uid);
 			} else {
@@ -136,9 +136,9 @@ export function api(store: Store, settings: { ai: boolean; admin?: string }) {
 					"events",
 					"receipts",
 				])
-					db.prepare("DELETE FROM " + table + " WHERE owner=?").run(owner);
+					db.prepare(`DELETE FROM ${table} WHERE owner=?`).run(owner);
 				db.prepare("DELETE FROM users WHERE id=?").run(owner);
-				db.prepare("DELETE FROM usage WHERE key=?").run("user:" + owner);
+				db.prepare("DELETE FROM usage WHERE key=?").run(`user:${owner}`);
 			});
 			cache.clear();
 			rotate(token());
@@ -155,8 +155,8 @@ export function api(store: Store, settings: { ai: boolean; admin?: string }) {
 			const cached = cache.get(key);
 			if (cached && cached.expires > now) return cached.value;
 			store.atomic(() => {
-				store.spend("draft:" + device + date, 6);
-				store.spend("model:" + date, 40);
+				store.spend(`draft:${device}${date}`, 6);
+				store.spend(`model:${date}`, 40);
 			});
 			busy = true;
 			try {
@@ -195,8 +195,8 @@ export function api(store: Store, settings: { ai: boolean; admin?: string }) {
 		if (path === "request") {
 			const data = form.parse(body);
 			store.atomic(() => {
-				store.spend("form:" + date, 10);
-				store.spend("request:" + device + date, 2);
+				store.spend(`form:${date}`, 10);
+				store.spend(`request:${device}${date}`, 2);
 				db.prepare("INSERT INTO requests VALUES(?,?,?,'pending',?)").run(
 					crypto.randomUUID(),
 					owner,
@@ -267,7 +267,7 @@ export function api(store: Store, settings: { ai: boolean; admin?: string }) {
 			accept(
 				store,
 				raw,
-				"t=" + t + ",v1=" + sign(raw, t, fixtureSecret),
+				`t=${t},v1=${sign(raw, t, fixtureSecret)}`,
 				fixtureSecret,
 				now,
 			);
@@ -279,7 +279,7 @@ export function api(store: Store, settings: { ai: boolean; admin?: string }) {
 			return { preview: "Monthly pass · test entitlement active" };
 		}
 		if (path === "claim") {
-			store.spend("claim:" + date, 5);
+			store.spend(`claim:${date}`, 5);
 			if (
 				!settings.admin ||
 				settings.admin.length < 32 ||

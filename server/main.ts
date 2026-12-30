@@ -4,7 +4,7 @@ import { extname } from "node:path";
 import { Store, Problem } from "./store.ts";
 import { api } from "./api.ts";
 const port = Number(process.env.PORT ?? 4173);
-const origin = "http://127.0.0.1:" + port;
+const origin = `http://127.0.0.1:${port}`;
 mkdirSync(".local", { recursive: true });
 const handle = api(
 	new Store(process.env.HOP_TEST === "1" ? ":memory:" : ".local/hop.sqlite"),
@@ -21,7 +21,7 @@ const types: Record<string, string> = {
 createServer(async (req, res) => {
 	res.setHeader(
 		"Content-Security-Policy",
-		"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; connect-src 'self'",
+		"default-src 'self'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; connect-src 'self'",
 	);
 	res.setHeader("Referrer-Policy", "no-referrer");
 	res.setHeader("X-Content-Type-Options", "nosniff");
@@ -60,11 +60,11 @@ createServer(async (req, res) => {
 			req.method !== "GET" ||
 			!/^\/(assets\/)?[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(file) ||
 			!type ||
-			!existsSync("dist" + file)
+			!existsSync(`dist${file}`)
 		)
 			throw new Problem(404, "Not found.");
 		res.setHeader("Content-Type", type);
-		res.end(readFileSync("dist" + file));
+		res.end(readFileSync(`dist${file}`));
 	} catch (e) {
 		res.statusCode = e instanceof Problem ? e.status : 400;
 		res.setHeader("Content-Type", "application/json");
@@ -77,4 +77,4 @@ createServer(async (req, res) => {
 			}),
 		);
 	}
-}).listen(port, "127.0.0.1", () => console.log("Hoploop · " + origin));
+}).listen(port, "127.0.0.1", () => console.log(`Hoploop · ${origin}`));
