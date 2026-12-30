@@ -138,6 +138,22 @@ export function useLibrary(space: string, signed: boolean, online: boolean) {
 		clear,
 		status,
 		conflict,
+		fork: () => {
+			if (!conflict) return;
+			const local = latest.current.find(
+				(e) => e.trip.uid === conflict.trip.uid,
+			);
+			if (!local) return;
+			replace([
+				{
+					trip: { ...local.trip, uid: crypto.randomUUID() },
+					dirty: true,
+					version: 0,
+				},
+				...latest.current.map((e) => (e === local ? conflict : e)),
+			]);
+			hold(null);
+		},
 		resolve: () => {
 			if (!conflict) return;
 			replace(

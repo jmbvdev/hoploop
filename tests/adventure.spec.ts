@@ -67,7 +67,9 @@ test("register, create and save a trip and use test checkout", async ({
 	await page.getByLabel(/Password/).fill("fictional-test-user");
 	await btn(page, "Create free account").click();
 	await btn(page, "Create adventure →").click();
-	await expect(page.getByRole("button", { name: /^Architect Buildings/ })).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: /^Architect Buildings/ }),
+	).toBeVisible();
 	await btn(page, "Skip character").click();
 	await page.getByLabel("First day").fill("2027-01-15");
 	await btn(page, "Continue →").click();
@@ -87,4 +89,15 @@ test("register, create and save a trip and use test checkout", async ({
 	await page.reload();
 	await expect(page.getByText(/2 free plans left/)).toBeVisible();
 	await expect(page.getByText(/1 visited/)).toBeVisible();
+	await page.getByText(/1 visited/).click();
+	await page.context().setOffline(true);
+	await expect(page.getByText(/Offline · saved snapshot/)).toBeVisible();
+	await btn(page, "Mark visited").click();
+	const synced = page.waitForResponse(
+		(r) => r.url().endsWith("/save") && r.ok(),
+	);
+	await page.context().setOffline(false);
+	await synced;
+	await page.reload();
+	await expect(page.getByText(/2 visited/)).toBeVisible();
 });

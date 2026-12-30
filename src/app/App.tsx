@@ -171,6 +171,9 @@ function Workspace({
 						>
 							Export private backup
 						</button>
+						<button type="button" onClick={library.fork}>
+							Keep both as separate trips
+						</button>
 						<button type="button" onClick={library.resolve}>
 							Discard device changes and use server copy
 						</button>
@@ -320,6 +323,7 @@ function Workspace({
 						session={session}
 						update={update}
 						clear={library.clear}
+						pending={library.entries.some((e) => e.dirty)}
 						recruit={page === "recruit"}
 					/>
 				)}

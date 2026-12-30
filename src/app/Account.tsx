@@ -14,11 +14,13 @@ export function Account({
 	update,
 	recruit,
 	clear,
+	pending,
 }: {
 	session: Session | null;
 	update: (s: Session) => void;
 	recruit: boolean;
 	clear: () => void;
+	pending: boolean;
 }) {
 	const [status, say] = useState(""),
 		[requests, inbox] = useState<Request[]>([]),
@@ -154,6 +156,10 @@ export function Account({
 						type="button"
 						onClick={() =>
 							run(async () => {
+								if (pending)
+									throw Error(
+										"Pending saves. Reconnect or resolve conflicts before clearing the offline copy.",
+									);
 								const s = await post<Session>("logout");
 								clear();
 								update(s);

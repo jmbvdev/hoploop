@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { briefSchema, categories, id, money, type Brief } from "./brief.ts";
 import { ids, type Id } from "./catalog.ts";
-import { plan, keys, sequence, type Plan } from "./plan.ts";
+import { plan, keys, sequence } from "./plan.ts";
 const list = z
 	.array(id)
 	.max(ids.length)
@@ -143,10 +143,4 @@ export function mergeOffline(local: Adventure, remote: Adventure) {
 			"Two different edits. Export a copy before choosing which route to keep.",
 		);
 	return local.done.reduce(complete, remote);
-}
-export function serializePlan(p: Plan) {
-	return p.map((day) => ({
-		date: day.date,
-		visits: day.stops.map(({ id, start, end }) => ({ id, start, end })),
-	}));
 }
