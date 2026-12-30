@@ -15,6 +15,7 @@ export type Change = {
 	rain?: boolean;
 	closed?: Id[];
 	fixed?: Plan;
+	starts?: Partial<Record<Id, number>>;
 	protected?: Id[];
 	order?: Id[][];
 };
@@ -65,6 +66,7 @@ function schedule(
 	stops: Stop[],
 	id: Id,
 	anchor?: Stop,
+	savedStart?: number,
 ): Stop | undefined {
 	const p = places[id],
 		prev = stops.at(-1);
@@ -88,7 +90,7 @@ function schedule(
 		earliest + duration > 780
 			? 45
 			: 0;
-	const start = anchor?.start ?? earliest + lunch,
+	const start = anchor?.start ?? savedStart ?? earliest + lunch,
 		end = start + duration;
 	if (
 		start < earliest + lunch ||
@@ -163,7 +165,14 @@ export function plan(raw: Brief, change: Change = {}): Plan {
 				(change.closed?.includes(id) && !anchor)
 			)
 				continue;
-			const next = schedule(b, date, stops, id, anchor?.stop);
+			const next = schedule(
+				b,
+				date,
+				stops,
+				id,
+				anchor?.stop,
+				change.starts?.[id],
+			);
 			if (!next || spent + next.cost > limit) continue;
 			const preference =
 				affinity(b, id) * 10 +

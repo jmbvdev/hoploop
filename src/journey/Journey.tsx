@@ -198,6 +198,24 @@ export function Journey({
 						>
 							What if it rains?
 						</button>
+						<button
+							type="button"
+							onClick={() =>
+								apply(
+									{
+										closed: ids.filter(
+											(i) =>
+												places[i].huf > 0 &&
+												!locked.includes(i) &&
+												!b.must.includes(i),
+										),
+									},
+									"Spend less · keep only required or protected tickets",
+								)
+							}
+						>
+							Spend less
+						</button>
 						<button type="button" onClick={edit}>
 							Change preferences
 						</button>
@@ -502,7 +520,11 @@ export function Journey({
 					<details>
 						<summary>Route history · {a.history.length}</summary>
 						{a.history.map((h, i) => (
-							<p key={h.label + h.order.join()}>
+							<p
+								key={JSON.stringify(
+									a.history.slice(0, i + 1).map((r) => [r.label, r.order]),
+								)}
+							>
 								{i + 1} · {h.label} ·{" "}
 								{h.order
 									.flat()

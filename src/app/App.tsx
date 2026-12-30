@@ -67,7 +67,7 @@ function Workspace({
 		try {
 			return validateSave(read(`hop.demo.${space}`, null));
 		} catch {
-			return create(sample, [
+			return create({ ...sample, must: ["heroes"] }, [
 				{
 					date: sample.start,
 					stops: [

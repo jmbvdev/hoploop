@@ -10,6 +10,7 @@ const revision = z.strictObject({
 	brief: briefSchema,
 	order: z.array(list).min(1).max(2),
 	label: z.string().max(80),
+	starts: z.partialRecord(id, z.number().int().min(360).max(1320)).optional(),
 });
 export const adventureSchema = z.strictObject({
 	uid: z.uuid(),
@@ -40,8 +41,8 @@ export function create(brief: Brief, p = plan(brief)): Adventure {
 }
 export const current = (a: Adventure) => a.history[a.history.length - 1];
 export function route(a: Adventure) {
-	const { brief, order } = current(a);
-	return plan(brief, { order });
+	const { brief, order, starts } = current(a);
+	return plan(brief, { order, starts });
 }
 export function awards(a: Adventure) {
 	const count = new Set(a.done).size;
@@ -73,7 +74,14 @@ export function revise(
 		protected: protectedIds,
 		fixed: route(a),
 	});
-	const revision = { brief, order: sequence(next), label };
+	const starts = Object.fromEntries(
+		next.flatMap((d) =>
+			d.stops
+				.filter((s) => protectedIds.includes(s.id))
+				.map((s) => [s.id, s.start]),
+		),
+	);
+	const revision = { brief, order: sequence(next), label, starts };
 	const result = { ...a, history: [...a.history.slice(-49), revision] };
 	// An order must reproduce all anchored times without hidden schedule state.
 	verifyProgress(a, result);
