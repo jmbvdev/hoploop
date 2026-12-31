@@ -21,7 +21,8 @@ type Props = {
 	trip: WorldTrip;
 	day: Day;
 	save: (trip: WorldTrip) => void;
-	library: () => void;
+
+	journal: () => void;
 };
 export function CityJourney(props: Props) {
 	const city = cityFor(props.trip);
@@ -95,7 +96,7 @@ function Schedule({
 	trip,
 	day,
 	save,
-	library,
+	journal,
 	city,
 }: Props & { city?: Guide }) {
 	const { t, language } = useLanguage();
@@ -197,6 +198,9 @@ function Schedule({
 				</div>
 			</div>
 			<div className="row spread dayNav">
+				<button className="readJournal" type="button" onClick={journal}>
+					{t("Travel journal")}
+				</button>
 				<div className="row">
 					{Array.from({ length: day.days ?? 1 }, (_, index) => index).map(
 						(i) => (
@@ -343,9 +347,9 @@ function Schedule({
 							<strong role="status">✓ {t("Visited")} +25 XP</strong>
 							<button
 								type="button"
-								onClick={() => (next < 0 ? library() : select(next))}
+								onClick={() => (next < 0 ? journal() : select(next))}
 							>
-								{t(next < 0 ? "Show my trips" : "Next stop")}
+								{t(next < 0 ? "Read my journal" : "Next stop")}
 							</button>
 						</div>
 					) : (
@@ -401,6 +405,10 @@ function Schedule({
 							rel="noreferrer"
 						>
 							CC BY-SA 4.0
+						</a>
+						{" · "}
+						<a href="/destinations.json" download>
+							{t("Download guide data")}
 						</a>
 					</aside>
 				)}

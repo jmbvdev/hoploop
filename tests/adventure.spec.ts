@@ -45,6 +45,9 @@ for (const width of [390, 820, 1366])
 		await btn(page, "Mark visited").click();
 		await expect(page.getByText("Discovery unlocked")).toBeVisible();
 		await btn(page, "Close").click();
+		await btn(page, "Travel journal").click();
+		await btn(page, "5 out of 5").click();
+		await page.getByRole("button", { name: /Back to itinerary/ }).click();
 		await btn(page, "What if it rains?").click();
 		await btn(page, "Apply revision").click();
 		await expect(page.getByText(/1\/2 quests/)).toBeVisible();

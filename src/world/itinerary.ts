@@ -171,7 +171,9 @@ export function planStops(
 			}
 			if (!best) break;
 			pool.delete(best);
+			const plannedPlace = city ? venue(city, day, best)?.point[0] : undefined;
 			result.push({
+				...(plannedPlace ? { plannedPlace } : {}),
 				activity: best,
 				dayIndex: d,
 				place: "",
@@ -187,29 +189,32 @@ export function planStops(
 export function itinerary(city: Guide | undefined, day: Day, stops: Stop[]) {
 	let elapsed = 0;
 	let prev: Location | undefined;
-	const chapters = stops.map(({ activity, place, dayIndex = 0 }, index) => {
-		const target =
-			city && !place.trim() ? venue(city, day, activity) : undefined;
-		const point = target?.point;
-		const first = !index || (stops[index - 1].dayIndex ?? 0) !== dayIndex;
-		const travel = !first && prev && point ? leg(prev, point) : null;
-		elapsed = first ? day.start * 60 : elapsed + 10 + (travel?.walk ?? 0);
-		const time = clock(elapsed);
-		const minutes = target?.minutes ?? 30;
-		elapsed += minutes;
-		prev = point;
-		return {
-			index,
-			activity,
-			dayIndex,
-			point,
-			time,
-			end: clock(elapsed),
-			travel,
-			place: point?.[0] ?? place.trim(),
-			access: target?.access ?? "unknown",
-		};
-	});
+	const chapters = stops.map(
+		({ activity, place, plannedPlace, dayIndex = 0 }, index) => {
+			const target =
+				city && !place.trim() ? venue(city, day, activity) : undefined;
+			const samePlace = !plannedPlace || plannedPlace === target?.point[0];
+			const point = samePlace ? target?.point : undefined;
+			const first = !index || (stops[index - 1].dayIndex ?? 0) !== dayIndex;
+			const travel = !first && prev && point ? leg(prev, point) : null;
+			elapsed = first ? day.start * 60 : elapsed + 10 + (travel?.walk ?? 0);
+			const time = clock(elapsed);
+			const minutes = target?.minutes ?? 30;
+			elapsed += minutes;
+			prev = point;
+			return {
+				index,
+				activity,
+				dayIndex,
+				point,
+				time,
+				end: clock(elapsed),
+				travel,
+				place: place.trim() || plannedPlace || point?.[0] || "",
+				access: samePlace ? (target?.access ?? "unknown") : "unknown",
+			};
+		},
+	);
 	const tickets =
 		city && chapters.some((s) => s.access === "ticket")
 			? admission(city, day)

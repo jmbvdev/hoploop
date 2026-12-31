@@ -1,3 +1,4 @@
+import { Journal } from "../journey/Journal.tsx";
 import { useEffect, useState } from "react";
 import {
 	type Adventure,
@@ -31,6 +32,7 @@ import { CityJourney } from "../world/CityJourney.tsx";
 import { WorldJourney } from "../world/WorldJourney.tsx";
 import { destination, type Role } from "../world/trip.ts";
 type Page =
+	| "journal"
 	| "destination"
 	| "library"
 	| "home"
@@ -173,6 +175,10 @@ function Workspace({
 		window.scrollTo(0, 0);
 		document.querySelector("main")?.focus();
 	}
+	function openJournal(id: string) {
+		select(id);
+		go("journal");
+	}
 	function view(id: string) {
 		select(id);
 		go(id ? "trip" : "demo");
@@ -297,29 +303,39 @@ function Workspace({
 									{library.entries.map(({ trip }) => {
 										const global = "country" in trip;
 										return (
-											<button
-												className="saved"
-												key={trip.uid}
-												type="button"
-												onClick={() => view(trip.uid)}
-											>
-												<Avatar role={global ? trip.role : "Explorer"} />
-												<span>
-													{global
-														? trip.day
-															? t(trip.city)
-															: destination(trip, language)
-														: "Budapest · " + current(trip).brief.start}
-													<small>
-														{global ? (trip.name || t(trip.role)) + " · " : ""}
+											<div className="savedRow" key={trip.uid}>
+												<button
+													className="saved"
+													type="button"
+													onClick={() => view(trip.uid)}
+												>
+													<Avatar role={global ? trip.role : "Explorer"} />
+													<span>
 														{global
-															? trip.stops.filter((s) => s.done).length
-															: trip.done.length}{" "}
-														{t("visited")}
-													</small>
-												</span>
-												<Icon name="arrow" />
-											</button>
+															? trip.day
+																? t(trip.city)
+																: destination(trip, language)
+															: "Budapest · " + current(trip).brief.start}
+														<small>
+															{global
+																? (trip.name || t(trip.role)) + " · "
+																: ""}
+															{global
+																? trip.stops.filter((s) => s.done).length
+																: trip.done.length}{" "}
+															{t("visited")}
+														</small>
+													</span>
+													<Icon name="arrow" />
+												</button>
+												<button
+													type="button"
+													className="readJournal"
+													onClick={() => openJournal(trip.uid)}
+												>
+													{t("Travel journal")}
+												</button>
+											</div>
 										);
 									})}
 								</>
@@ -352,13 +368,24 @@ function Workspace({
 							</div>
 						</section>
 					)}
+					{page === "journal" && (
+						<Journal
+							key={uid}
+							trip={selected ?? demo}
+							back={() => view(uid)}
+							save={(trip) => {
+								if (uid) library.save(trip);
+								else if ("history" in trip) save(trip);
+							}}
+						/>
+					)}
 					{page === "trip" && world?.day && (
 						<CityJourney
 							key={world.uid}
 							trip={world}
 							day={world.day}
 							save={library.save}
-							library={() => go("library")}
+							journal={() => openJournal(uid)}
 						/>
 					)}
 					{page === "trip" && world && !world.day && (
@@ -366,7 +393,7 @@ function Workspace({
 							key={world.uid}
 							trip={world}
 							save={library.save}
-							library={() => go("library")}
+							journal={() => openJournal(uid)}
 						/>
 					)}
 					{(page === "setup" || page === "edit") && (
@@ -401,6 +428,7 @@ function Workspace({
 					)}
 					{(page === "demo" || (page === "trip" && !world)) && (
 						<Journey
+							journal={() => openJournal(uid)}
 							key={active.uid}
 							a={active}
 							demo={!uid}

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 for (const width of [390, 1280])
 	test(`Public demo stays on device at ${width}`, async ({
@@ -123,7 +124,22 @@ for (const width of [320, 390, 820, 1366])
 				fullPage: true,
 			});
 			await click("Marcar visita");
+			await click("Diario de viaje");
+			await expect(page.getByLabel("Nota privada")).toHaveValue("Fideos");
+			await click("5 de 5");
+			await page.locator(".journalCover textarea").fill("Nishiki");
+			await page.getByRole("button", { name: /Añadir recuerdo/ }).click();
+			await page.getByLabel("Lugar o experiencia").fill("Café del patio");
+			await page.getByLabel("Nota privada").last().fill("Té");
+			await page.getByRole("button", { name: "3 de 5" }).last().click();
+			await expect(page.getByText("★ 4/5")).toBeVisible();
+			await layout();
+			await page.screenshot({
+				path: "test-results/journal-" + width + ".png",
+				fullPage: true,
+			});
 			await click("English");
+			await page.getByRole("button", { name: /Back to itinerary/ }).click();
 			await expect(
 				page.getByRole("heading", { name: "Your itinerary" }),
 			).toBeVisible();
@@ -131,7 +147,29 @@ for (const width of [320, 390, 820, 1366])
 			await context.setOffline(true);
 			await page.reload();
 			await click("My trips");
-			await page.getByText("Kyoto", { exact: false }).first().click();
+			await click("Travel journal");
+			await expect(page.getByLabel("Place or experience")).toHaveValue(
+				"Café del patio",
+			);
+			await expect(page.getByText("★ 4/5")).toBeVisible();
+			await expect(page.locator(".journalCover textarea")).toHaveValue(
+				"Nishiki",
+			);
+			const download = page.waitForEvent("download");
+			await click("Download journal");
+			const exported = await download;
+			expect(exported.suggestedFilename()).toContain("Kyoto");
+			expect(await readFile(await exported.path(), "utf8")).toContain(
+				"Café del patio · 3/5",
+			);
+			await click("Remove memory");
+			await click("Cancel");
+			await click("Remove memory");
+			await click("Delete permanently");
+			await expect(page.getByText("★ 5/5")).toBeVisible();
+			await click("Clear rating");
+			await expect(page.getByText("★ 5/5")).toHaveCount(0);
+			await page.getByRole("button", { name: /Back to itinerary/ }).click();
 			await page.locator(".scheduleStops button").first().click();
 			await expect(page.getByLabel("Private note")).toHaveValue("Fideos");
 			await click("Español");

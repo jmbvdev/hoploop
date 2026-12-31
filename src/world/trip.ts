@@ -1,3 +1,4 @@
+import { journalSchema, rating } from "../travel/journal.ts";
 import { z } from "zod";
 
 // ISO 3166-1 alpha-2, plus Kosovo. Persist codes so names can change with the UI.
@@ -61,6 +62,7 @@ export const defaults: Record<Role, Theme> = {
 const worldSchema = z
 	.strictObject({
 		uid: z.uuid(),
+		journal: journalSchema.optional(),
 		country: z.enum(countries).or(z.literal("")),
 		city: z.string().max(80),
 		day: z
@@ -81,8 +83,10 @@ const worldSchema = z
 					activity: z.enum(activities),
 					dayIndex: z.number().int().min(0).max(6).optional(),
 					place: z.string().max(120),
+					plannedPlace: z.string().max(256).optional(),
 					note: z.string().max(500),
 					done: z.boolean(),
+					rating: rating.optional(),
 				}),
 			)
 			.min(1)
@@ -94,7 +98,8 @@ const worldSchema = z
 		const indices = t.stops.map((s) => s.dayIndex ?? 0);
 		return (
 			indices.every((d, i) => d < days && (!i || d >= indices[i - 1])) &&
-			new Set(indices).size === days
+			new Set(indices).size === days &&
+			t.stops.every((s) => !s.rating || s.done)
 		);
 	})
 	.refine(
@@ -116,6 +121,7 @@ export function parseWorld(data: unknown, previous?: WorldTrip) {
 							n.activity === s.activity &&
 							n.done &&
 							n.place === s.place &&
+							n.plannedPlace === s.plannedPlace &&
 							n.dayIndex === s.dayIndex,
 					),
 			))

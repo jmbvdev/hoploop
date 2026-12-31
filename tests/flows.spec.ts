@@ -85,9 +85,19 @@ test("A signed-in traveler can sync a worldwide itinerary and restore it from th
 	);
 	await click(page, "Mark visited");
 	await synced;
+	await click(page, "Travel journal");
+	const ratingSynced = page.waitForResponse(
+		(r) => r.url().endsWith("/save") && r.ok(),
+	);
+	await click(page, "4 out of 5");
+	await ratingSynced;
 	await page.evaluate(() => localStorage.clear());
 	await page.reload();
 	await click(page, "My trips");
 	await page.getByText("Lisbon", { exact: false }).first().click();
 	await expect(page.getByText(/1\/4 visited/)).toBeVisible();
+	await click(page, "Travel journal");
+	await expect(
+		page.getByRole("button", { name: "4 out of 5", pressed: true }),
+	).toBeVisible();
 });

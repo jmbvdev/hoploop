@@ -1,3 +1,4 @@
+import { journalSchema, rating } from "./journal.ts";
 import { z } from "zod";
 import { briefSchema, categories, id, money, type Brief } from "./brief.ts";
 import { ids, type Id } from "./catalog.ts";
@@ -14,6 +15,8 @@ const revision = z.strictObject({
 });
 export const adventureSchema = z.strictObject({
 	uid: z.uuid(),
+	journal: journalSchema.optional(),
+	ratings: z.partialRecord(id, rating).optional(),
 	history: z.array(revision).min(1).max(50),
 	done: list,
 	locked: list,
@@ -122,6 +125,8 @@ export function undo(a: Adventure) {
 export function validateSave(value: unknown, previous?: Adventure) {
 	const a = adventureSchema.parse(value);
 	const planned = keys(route(a));
+	if (a.ratings && ids.some((key) => a.ratings?.[key] && !a.done.includes(key)))
+		throw Error("Unvisited rating");
 	if ([...a.done, ...a.locked].some((i) => !planned.includes(i)))
 		throw Error("Unknown completion");
 	if (previous) {
@@ -136,6 +141,8 @@ export function mergeOffline(local: Adventure, remote: Adventure) {
 		local.uid !== remote.uid ||
 		JSON.stringify(local.history) !== JSON.stringify(remote.history) ||
 		JSON.stringify(local.expenses) !== JSON.stringify(remote.expenses) ||
+		JSON.stringify(local.ratings) !== JSON.stringify(remote.ratings) ||
+		JSON.stringify(local.journal) !== JSON.stringify(remote.journal) ||
 		JSON.stringify(local.notes) !== JSON.stringify(remote.notes) ||
 		JSON.stringify(local.locked) !== JSON.stringify(remote.locked)
 	)
