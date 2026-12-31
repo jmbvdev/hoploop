@@ -50,12 +50,13 @@ for (const width of [390, 1280])
 		await expect(page.getByText(/Sign in|Recruiter|Manual mode/i)).toHaveCount(
 			0,
 		);
-		await click("Play sample");
-		await click("Mark visited");
-		await click("Close");
-		await click("Spend less");
-		await click("Apply revision");
+		await expect(page.getByRole("button", { name: "Play sample" })).toHaveCount(
+			0,
+		);
 		await click("My trips");
+		await expect(page.getByRole("button", { name: "Play sample" })).toHaveCount(
+			0,
+		);
 		await click("Plan a walk in Budapest");
 		await click("Skip character");
 		await page.getByLabel("First day").fill("2027-01-15");
@@ -64,6 +65,10 @@ for (const width of [390, 1280])
 		await click("Continue →");
 		await click("Confirm and generate");
 		await expect(page.getByText("Your adventure / Budapest")).toBeVisible();
+		await click("Mark visited");
+		await click("Close");
+		await click("What if it rains?");
+		await click("Apply revision");
 		await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
 		await context.setOffline(true);
 		await page.reload();
@@ -266,12 +271,19 @@ for (const width of [320, 390, 820, 1366])
 			await expect(page.getByText("Reopen chest")).toBeVisible();
 			await click("Español");
 			await page.reload();
-			await click("Probar ejemplo");
 			await expect(
-				page.getByRole("heading", { name: "Plaza de los Héroes" }),
+				page.getByRole("button", { name: "Probar ejemplo" }),
+			).toHaveCount(0);
+			await click("Mis viajes");
+			await expect(
+				page.getByRole("button", { name: "Probar ejemplo" }),
+			).toHaveCount(0);
+			await page.locator(".saved").click();
+			await expect(
+				page.getByRole("heading", { name: "Tu itinerario" }),
 			).toBeVisible();
-			await click("Marcar visita");
-			await expect(page.getByText("Descubrimiento desbloqueado")).toBeVisible();
+			await page.locator(".scheduleStops button").first().click();
+			await expect(page.getByLabel("Nota privada")).toHaveValue("Fideos");
 			await layout();
 			expect(requests).toEqual([]);
 		},
@@ -565,4 +577,31 @@ test("An open sheet adapts across the tablet breakpoint", async ({ page }) => {
 	await checkDialogPosition(page);
 	await modal.getByRole("button", { name: "Close" }).click();
 	await expect(modal).toBeHidden();
+});
+
+test("The home footer fits alongside the travelers on common screen sizes", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await page.getByRole("button", { name: "Español" }).click();
+	await page.evaluate(() => document.fonts.ready);
+	for (const [width, height] of [
+		[320, 660],
+		[375, 667],
+		[390, 800],
+		[412, 915],
+		[600, 820],
+		[820, 800],
+		[1024, 720],
+		[1280, 720],
+		[1366, 768],
+		[1440, 900],
+	]) {
+		await page.setViewportSize({ width, height });
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollHeight - window.innerHeight,
+		);
+		expect(overflow, width + "x" + height).toBeLessThanOrEqual(1);
+		await expect(page.getByRole("contentinfo")).toBeInViewport({ ratio: 0.99 });
+	}
 });

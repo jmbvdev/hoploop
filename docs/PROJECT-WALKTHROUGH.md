@@ -6,7 +6,7 @@ Choose a traveler and search for a city or another destination. Jump between int
 
 ## Budapest and local accounts
 
-1. Play sample. The four-stop order is stored with the app. No account, inference, GPS or reservation. Select a pin or an equivalent timeline entry. Open the group budget to inspect the full-price assumptions and meal reserve.
+1. Open **My trips** and plan a Budapest walk that includes Heroes’ Square. Select a pin or an equivalent timeline entry. Open the group budget to inspect the full-price assumptions and meal reserve.
 2. Mark Heroes’ Square visited. Inspect its unlocked fact, add a note and open the journal. Optional speech uses local voices. The location check compares a single browser reading and leaves the decision to the traveler.
 3. Preview rain. Compare stops, walk times and ticket totals. Apply, verify 25 XP, undo, then try Spend less to drop the optional paid visit. Locking a visit protects its date and time. A required visit can block a replacement.
 4. Sign in before creating a private trip. Try the guide or type “Budapest 2027-01-15 to 2027-01-16, 2 people, €40 architecture”. Confirm trip windows, walking preference, reserves and party. Unknown or unsupported constraints require review. Close and reopen the saved adventure offline after a successful online visit.

@@ -10,11 +10,9 @@ const author = "Juan Manuel Blanco";
 const email = "jmbv.dev@gmail.com";
 
 export function SiteFooter({
-	sample,
 	recruit,
 	clear,
 }: {
-	sample?: () => void;
 	recruit: () => void;
 	clear: () => void;
 }) {
@@ -32,12 +30,6 @@ export function SiteFooter({
 					<Icon name="book" />
 					{t("About Hoploop")}
 				</button>
-				{sample && (
-					<button type="button" onClick={sample}>
-						<Icon name="play" />
-						{t("Play sample")}
-					</button>
-				)}
 				<button
 					type="button"
 					className="settingsToggle"

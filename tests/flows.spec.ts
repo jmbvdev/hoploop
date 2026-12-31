@@ -1,3 +1,4 @@
+import { openSavedParkWalk } from "./parkWalk.ts";
 import { expect, test, type Page } from "@playwright/test";
 const click = (page: Page, name: string) =>
 	page.getByRole("button", { name, exact: true }).click();
@@ -56,7 +57,7 @@ test("ticket savings are previewed and undo restores the original amount", async
 	page,
 }) => {
 	await page.goto("/");
-	await click(page, "Play sample");
+	await openSavedParkWalk(page);
 	await click(page, "Spend less");
 	await expect(page.getByText(/€13.40 → €0.00/)).toBeVisible();
 	await click(page, "Apply revision");

@@ -480,6 +480,30 @@
 		display: none;
 	}
 }
+@media (width > 760px) and (height <= 800px) {
+	.screen:has(.cityQuest) {
+		padding-bottom: 16px;
+	}
+	main:has(.cityQuest) {
+		padding-top: 12px;
+	}
+	.questNav {
+		margin: 0 0 14px;
+	}
+	.question {
+		padding-block: 18px;
+	}
+	.question h1 {
+		margin-bottom: 12px;
+	}
+	.setting .skyline {
+		aspect-ratio: 1.75;
+	}
+	.speaker {
+		margin-top: 16px;
+		padding: 12px;
+	}
+}
 @media (max-width: 760px) {
 	.story,
 	.routeGrid,

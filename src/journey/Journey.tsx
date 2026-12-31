@@ -23,7 +23,6 @@ export function Journey({
 	edit,
 	preview,
 	propose,
-	demo,
 }: {
 	journal: () => void;
 	a: Adventure;
@@ -31,7 +30,6 @@ export function Journey({
 	edit: () => void;
 	preview: Adventure | null;
 	propose: (v: Adventure | null) => void;
-	demo: boolean;
 }) {
 	const { t, language } = useLanguage();
 	const b = current(a).brief,
@@ -102,10 +100,7 @@ export function Journey({
 	return (
 		<section className="journey">
 			<div className="row spread">
-				<div className="eyebrow">
-					{demo ? t("Sample adventure · precomputed") : t("Your adventure")} /
-					Budapest
-				</div>
+				<div className="eyebrow">{t("Your adventure")} / Budapest</div>
 				<button type="button" onClick={() => mode(!simple)}>
 					{simple ? t("Quest view") : t("Itinerary view")}
 				</button>

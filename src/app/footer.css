@@ -106,11 +106,6 @@
 		gap: 5px;
 	}
 }
-@media (max-width: 365px) {
-	.footerActions button:not(.settingsToggle) svg {
-		display: none;
-	}
-}
 
 @media (width > 760px) {
 	.postcardSky {

@@ -119,8 +119,13 @@ header,
 header {
 	justify-content: space-between;
 }
+#root {
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
+}
 .screen {
-	min-height: 100svh;
+	flex: 1 0 auto;
 	background: linear-gradient(#bce9ff, #eff8ff 600px);
 	padding-bottom: 32px;
 }
@@ -206,7 +211,6 @@ main {
 	background:
 		#80d2ff url("/world.webp") center bottom / 100% calc(100% - 16px) no-repeat;
 	padding: 0;
-	min-height: max(750px, 100svh);
 }
 .home main {
 	display: flex;
@@ -222,8 +226,8 @@ main {
 	flex-direction: column;
 	align-items: center;
 	justify-content: space-between;
-	gap: 26px;
-	padding: clamp(30px, 5.2svh, 85px) 0 clamp(28px, 5.5svh, 84px);
+	gap: 16px;
+	padding: clamp(16px, 12svh - 70px, 72px) 0;
 }
 .welcome {
 	text-align: center;
@@ -264,7 +268,7 @@ main {
 	justify-items: center;
 	align-items: end;
 	width: 100%;
-	height: clamp(150px, min(18vw, 26svh), 282px);
+	height: clamp(138px, min(18vw, 36svh - 86px), 282px);
 }
 .traveler {
 	height: 56px;
@@ -562,7 +566,6 @@ main {
 		font-size: 0.9rem;
 	}
 	.home {
-		min-height: max(690px, 100svh);
 		background-image: url("/portrait.webp");
 		background-size: 100% 108%;
 	}
@@ -576,13 +579,13 @@ main {
 		text-wrap: balance;
 	}
 	.chooser {
-		padding: 6svh 0 4svh;
-		gap: 24px;
+		padding: 3svh 0;
+		gap: 14px;
 	}
 	.party {
 		width: 100%;
 		gap: 3px;
-		margin-top: 3svh;
+		padding-top: 40px;
 	}
 	.figure {
 		height: min(27vw, 168px);
@@ -615,7 +618,7 @@ main {
 	}
 	.dialogue p {
 		font-size: 0.96rem;
-		min-height: 4.1em;
+		min-height: 2.85em;
 		margin: 6px auto 10px;
 		text-wrap: balance;
 	}
@@ -657,8 +660,8 @@ main {
 	}
 
 	.chooser {
-		padding: 3.5svh 0;
-		gap: 18px;
+		padding: clamp(12px, 10svh - 55px, 32px) 0;
+		gap: 14px;
 	}
 	.party {
 		width: min(94%, 370px);
@@ -669,7 +672,7 @@ main {
 	}
 	.figure {
 		width: 98px;
-		height: clamp(74px, 12svh, 110px);
+		height: clamp(64px, 19svh - 62px, 110px);
 	}
 	.character,
 	.character[aria-pressed="true"] {
@@ -688,22 +691,37 @@ main {
 		rotate: -90deg;
 	}
 }
+@media (max-width: 490px) and (max-height: 740px) {
+	.chooser {
+		padding: 12px 0 16px;
+		gap: 12px;
+	}
+	.welcome h1 {
+		margin-bottom: 5px;
+		font-size: clamp(1.7rem, 7.6vw, 2rem);
+	}
+	.welcome p {
+		max-width: none;
+	}
+	.party {
+		row-gap: 12px;
+	}
+	.dialogue {
+		padding-block: 11px 14px;
+	}
+	.dialogue h2 {
+		font-size: 1.2rem;
+	}
+}
 @media (max-width: 375px) {
 	.dialogue h2 {
 		font-size: 1.13rem;
-	}
-	.chooser {
-		padding: 4svh 0;
-		gap: 14px;
 	}
 	.welcome h1 {
 		font-size: 1.7rem;
 	}
 	.welcome p {
 		font-size: 0.92rem;
-	}
-	.home {
-		min-height: max(640px, 100svh);
 	}
 	.brand {
 		font-size: 1.32rem;
