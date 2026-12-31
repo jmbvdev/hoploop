@@ -1,10 +1,11 @@
+import { useLanguage } from "../i18n/language.ts";
 import { useState } from "react";
 import { available, type Brief, categories } from "../travel/brief.ts";
 import { exchange } from "../travel/catalog.ts";
 import { total, type Plan } from "../travel/plan.ts";
 import type { Adventure } from "../travel/adventure.ts";
-export function cash(n: number, b: Brief) {
-	return new Intl.NumberFormat("en-GB", {
+export function cash(n: number, b: Brief, language = "en") {
+	return new Intl.NumberFormat(language === "es" ? "es-ES" : "en-GB", {
 		style: "currency",
 		currency: b.currency,
 		maximumFractionDigits: b.currency === "EUR" ? 2 : 0,
@@ -21,36 +22,43 @@ export function Budget({
 	p: Plan;
 	save: (a: Adventure) => void;
 }) {
+	const { t, language } = useLanguage();
 	const [category, set] = useState<(typeof categories)[number]>("Activities");
 	const cap = b.budget * (b.perPerson ? b.people : 1),
 		planned = cap - available(b) + total(p);
 	const paid = a.expenses.reduce((v, e) => v + e.amount, 0);
-	const cost = (n: number) => cash(n, b);
+	const cost = (n: number) => cash(n, b, language);
 	return (
 		<details className="budget">
-			<summary>Group budget · {cost(cap - planned)} unallocated</summary>
+			<summary>
+				{t("Group budget ·")} {cost(cap - planned)} {t("unallocated")}
+			</summary>
 			<p>
-				Planned {cost(planned)} / {cost(cap)} · Spent {cost(paid)} · Cash left{" "}
-				{cost(cap - paid)}
+				{t("Planned")} {cost(planned)} / {cost(cap)} · {t("Spent")} {cost(paid)}{" "}
+				· {t("Cash left")} {cost(cap - paid)}
 			</p>
-			{paid > cap && <p role="alert">Over budget by {cost(paid - cap)}</p>}
+			{paid > cap && (
+				<p role="alert">
+					{t("Over budget by")} {cost(paid - cap)}
+				</p>
+			)}
 			<table>
 				<thead>
 					<tr>
-						<th>Category</th>
-						<th>Plan</th>
-						<th>Actual</th>
+						<th>{t("Category")}</th>
+						<th>{t("Plan")}</th>
+						<th>{t("Actual")}</th>
 					</tr>
 				</thead>
 				<tbody>
 					{categories.map((c) => (
 						<tr key={c}>
-							<td>{c}</td>
+							<td>{t(c)}</td>
 							<td>
 								{c === "Activities"
 									? cost(total(p))
 									: b.reserves[c] === null
-										? "Excluded"
+										? t("Excluded")
 										: cost((b.reserves[c] ?? 0) * (b.perPerson ? b.people : 1))}
 							</td>
 							<td>
@@ -66,7 +74,7 @@ export function Budget({
 			</table>
 			{p.map((d, i) => (
 				<p key={d.date}>
-					{d.date} · Tickets {cost(total([d]))} · Actual{" "}
+					{d.date} · {t("Tickets")} {cost(total([d]))} · {t("Actual")}{" "}
 					{cost(
 						a.expenses
 							.filter((e) => e.day === i)
@@ -75,11 +83,13 @@ export function Budget({
 				</p>
 			))}
 			<p>
-				Full-price tickets for everyone. Other planned amounts are your trip
-				reserves. Costs may change. Price ranges unavailable.{" "}
+				{t(
+					"Full-price tickets for everyone. Other planned amounts are your trip reserves. Costs may change. Price ranges unavailable.",
+				)}{" "}
 				{b.currency === "EUR" && (
 					<a href={exchange.source} target="_blank" rel="noreferrer">
-						ECB · €1 = 365.85 HUF · {exchange.date}
+						{language === "es" ? "BCE · 1 € = 365,85" : "ECB · €1 = 365.85"} HUF
+						· {exchange.date}
 					</a>
 				)}
 			</p>
@@ -103,7 +113,7 @@ export function Budget({
 			>
 				<div className="grid">
 					<label>
-						Day
+						{t("Day")}
 						<select name="day">
 							{p.map((d, i) => (
 								<option key={d.date} value={i}>
@@ -113,20 +123,22 @@ export function Budget({
 						</select>
 					</label>
 					<label>
-						Category
+						{t("Category")}
 						<select
 							name="category"
 							value={category}
 							onChange={(e) => set(e.target.value as typeof category)}
 						>
 							{categories.map((c) => (
-								<option key={c}>{c}</option>
+								<option key={c} value={c}>
+									{t(c)}
+								</option>
 							))}
 						</select>
 					</label>
 				</div>
 				<label>
-					Group spend · {b.currency}
+					{t("Group spend ·")} {b.currency}
 					<input
 						name="amount"
 						required
@@ -137,7 +149,7 @@ export function Budget({
 					/>
 				</label>
 				<button type="submit" disabled={a.expenses.length >= 100}>
-					Log expense
+					{t("Log expense")}
 				</button>
 			</form>
 			{a.expenses.length > 0 && (
@@ -145,7 +157,7 @@ export function Budget({
 					type="button"
 					onClick={() => save({ ...a, expenses: a.expenses.slice(0, -1) })}
 				>
-					Undo last expense
+					{t("Undo last expense")}
 				</button>
 			)}
 		</details>

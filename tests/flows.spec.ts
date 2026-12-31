@@ -63,3 +63,29 @@ test("ticket savings are previewed and undo restores the original amount", async
 	await click(page, "Undo revision");
 	await expect(page.getByText(/€13.40 tickets/)).toBeVisible();
 });
+
+test("A signed-in traveler can sync a worldwide itinerary and restore it from the server", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await click(page, "Sign in");
+	await page.getByLabel("Username").fill("worldtester");
+	await page.getByLabel(/Password/).fill("fictional-test-user");
+	await click(page, "Create free account");
+	await expect(page.getByRole("button", { name: "worldtester" })).toBeVisible();
+	await click(page, "Hermit");
+	await click(page, "Choose a destination");
+	await page.getByRole("searchbox").fill("Portugal");
+	await click(page, "Portugal");
+	await click(page, "Create my itinerary");
+	const synced = page.waitForResponse(
+		(r) => r.url().endsWith("/save") && r.ok(),
+	);
+	await click(page, "Mark visited");
+	await synced;
+	await page.evaluate(() => localStorage.clear());
+	await page.reload();
+	await click(page, "My trips");
+	await page.getByText("Portugal").click();
+	await expect(page.getByText("1/3 stops")).toBeVisible();
+});

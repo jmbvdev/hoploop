@@ -22,8 +22,8 @@ export function Chooser({
 	return (
 		<section className="chooser">
 			<div className="welcome">
-				<h1>{t("Choose your traveler")}</h1>
-				<p>{t("Your character shapes the way you explore.")}</p>
+				<h1>{t("Choose your travel style")}</h1>
+				<p>{t("Each traveler gives you a different starting itinerary.")}</p>
 			</div>
 			<div className="party">
 				{roles.map((r) => (

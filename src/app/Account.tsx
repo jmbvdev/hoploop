@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/language.ts";
 import { useState } from "react";
 import { post, message, type Session } from "./client.ts";
 type Fields = {
@@ -22,6 +23,7 @@ export function Account({
 	clear: () => void;
 	pending: boolean;
 }) {
+	const { t } = useLanguage();
 	const [status, say] = useState(""),
 		[requests, inbox] = useState<Request[]>([]),
 		[deleting, confirmDelete] = useState(false);
@@ -39,10 +41,11 @@ export function Account({
 	if (recruit)
 		return (
 			<section className="paper setup">
-				<h1>Request private demo access</h1>
+				<h1>{t("Request private demo access")}</h1>
 				<p>
-					Local test inbox only. Use fictional information. No email is sent.
-					Requests are reviewed manually and expire after 14 days.
+					{t(
+						"Local test inbox only. Use fictional information. No email is sent. Requests are reviewed manually and expire after 14 days.",
+					)}
 				</p>
 				<form
 					onSubmit={(e) => {
@@ -56,11 +59,11 @@ export function Account({
 					}}
 				>
 					<label>
-						Full name
+						{t("Full name")}
 						<input name="name" autoComplete="name" maxLength={90} required />
 					</label>
 					<label>
-						Professional email
+						{t("Professional email")}
 						<input
 							name="email"
 							type="email"
@@ -70,7 +73,7 @@ export function Account({
 						/>
 					</label>
 					<label>
-						Company or agency
+						{t("Company or agency")}
 						<input
 							name="company"
 							autoComplete="organization"
@@ -79,36 +82,38 @@ export function Account({
 						/>
 					</label>
 					<label>
-						Recruiter type
+						{t("Recruiter type")}
 						<select name="type">
 							{["Internal", "Agency", "Hiring manager", "Other"].map((v) => (
-								<option key={v}>{v}</option>
+								<option key={v} value={v}>
+									{t(v)}
+								</option>
 							))}
 						</select>
 					</label>
 					<label>
-						LinkedIn profile · optional
+						{t("LinkedIn profile · optional")}
 						<input type="url" name="linkedin" maxLength={160} />
 					</label>
 					<label>
-						Message · optional
+						{t("Message · optional")}
 						<textarea name="message" maxLength={300} />
 					</label>
 					<input hidden name="website" autoComplete="off" />
 					<button className="primary" type="submit">
-						Request review
+						{t("Request review")}
 					</button>
 				</form>
-				<p role="status">{status}</p>
+				<p role="status">{t(status)}</p>
 			</section>
 		);
 	return (
 		<section className="paper setup">
-			<h1>{session?.name ?? "Your library"}</h1>
+			<h1>{session?.name ?? t("Your library")}</h1>
 			<p>
-				Local accounts keep private trips on this computer. The current trip,
-				journal and draft are also saved in this browser for offline use. Avoid
-				shared devices. Your guest trips stay separate.
+				{t(
+					"Local accounts keep private trips on this computer. The current trip, journal and draft are also saved in this browser for offline use. Avoid shared devices. Your guest trips stay separate.",
+				)}
 			</p>
 			{!session?.name ? (
 				<form
@@ -123,7 +128,7 @@ export function Account({
 					}}
 				>
 					<label>
-						Username
+						{t("Username")}
 						<input
 							name="name"
 							required
@@ -133,7 +138,7 @@ export function Account({
 						/>
 					</label>
 					<label>
-						Password · at least 12 characters
+						{t("Password · at least 12 characters")}
 						<input
 							name="password"
 							type="password"
@@ -144,10 +149,10 @@ export function Account({
 						/>
 					</label>
 					<button type="submit" className="primary" value="login">
-						Sign in
+						{t("Sign in")}
 					</button>
 					<button type="submit" value="register">
-						Create free account
+						{t("Create free account")}
 					</button>
 				</form>
 			) : (
@@ -166,13 +171,13 @@ export function Account({
 							})
 						}
 					>
-						Sign out and clear offline copy
+						{t("Sign out and clear offline copy")}
 					</button>
 					<details>
-						<summary>Monthly pass · simulation only</summary>
+						<summary>{t("Monthly pass · simulation only")}</summary>
 						<p>
-							No payment details or charges. Test entitlement ·{" "}
-							{session.premium ? "Active" : "Inactive"}
+							{t("No payment details or charges. Test entitlement ·")}{" "}
+							{session.premium ? t("Active") : t("Inactive")}
 						</p>
 						<div className="row">
 							{["active", "canceled", "payment_failed", "expired"].map((v) => (
@@ -183,7 +188,9 @@ export function Account({
 										run(async () => update(await post<Session>("simulate", v)))
 									}
 								>
-									{v === "active" ? "Simulate checkout" : v.replace("_", " ")}
+									{v === "active"
+										? t("Simulate checkout")
+										: t(v.replace("_", " "))}
 								</button>
 							))}
 							<button
@@ -194,12 +201,12 @@ export function Account({
 									)
 								}
 							>
-								Test access
+								{t("Test access")}
 							</button>
 						</div>
 					</details>
 					<details>
-						<summary>Administrator</summary>
+						<summary>{t("Administrator")}</summary>
 						{!session.admin ? (
 							<form
 								onSubmit={(e) => {
@@ -209,7 +216,7 @@ export function Account({
 								}}
 							>
 								<label>
-									Local admin secret
+									{t("Local admin secret")}
 									<input
 										type="password"
 										name="secret"
@@ -217,20 +224,20 @@ export function Account({
 										required
 									/>
 								</label>
-								<button type="submit">Verify</button>
+								<button type="submit">{t("Verify")}</button>
 							</form>
 						) : (
 							<>
 								<button type="button" onClick={() => run(refresh)}>
-									Review requests
+									{t("Review requests")}
 								</button>
 								{requests.map((r) => (
 									<article key={r.id}>
 										<h3>
-											{r.data.name} · {r.status}
+											{r.data.name} · {t(r.status)}
 										</h3>
 										<p>
-											{r.data.company} · {r.data.type} · {r.data.email} ·{" "}
+											{r.data.company} · {t(r.data.type)} · {r.data.email} ·{" "}
 											{r.data.linkedin}
 										</p>
 										<p>{r.data.message}</p>
@@ -242,7 +249,7 @@ export function Account({
 										).map((op) => (
 											<button
 												type="button"
-												key={op}
+												key={t(op)}
 												onClick={() =>
 													run(async () => {
 														const result = await post<{ secret?: string }>(
@@ -251,11 +258,12 @@ export function Account({
 														);
 														say(
 															result.secret
-																? "Private link · 48 hours · 2 uses · " +
+																? t("Private link · 48 hours · 2 uses") +
+																		" · " +
 																		location.origin +
 																		"/#invite=" +
 																		result.secret
-																: "Updated",
+																: t("Updated"),
 														);
 														await refresh();
 													})
@@ -274,11 +282,12 @@ export function Account({
 			{deleting ? (
 				<div className="callout">
 					<p>
-						Delete your local account, requests, saved routes, progress and
-						draft? This cannot be undone.
+						{t(
+							"Delete your local account, requests, saved routes, progress and draft? This cannot be undone.",
+						)}
 					</p>
 					<button type="button" onClick={() => confirmDelete(false)}>
-						Cancel
+						{t("Cancel")}
 					</button>
 					<button
 						type="button"
@@ -292,15 +301,15 @@ export function Account({
 							})
 						}
 					>
-						Delete permanently
+						{t("Delete permanently")}
 					</button>
 				</div>
 			) : (
 				<button type="button" onClick={() => confirmDelete(true)}>
-					Delete my data
+					{t("Delete my data")}
 				</button>
 			)}
-			<p role="status">{status}</p>
+			<p role="status">{t(status)}</p>
 		</section>
 	);
 }

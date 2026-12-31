@@ -201,7 +201,7 @@ function Workspace({
 							<Icon name="book" />
 							<span>{t("My trips")}</span>
 						</button>
-						<div className="language" role="group" aria-label={t("Language")}>
+						<fieldset className="language" aria-label={t("Language")}>
 							<Icon name="globe" />
 							{(["es", "en"] as const).map((lang) => (
 								<button
@@ -215,7 +215,7 @@ function Workspace({
 									{lang.toUpperCase()}
 								</button>
 							))}
-						</div>
+						</fieldset>
 						{!publicDemo && (
 							<button
 								type="button"
@@ -233,13 +233,13 @@ function Workspace({
 				<main tabIndex={-1}>
 					{!online && (
 						<p className="callout" role="status">
-							Offline · saved snapshot only. Changes stay on this device.
+							{t("Offline · saved snapshot only. Changes stay on this device.")}
 						</p>
 					)}
-					{library.status && <p role="status">{library.status}</p>}
+					{library.status && <p role="status">{t(library.status)}</p>}
 					{library.conflict && (
 						<div className="callout">
-							Different edits found. Sync paused.{" "}
+							{t("Different edits found. Sync paused.")}{" "}
 							<button
 								type="button"
 								onClick={() =>
@@ -250,13 +250,13 @@ function Workspace({
 									)
 								}
 							>
-								Export private backup
+								{t("Export private backup")}
 							</button>
 							<button type="button" onClick={library.fork}>
-								Keep both as separate trips
+								{t("Keep both as separate trips")}
 							</button>
 							<button type="button" onClick={library.resolve}>
-								Discard device changes and use server copy
+								{t("Discard device changes and use server copy")}
 							</button>
 						</div>
 					)}
@@ -419,15 +419,16 @@ function Workspace({
 				)}
 				{!publicDemo && (
 					<button type="button" onClick={() => go("recruit")}>
-						Are you a recruiter? Request private demo access
+						{t("Are you a recruiter? Request private demo access")}
 					</button>
 				)}
 				{publicDemo && (
 					<details>
-						<summary>Clear saved trips</summary>
+						<summary>{t("Clear saved trips")}</summary>
 						<p>
-							This removes your trips, notes, progress and draft from this
-							browser.
+							{t(
+								"This removes your trips, notes, progress and draft from this browser.",
+							)}
 						</p>
 						<button
 							type="button"
@@ -436,21 +437,21 @@ function Workspace({
 								location.reload();
 							}}
 						>
-							Delete all demo data
+							{t("Delete all demo data")}
 						</button>
 					</details>
 				)}
 				<details>
-					<summary>Privacy & sources</summary>
+					<summary>{t("Privacy & sources")}</summary>
 					<p>
-						{publicDemo
-							? "Your plans and notes stay in this browser. No accounts, live AI or cloud sync. Avoid sensitive information. Clear saved trips to remove your data. "
-							: `Local prototype. Private notes, preferences and progress stay in
-						your browser and local server. No audio or location history. Delete
-						saved data under your account. `}
-						Only open external links if you want to share a request with that
-						site. See each stop for sources. Coordinates from Wikidata (CC0),
-						checked 30 December 2026. XP has no monetary value.
+						{t(
+							publicDemo
+								? "Your trips and notes stay in this browser. Clear saved trips to remove them."
+								: "Your trips stay in this browser and on the local server. Delete your data from your account.",
+						)}{" "}
+						{t(
+							"Opening Maps shares your search with Google. The Budapest guide uses Wikidata coordinates (CC0), checked on 30 December 2026. XP has no monetary value.",
+						)}
 					</p>
 				</details>
 			</footer>

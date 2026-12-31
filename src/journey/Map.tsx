@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/language.ts";
 import { type Id, ids, places } from "../travel/catalog.ts";
 function point(id: Id) {
 	const p = places[id];
@@ -21,12 +22,15 @@ export function MapView({
 	select: (id: Id) => void;
 	done: Id[];
 }) {
+	const { t } = useLanguage();
 	const line = [origin, ...route].map((id) => point(id).join(",")).join(" ");
 	return (
 		<div className="map">
 			<svg
 				viewBox="0 0 550 478"
-				aria-label="City Park schematic. Choose numbered stops or use the timeline below."
+				aria-label={t(
+					"City Park schematic. Choose numbered stops or use the timeline below.",
+				)}
 			>
 				<defs>
 					<pattern
@@ -82,9 +86,9 @@ export function MapView({
 								e.preventDefault();
 								select(id);
 							}}
-							aria-label={places[id].name}
+							aria-label={t(places[id].name)}
 						>
-							<title>{places[id].name}</title>
+							<title>{t(places[id].name)}</title>
 							<g transform={`translate(${x} ${y})`}>
 								{active === id && (
 									<circle
@@ -119,8 +123,9 @@ export function MapView({
 				})}
 			</svg>
 			<small>
-				Illustrated route · north up · not for navigation. Shared museum pins
-				offset. + shows alternatives.
+				{t(
+					"Illustrated route · north up · not for navigation. Shared museum pins offset. + shows alternatives.",
+				)}
 			</small>
 		</div>
 	);

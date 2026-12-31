@@ -59,25 +59,9 @@ button {
 	gap: 8px;
 	overflow-wrap: anywhere;
 }
-button:hover:where(:not(:disabled)) {
-	border-color: var(--ink);
-}
-button:disabled {
-	opacity: 0.55;
-	cursor: default;
-}
-button[aria-pressed="true"],
-button[aria-current="step"] {
-	background: var(--jade);
-	color: white;
-	border-color: var(--jade);
-}
 :focus-visible {
 	outline: 4px solid #5739c3;
 	outline-offset: 3px;
-}
-main:focus-visible {
-	outline: none;
 }
 h1,
 h2,
@@ -144,9 +128,6 @@ header button,
 	gap: 9px;
 	font-weight: 900;
 }
-header button:hover {
-	background: #e2f4ff;
-}
 header nav.row {
 	flex-wrap: nowrap;
 }
@@ -157,10 +138,8 @@ header nav.row {
 	padding: 0;
 	gap: 8px;
 }
-.brand:hover {
-	background: none;
-}
 .language {
+	margin: 0;
 	display: flex;
 	align-items: center;
 	gap: 2px;
@@ -172,16 +151,18 @@ header nav.row {
 	margin-right: 5px;
 	width: 18px;
 }
+footer button {
+	border: 0;
+	background: none;
+	text-align: left;
+	padding: 4px;
+}
 .language button {
 	font-size: 0.875rem;
 	min-height: 36px;
 	border-radius: 22px;
 	padding: 0;
 	width: 40px;
-}
-.language button[aria-pressed="true"] {
-	background: var(--ink);
-	color: white;
 }
 main,
 footer {
@@ -197,20 +178,6 @@ footer {
 	font-size: 0.91rem;
 	gap: 8px;
 }
-footer button {
-	border: 0;
-	background: none;
-	text-align: left;
-	padding: 4px;
-}
-footer details {
-	border: none;
-	margin: 0;
-	padding: 0;
-}
-footer details[open] {
-	width: 100%;
-}
 .primary {
 	background: #ffcf42;
 	color: var(--ink);
@@ -224,9 +191,6 @@ footer details[open] {
 		inset 0 -4px #f4a731,
 		0 3px var(--ink);
 	border-radius: 16px;
-}
-.primary:not(:disabled):hover {
-	background: #ffdf60;
 }
 .primary:active {
 	translate: 0 2px;
@@ -263,7 +227,7 @@ footer details[open] {
 	text-align: center;
 }
 .welcome h1 {
-	font-size: clamp(2.6rem, min(5.2vw, 8svh), 5rem);
+	font-size: clamp(2.6rem, min(4.5vw, 7.6svh), 5rem);
 	font-weight: 650;
 	letter-spacing: -0.024em;
 	text-shadow: 0 3px #ffffff90;
@@ -436,13 +400,6 @@ footer details[open] {
 	border-bottom: 1px solid var(--stroke);
 	padding: 12px;
 }
-.countries button:hover,
-.saved:hover {
-	background: #def6ff;
-}
-.countries button:focus-visible {
-	outline-offset: -4px;
-}
 .countries span {
 	color: #535e71;
 	font-size: 0.85rem;
@@ -502,9 +459,6 @@ footer details[open] {
 	display: inline-flex;
 	align-items: center;
 	gap: 5px;
-}
-.mission label {
-	margin: 17px 0;
 }
 .identity span {
 	margin-left: auto;
@@ -590,7 +544,8 @@ footer details[open] {
 		background-size: 100% 108%;
 	}
 	.welcome h1 {
-		font-size: clamp(2rem, 7.8vw, 3rem);
+		font-size: clamp(2rem, 8vw, 3rem);
+		text-wrap: balance;
 	}
 	.welcome p {
 		max-width: 31ch;
@@ -648,9 +603,40 @@ footer details[open] {
 		display: block;
 	}
 }
+@media (min-width: 376px) and (max-width: 760px) {
+	header nav:not(:has(.account)) span {
+		display: inline;
+		font-size: 0.9rem;
+	}
+}
+.routeSummary {
+	font-size: 0.96rem;
+	color: #304d64;
+}
 @media (max-width: 375px) {
+	.dialogue h2 {
+		font-size: 1.13rem;
+	}
+	.chooser {
+		padding: 4svh 0;
+		gap: 14px;
+	}
+	.party {
+		padding-top: 32px;
+	}
+	.welcome h1 {
+		font-size: 1.7rem;
+	}
+	.welcome p {
+		font-size: 0.92rem;
+	}
+	.home {
+		min-height: max(640px, 100svh);
+	}
 	.name {
-		padding: 8px 5px;
+		padding: 8px 3px;
+		white-space: nowrap;
+		font-size: 0.79rem;
 	}
 	.brand {
 		font-size: 1.32rem;
@@ -916,6 +902,53 @@ th {
 .toast button {
 	color: var(--ink);
 	margin-left: 8px;
+}
+button:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+button[aria-pressed="true"],
+button[aria-current="step"] {
+	background: var(--jade);
+	color: white;
+	border-color: var(--jade);
+}
+.language button[aria-pressed="true"] {
+	background: var(--ink);
+	color: white;
+}
+button:hover:where(:not(:disabled)) {
+	border-color: var(--ink);
+}
+main:focus-visible {
+	outline: none;
+}
+header button:hover {
+	background: #e2f4ff;
+}
+.brand:hover {
+	background: none;
+}
+footer details {
+	border: none;
+	margin: 0;
+	padding: 0;
+}
+footer details[open] {
+	width: 100%;
+}
+.primary:not(:disabled):hover {
+	background: #ffdf60;
+}
+.countries button:hover,
+.saved:hover {
+	background: #def6ff;
+}
+.mission label {
+	margin: 17px 0;
+}
+.countries button:focus-visible {
+	outline-offset: -4px;
 }
 @media (max-width: 760px) {
 	.avatars {

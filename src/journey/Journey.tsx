@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/language.ts";
 import { useState, useEffect } from "react";
 import {
 	awards,
@@ -30,6 +31,7 @@ export function Journey({
 	propose: (v: Adventure | null) => void;
 	demo: boolean;
 }) {
+	const { t, language } = useLanguage();
 	const b = current(a).brief,
 		p = route(a),
 		[day, open] = useState(0),
@@ -85,8 +87,10 @@ export function Journey({
 				});
 				say(
 					coords.accuracy <= 100 && metres <= 120
-						? "Near this stop. Confirm your visit manually."
-						: "Location is inconclusive. Manual check-in is always available.",
+						? t("Near this stop. Confirm your visit manually.")
+						: t(
+								"Location is inconclusive. Manual check-in is always available.",
+							),
 				);
 			},
 			() => say("Location unavailable. Complete manually."),
@@ -97,22 +101,22 @@ export function Journey({
 		<section className="journey">
 			<div className="row spread">
 				<div className="eyebrow">
-					{demo ? "Sample adventure · precomputed" : "Your adventure"} /
+					{demo ? t("Sample adventure · precomputed") : t("Your adventure")} /
 					Budapest
 				</div>
 				<button type="button" onClick={() => mode(!simple)}>
-					{simple ? "Quest view" : "Itinerary view"}
+					{simple ? t("Quest view") : t("Itinerary view")}
 				</button>
 			</div>
-			<h1>City Park, Budapest</h1>
+			<h1>{t("City Park, Budapest")}</h1>
 			{!simple && (
 				<div className="row identity">
 					{b.avatar !== null && <Portrait index={b.avatar} />}
-					<strong>{b.primary}</strong>
+					<strong>{t(b.primary)}</strong>
 					<span>
-						{a.done.length}/{all.length} quests · {earned.xp} XP
+						{a.done.length}/{all.length} {t("quests ·")} {earned.xp} XP
 					</span>
-					<span>{earned.badges.join(" · ")}</span>
+					<span>{earned.badges.map(t).join(" · ")}</span>
 				</div>
 			)}
 			<div className="row">
@@ -126,47 +130,51 @@ export function Journey({
 							pick(null);
 						}}
 					>
-						{simple ? "Day" : "Chapter"} {i + 1} · {d.date} ·{" "}
+						{simple ? t("Day") : t("Chapter")} {i + 1} · {d.date} ·{" "}
 						{d.stops.filter((s) => a.done.includes(s.id)).length}/
 						{d.stops.length}
 					</button>
 				))}
 			</div>
 			<p>
-				{next ? `Next · ${places[next].name}` : "Day complete"} · From{" "}
-				{places[b.origin].name} · {b.pace} · {cash(total([chapter]), b)} tickets
+				{next ? `${t("Next")} · ${t(places[next].name)}` : t("Day complete")} ·{" "}
+				{t("From")} {t(places[b.origin].name)} · {t(b.pace)} ·{" "}
+				{cash(total([chapter]), b, language)} {t("tickets")}
 			</p>
 			{b.notes && <p>{b.notes}</p>}
 			<p className="muted">
-				Snapshot {checked} · Verify hours, weather, access and prices before
-				visiting. Outdoor stops are exterior views. Walking legs use estimated
-				distances and buffers. No live routing.
+				{t("Snapshot")} {checked} ·{" "}
+				{t(
+					"Verify hours, weather, access and prices before visiting. Outdoor stops are exterior views. Walking legs use estimated distances and buffers. No live routing.",
+				)}
 			</p>
 			{preview ? (
 				<section className="paper preview">
-					<h2>Preview · {current(preview).label}</h2>
+					<h2>
+						{t("Preview ·")} {t(current(preview).label)}
+					</h2>
 					<p>
-						Group tickets {cash(total(p), b)} →{" "}
-						{cash(total(route(preview)), current(preview).brief)}. Locked and
-						completed visits stay in place.
+						{t("Group tickets")} {cash(total(p), b, language)} →{" "}
+						{cash(total(route(preview)), current(preview).brief, language)}.{" "}
+						{t("Locked and completed visits stay in place.")}
 					</p>
 					{route(preview).map((d) => (
 						<div key={d.date}>
 							<strong>{d.date}</strong>
 							{d.stops.map((s) => (
 								<p key={s.id}>
-									{clock(s.start)} · {places[s.id].name} · {s.walk} min walk{" "}
-									{all.includes(s.id) ? "" : " · new"}
+									{clock(s.start)} · {t(places[s.id].name)} · {s.walk}{" "}
+									{t("min walk")} {all.includes(s.id) ? "" : " · " + t("new")}
 								</p>
 							))}
 						</div>
 					))}
 					<p>
-						Removed ·{" "}
+						{t("Removed ·")}{" "}
 						{all
 							.filter((id) => !keys(route(preview)).includes(id))
-							.map((i) => places[i].name)
-							.join(", ") || "None"}
+							.map((i) => t(places[i].name))
+							.join(", ") || t("None")}
 					</p>
 					<button
 						type="button"
@@ -178,10 +186,10 @@ export function Journey({
 							open(0);
 						}}
 					>
-						Apply revision
+						{t("Apply revision")}
 					</button>
 					<button type="button" onClick={() => propose(null)}>
-						Keep original
+						{t("Keep original")}
 					</button>
 				</section>
 			) : (
@@ -196,7 +204,7 @@ export function Journey({
 								)
 							}
 						>
-							What if it rains?
+							{t("What if it rains?")}
 						</button>
 						<button
 							type="button"
@@ -214,10 +222,10 @@ export function Journey({
 								)
 							}
 						>
-							Spend less
+							{t("Spend less")}
 						</button>
 						<button type="button" onClick={edit}>
-							Change preferences
+							{t("Change preferences")}
 						</button>
 						<button
 							type="button"
@@ -232,7 +240,7 @@ export function Journey({
 								}
 							}}
 						>
-							Undo revision
+							{t("Undo revision")}
 						</button>
 						<button
 							type="button"
@@ -249,25 +257,26 @@ export function Journey({
 								)
 							}
 						>
-							Export route only
+							{t("Export route only")}
 						</button>
 					</div>
 					<Budget a={a} b={b} p={p} save={save} />
 					<div className="split">
 						<div className="timeline">
-							<h2>{simple ? "Stops" : `Chapter ${day + 1}`}</h2>
+							<h2>{simple ? t("Stops") : `${t("Chapter")} ${day + 1}`}</h2>
 							{chapter.stops.map((s, i) => (
 								<article
 									key={s.id}
 									className={s.id === focus ? "selected" : ""}
 								>
 									<small>
-										{s.walk} min walk · ~{s.metres} m{" "}
+										{s.walk} {t("min walk · ~")}
+										{s.metres} m{" "}
 										{s.breakMinutes > 0 &&
 											" · " +
 												s.breakMinutes +
 												" min " +
-												(s.breakMinutes >= 40 ? "meal & rest" : "buffer")}
+												(s.breakMinutes >= 40 ? t("meal & rest") : t("buffer"))}
 									</small>
 									<button
 										type="button"
@@ -277,10 +286,11 @@ export function Journey({
 									>
 										<b>{a.done.includes(s.id) ? "✓" : i + 1}</b>
 										<span>
-											{places[s.id].name}
+											{t(places[s.id].name)}
 											<small>
-												{clock(s.start)}–{clock(s.end)} · {cash(s.cost, b)}{" "}
-												{a.locked.includes(s.id) && " · locked"}
+												{clock(s.start)}–{clock(s.end)} ·{" "}
+												{cash(s.cost, b, language)}{" "}
+												{a.locked.includes(s.id) && " · " + t("locked")}
 											</small>
 										</span>
 									</button>
@@ -292,12 +302,12 @@ export function Journey({
 												save({ ...a, locked: toggle(a.locked, s.id) })
 											}
 										>
-											{a.locked.includes(s.id) ? "Unlock" : "Lock"}
+											{a.locked.includes(s.id) ? t("Unlock") : t("Lock")}
 										</button>
 										<button
 											type="button"
 											disabled={locked.includes(s.id) || !i}
-											aria-label={`Move earlier ${places[s.id].name}`}
+											aria-label={`${t("Move earlier")} ${t(places[s.id].name)}`}
 											onClick={() => move(i, -1)}
 										>
 											↑
@@ -307,7 +317,7 @@ export function Journey({
 											disabled={
 												locked.includes(s.id) || i === chapter.stops.length - 1
 											}
-											aria-label={`Move later ${places[s.id].name}`}
+											aria-label={`${t("Move later")} ${t(places[s.id].name)}`}
 											onClick={() => move(i, 1)}
 										>
 											↓
@@ -322,17 +332,19 @@ export function Journey({
 												)
 											}
 										>
-											Skip
+											{t("Skip")}
 										</button>
 									</div>
 								</article>
 							))}
 							<details>
-								<summary>Side quests · {remaining.length}</summary>
+								<summary>
+									{t("Side quests ·")} {remaining.length}
+								</summary>
 								{remaining.map((id) => (
 									<div className="row" key={id}>
 										<button type="button" onClick={() => pick(id)}>
-											{places[id].name}
+											{t(places[id].name)}
 										</button>
 										<button
 											type="button"
@@ -340,7 +352,7 @@ export function Journey({
 												manual([...order[day], id], `Add ${places[id].name}`)
 											}
 										>
-											Add
+											{t("Add")}
 										</button>
 									</div>
 								))}
@@ -358,26 +370,28 @@ export function Journey({
 							)}
 							<article className="paper guide">
 								<div className="eyebrow">
-									{index < 0 ? "Nearby" : `Stop ${index + 1}`} ·{" "}
-									{place.indoor ? "Indoor" : "Outdoor"}
+									{index < 0 ? t("Nearby") : `${t("Stop")} ${index + 1}`} ·{" "}
+									{place.indoor ? t("Indoor") : t("Outdoor")}
 								</div>
-								<h2>{place.name}</h2>
+								<h2>{t(place.name)}</h2>
 								<p>
-									{place.hours} ·{" "}
-									{place.huf ? `${place.huf} HUF each` : "No admission planned"}
+									{t(place.hours)} ·{" "}
+									{place.huf
+										? `${place.huf} ${t("HUF each")}`
+										: t("No admission planned")}
 								</p>
 								<div className="row">
 									<a href={place.source} target="_blank" rel="noreferrer">
-										Visitor source ↗
+										{t("Visitor source ↗")}
 									</a>
 									{place.schedule && (
 										<a href={place.schedule} target="_blank" rel="noreferrer">
-											Hours ↗
+											{t("Hours ↗")}
 										</a>
 									)}
 									{place.tickets && (
 										<a href={place.tickets} target="_blank" rel="noreferrer">
-											2027 tickets ↗
+											{t("2027 tickets ↗")}
 										</a>
 									)}
 									<a
@@ -385,7 +399,7 @@ export function Journey({
 										target="_blank"
 										rel="noreferrer"
 									>
-										Coordinates ↗
+										{t("Coordinates ↗")}
 									</a>
 									<a
 										href={
@@ -401,21 +415,21 @@ export function Journey({
 										target="_blank"
 										rel="noreferrer"
 									>
-										Open map ↗
+										{t("Open map ↗")}
 									</a>
 								</div>
 								{!simple && (
 									<p>
 										{place.tags.includes(b.primary)
-											? "A match for your class. "
+											? t("A match for your class.") + " "
 											: ""}
-										Optional · {place.challenge}
+										{t("Optional ·")} {t(place.challenge)}
 									</p>
 								)}
 								{a.done.includes(focus) ? (
 									<div className="callout">
-										<strong>Discovery unlocked</strong>
-										<p>{place.fact}</p>
+										<strong>{t("Discovery unlocked")}</strong>
+										<p>{t(place.fact)}</p>
 										{window.speechSynthesis && (
 											<button
 												type="button"
@@ -423,19 +437,20 @@ export function Journey({
 													const voice = speechSynthesis
 														.getVoices()
 														.find(
-															(v) => v.localService && v.lang.startsWith("en"),
+															(v) =>
+																v.localService && v.lang.startsWith(language),
 														);
 													if (!voice) {
 														say("No local English voice available.");
 														return;
 													}
 													speechSynthesis.cancel();
-													const u = new SpeechSynthesisUtterance(place.fact);
+													const u = new SpeechSynthesisUtterance(t(place.fact));
 													u.voice = voice;
 													speechSynthesis.speak(u);
 												}}
 											>
-												Listen locally
+												{t("Listen locally")}
 											</button>
 										)}
 									</div>
@@ -447,10 +462,10 @@ export function Journey({
 												type="button"
 												onClick={() => finish(focus)}
 											>
-												Mark visited
+												{t("Mark visited")}
 											</button>
 											<button type="button" onClick={locate}>
-												Check location once
+												{t("Check location once")}
 											</button>
 										</div>
 									)
@@ -458,7 +473,7 @@ export function Journey({
 								{index >= 0 && (
 									<>
 										<label>
-											Private note
+											{t("Private note")}
 											<textarea
 												name="note"
 												maxLength={500}
@@ -473,7 +488,7 @@ export function Journey({
 										</label>
 										{!locked.includes(focus) && (
 											<details>
-												<summary>Replace this stop</summary>
+												<summary>{t("Replace this stop")}</summary>
 												<button
 													type="button"
 													onClick={() =>
@@ -483,7 +498,7 @@ export function Journey({
 														)
 													}
 												>
-													Venue closed
+													{t("Venue closed")}
 												</button>
 												{remaining.map((id) => (
 													<button
@@ -496,7 +511,7 @@ export function Journey({
 															)
 														}
 													>
-														{places[id].name}
+														{t(places[id].name)}
 													</button>
 												))}
 											</details>
@@ -507,28 +522,34 @@ export function Journey({
 						</div>
 					</div>
 					<details>
-						<summary>Travel journal · {a.done.length}</summary>
+						<summary>
+							{t("Travel journal ·")} {a.done.length}
+						</summary>
 						{a.done.map((id) => (
 							<article key={id}>
-								<h3>{places[id].name}</h3>
-								<p>{places[id].fact}</p>
+								<h3>{t(places[id].name)}</h3>
+								<p>{t(places[id].fact)}</p>
 								<p>{a.notes[id]}</p>
-								<a href={places[id].source}>Source · {checked}</a>
+								<a href={places[id].source}>
+									{t("Source ·")} {checked}
+								</a>
 							</article>
 						))}
 					</details>
 					<details>
-						<summary>Route history · {a.history.length}</summary>
+						<summary>
+							{t("Route history ·")} {a.history.length}
+						</summary>
 						{a.history.map((h, i) => (
 							<p
 								key={JSON.stringify(
 									a.history.slice(0, i + 1).map((r) => [r.label, r.order]),
 								)}
 							>
-								{i + 1} · {h.label} ·{" "}
+								{i + 1} · {t(h.label)} ·{" "}
 								{h.order
 									.flat()
-									.map((id) => places[id].name)
+									.map((id) => t(places[id].name))
 									.join(" → ")}
 							</p>
 						))}
@@ -537,9 +558,9 @@ export function Journey({
 			)}
 			{error && (
 				<div className="toast" role="status">
-					{error}{" "}
+					{t(error)}{" "}
 					<button type="button" onClick={() => say("")}>
-						Close
+						{t("Close")}
 					</button>
 				</div>
 			)}

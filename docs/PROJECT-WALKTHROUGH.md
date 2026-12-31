@@ -1,6 +1,10 @@
 # Walkthrough
 
-## Two-minute tour
+## Worldwide itineraries
+
+Choose a traveler, search for a country in either language, then optionally set a city. The traveler selects a default route style. Change the style or edit individual activities before creating the itinerary. Each stop can hold a place, a private note and a visit. Maps links include the destination and search term. The browser does not retrieve venue details. Use **My trips** to resume a saved plan or open the Budapest walking guide.
+
+## Budapest and local accounts
 
 1. Play sample. The four-stop order is stored with the app. No account, inference, GPS or reservation. Select a pin or an equivalent timeline entry. Open the group budget to inspect the full-price assumptions and meal reserve.
 2. Mark Heroes’ Square visited. Inspect its unlocked fact, add a note and open the journal. Optional speech uses local voices. The location check compares a single browser reading and leaves the decision to the traveler.

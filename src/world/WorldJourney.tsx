@@ -39,7 +39,7 @@ export function WorldJourney({
 				<Avatar role={role} />
 				<strong>{name || t(role)}</strong>
 				<span>
-					{count}/{stops.length} {t("missions")} · {count * 25} XP
+					{count}/{stops.length} {t("stops")}
 				</span>
 			</div>
 			<h1>
@@ -48,7 +48,7 @@ export function WorldJourney({
 			<p>
 				{next < 0
 					? t("Adventure complete!")
-					: t("Find a place for each mission or add one you already know.")}
+					: t("Look up each stop on the map or add a place you already know.")}
 			</p>
 			<div className="questGrid">
 				<div className="questPath">
@@ -65,8 +65,14 @@ export function WorldJourney({
 					))}
 				</div>
 				<article className="mission">
+					<small>
+						{t(stop.place.trim() ? "Your choice" : "Suggested stop")}
+					</small>
 					<h2>{t(title)}</h2>
-					<p>{t(challenge)}</p>
+					<details key={stop.activity}>
+						<summary>{t("Optional challenge")} · 25 XP</summary>
+						<p>{t(challenge)}</p>
+					</details>
 					<a
 						href={searchUrl(trip, stop.place.trim() || t(title), language)}
 						target="_blank"

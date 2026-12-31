@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/language.ts";
 import { publicDemo } from "../app/client.ts";
 import { hints as extractHints } from "./hints.ts";
 import { useState, useRef, useEffect } from "react";
@@ -81,6 +82,7 @@ export function Setup({
 	space: string;
 	invite: string;
 }) {
+	const { t, language } = useLanguage();
 	const draftKey = `hop.draft.v1.${space}`;
 	const [b, set] = useState<Brief>(
 		() =>
@@ -131,7 +133,7 @@ export function Setup({
 		}
 		mic.current = input;
 		input.processLocally = true;
-		input.lang = navigator.language;
+		input.lang = language === "es" ? "es-ES" : "en-US";
 		input.onresult = (e) =>
 			edit((t) =>
 				[t, e.results[0][0].transcript].join(" ").trim().slice(0, 500),
@@ -221,7 +223,9 @@ export function Setup({
 	const factor = b.currency === "EUR" ? 100 : 1;
 	return (
 		<section className="paper setup">
-			<div className="eyebrow">Budapest / City Park · Step {step + 1} of 4</div>
+			<div className="eyebrow">
+				{t("Budapest / City Park · Step")} {step + 1} {t("of 4")}
+			</div>
 			<nav className="tabs">
 				{steps.map((s, i) => (
 					<button
@@ -230,23 +234,23 @@ export function Setup({
 						key={s}
 						onClick={() => move(i)}
 					>
-						{s}
+						{t(s)}
 					</button>
 				))}
 			</nav>
 			{step === 0 && (
 				<>
-					<h1>Choose your travel style</h1>
+					<h1>{t("Choose your travel style")}</h1>
 					<details>
-						<summary>Type or speak a request</summary>
+						<summary>{t("Type or speak a request")}</summary>
 						<p>
-							Only on-device dictation is allowed. No audio is saved.{" "}
+							{t("Only on-device dictation is allowed. No audio is saved.")}{" "}
 							{publicDemo
-								? "Text is matched against keywords on your device."
-								: "The optional local model sees only the text you submit."}
+								? t("Text is matched against keywords on your device.")
+								: t("The optional local model sees only the text you submit.")}
 						</p>
 						<label>
-							Trip request
+							{t("Trip request")}
 							<textarea
 								name="request"
 								value={text}
@@ -255,16 +259,18 @@ export function Setup({
 									edit(e.target.value);
 									show(null);
 								}}
-								placeholder="Budapest on 2027-01-15, €40 for museums and architecture…"
+								placeholder={t(
+									"Budapest on 2027-01-15, €40 for museums and architecture…",
+								)}
 							/>
 						</label>
 						<div className="row">
 							{recognition ? (
 								<button type="button" onClick={speak}>
-									{listening ? "Stop recording" : "Speak"}
+									{listening ? t("Stop recording") : t("Speak")}
 								</button>
 							) : (
-								<span>Dictation unavailable</span>
+								<span>{t("Dictation unavailable")}</span>
 							)}
 							<button
 								type="button"
@@ -272,28 +278,34 @@ export function Setup({
 								onClick={extract}
 							>
 								{loading
-									? "Reading…"
+									? t("Reading…")
 									: session?.ai
-										? "Suggest fields"
-										: "Suggest fields without AI"}
+										? t("Suggest fields")
+										: t("Suggest fields without AI")}
 							</button>
 						</div>
 						{!session?.ai && (
 							<p>
-								Basic keyword matching · use YYYY-MM-DD dates. Your text stays
-								in this screen.
+								{t(
+									"Basic keyword matching · use YYYY-MM-DD dates. Your text stays in this screen.",
+								)}
 							</p>
 						)}
 						{suggestions && (
 							<div className="callout">
-								<strong>Suggested fields · check for mistakes</strong>
+								<strong>{t("Suggested fields · check for mistakes")}</strong>
 								{Object.entries(suggestions).map(([k, v]) => (
 									<div key={k}>
-										{k} · {Array.isArray(v) ? v.join(", ") : (v ?? "Unknown")}
+										{t(k)} ·{" "}
+										{Array.isArray(v)
+											? v.map(t).join(", ")
+											: typeof v === "string"
+												? t(v)
+												: (v ?? t("Unknown"))}
 									</div>
 								))}
 								<button type="button" onClick={() => apply(suggestions)}>
-									Use suggestions and review
+									{t("Use suggestions and review")}
 								</button>
 							</div>
 						)}
@@ -306,41 +318,44 @@ export function Setup({
 								move(1);
 							}}
 						>
-							Skip character
+							{t("Skip character")}
 						</button>
-						<span>Cosmetic only</span>
+						<span>{t("Cosmetic only")}</span>
 					</div>
-					<div className="avatars">
-						{classes.map((name, i) => (
-							<button
-								key={name}
-								type="button"
-								aria-label={`Avatar ${i + 1}`}
-								aria-pressed={i === b.avatar}
-								onClick={() => update({ avatar: i })}
-							>
-								<Portrait index={i} />
-							</button>
-						))}
-					</div>
-					<label>
-						Presentation · optional
-						<input
-							name="presentation"
-							maxLength={40}
-							list="styles"
-							value={b.presentation}
-							onChange={(e) => update({ presentation: e.target.value })}
-						/>
-						<datalist id="styles">
-							{["Masculine", "Feminine", "Neutral"].map((s) => (
-								<option key={s} value={s}>
-									{s}
-								</option>
+					<details>
+						<summary>{t("Customize appearance")}</summary>
+						<div className="avatars">
+							{classes.map((name, i) => (
+								<button
+									key={t(name)}
+									type="button"
+									aria-label={`Avatar ${i + 1}`}
+									aria-pressed={i === b.avatar}
+									onClick={() => update({ avatar: i })}
+								>
+									<Portrait index={i} />
+								</button>
 							))}
-						</datalist>
-					</label>
-					<h2>Primary class</h2>
+						</div>
+						<label>
+							{t("Presentation · optional")}
+							<input
+								name="presentation"
+								maxLength={40}
+								list="styles"
+								value={b.presentation}
+								onChange={(e) => update({ presentation: e.target.value })}
+							/>
+							<datalist id="styles">
+								{["Masculine", "Feminine", "Neutral"].map((s) => (
+									<option key={s} value={s}>
+										{t(s)}
+									</option>
+								))}
+							</datalist>
+						</label>
+					</details>
+					<h2>{t("Primary class")}</h2>
 					<div className="classes">
 						{classes.map((name, i) => (
 							<button
@@ -350,20 +365,25 @@ export function Setup({
 								onClick={() => update({ primary: name })}
 							>
 								<Portrait index={i} />
-								{name}
-								<small>{hints[i]}</small>
+								{t(name)}
+								<small>{t(hints[i])}</small>
 							</button>
 						))}
 					</div>
 					<p className="callout">
 						{ids.some((i) => places[i].tags.includes(b.primary))
-							? "Top match · " +
-								places[
-									[...ids].sort((a, c) => affinity(b, c) - affinity(b, a))[0]
-								].name
-							: "No verified venues for this class yet. Explore the park with your secondary interests."}
+							? t("Top match") +
+								" · " +
+								t(
+									places[
+										[...ids].sort((a, c) => affinity(b, c) - affinity(b, a))[0]
+									].name,
+								)
+							: t(
+									"No verified venues for this class yet. Explore the park with your secondary interests.",
+								)}
 					</p>
-					<h3>Other interests in your party</h3>
+					<h3>{t("Other interests in your party")}</h3>
 					<div className="row">
 						{classes
 							.filter((c) => c !== b.primary)
@@ -374,7 +394,7 @@ export function Setup({
 									aria-pressed={b.interests.includes(c)}
 									onClick={() => update({ interests: toggle(b.interests, c) })}
 								>
-									{c}
+									{t(c)}
 								</button>
 							))}
 					</div>
@@ -382,17 +402,18 @@ export function Setup({
 			)}
 			{step === 1 && (
 				<>
-					<h1>When can you explore?</h1>
+					<h1>{t("When can you explore?")}</h1>
 					<p>
-						One or two days in Városliget. Times are local to Budapest,
-						06:00–22:00. Allow time to get to and from the park.
+						{t(
+							"One or two days in Városliget. Times are local to Budapest, 06:00–22:00. Allow time to get to and from the park.",
+						)}
 					</p>
 					<div className="grid">
 						<label>
-							Party
+							{t("Party")}
 							<select
 								name="party"
-								value={b.party}
+								value={t(b.party)}
 								onChange={(e) =>
 									update({
 										party: e.target.value as Brief["party"],
@@ -401,12 +422,14 @@ export function Setup({
 								}
 							>
 								{["Solo", "Couple", "Friends", "Family", "Custom"].map((v) => (
-									<option key={v}>{v}</option>
+									<option key={v} value={v}>
+										{t(v)}
+									</option>
 								))}
 							</select>
 						</label>
 						<label>
-							People
+							{t("People")}
 							<input
 								name="people"
 								type="number"
@@ -419,7 +442,7 @@ export function Setup({
 						</label>
 						{(["start", "end"] as const).map((k) => (
 							<label key={k}>
-								{k === "start" ? "First day" : "Last day"}
+								{k === "start" ? t("First day") : t("Last day")}
 								<input
 									name={k}
 									type="date"
@@ -437,7 +460,7 @@ export function Setup({
 						))}
 						{(["arrival", "departure", "from", "to"] as const).map((k, i) => (
 							<label key={k}>
-								{["Arrival", "Departure", "Daily start", "Daily end"][i]}
+								{t(["Arrival", "Departure", "Daily start", "Daily end"][i])}
 								<input
 									name={k}
 									type="time"
@@ -450,7 +473,7 @@ export function Setup({
 							</label>
 						))}
 						<label>
-							Starting point each day
+							{t("Starting point each day")}
 							<select
 								name="origin"
 								value={b.origin}
@@ -460,48 +483,53 @@ export function Setup({
 							>
 								{ids.map((i) => (
 									<option key={i} value={i}>
-										{places[i].name}
+										{t(places[i].name)}
 									</option>
 								))}
 							</select>
 						</label>
 						<label>
-							Pace
+							{t("Pace")}
 							<select
 								name="pace"
-								value={b.pace}
+								value={t(b.pace)}
 								onChange={(e) =>
 									update({ pace: e.target.value as Brief["pace"] })
 								}
 							>
 								{["Relaxed", "Balanced", "Active"].map((i) => (
-									<option key={i}>{i}</option>
+									<option key={i} value={i}>
+										{t(i)}
+									</option>
 								))}
 							</select>
 						</label>
 						<label>
-							Getting around
+							{t("Getting around")}
 							<select
 								name="walking"
-								value={b.walking}
+								value={t(b.walking)}
 								onChange={(e) =>
 									update({ walking: e.target.value as Brief["walking"] })
 								}
 							>
 								{["Walk", "Short legs", "Transit", "Step-free"].map((i) => (
-									<option key={i}>{i}</option>
+									<option key={i} value={i}>
+										{t(i)}
+									</option>
 								))}
 							</select>
 						</label>
 					</div>
 					<p>
-						Short legs cap each estimate at 450 m. Transit and step-free access
-						are not verified.
+						{t(
+							"Short legs cap each estimate at 450 m. Transit and step-free access are not verified.",
+						)}
 					</p>
 					{(["must", "avoid"] as const).map((k) => (
 						<details key={k}>
 							<summary>
-								{k === "must" ? "Must visit" : "Avoid"} ({b[k].length})
+								{k === "must" ? t("Must visit") : t("Avoid")} ({b[k].length})
 							</summary>
 							<div className="row">
 								{ids.map((i) => (
@@ -511,14 +539,14 @@ export function Setup({
 										aria-pressed={b[k].includes(i)}
 										onClick={() => update({ [k]: toggle(b[k], i) })}
 									>
-										{places[i].name}
+										{t(places[i].name)}
 									</button>
 								))}
 							</div>
 						</details>
 					))}
 					<label>
-						Diet, hotel or other notes · for your reference only
+						{t("Diet, hotel or other notes · for your reference only")}
 						<textarea
 							name="notes"
 							maxLength={400}
@@ -530,14 +558,15 @@ export function Setup({
 			)}
 			{step === 2 && (
 				<>
-					<h1>Set a spending limit</h1>
+					<h1>{t("Set a spending limit")}</h1>
 					<p>
-						Changing currency clears all amounts. Reserves use the same basis as
-						the budget.
+						{t(
+							"Changing currency clears all amounts. Reserves use the same basis as the budget.",
+						)}
 					</p>
 					<div className="grid">
 						<label>
-							Currency
+							{t("Currency")}
 							<select
 								name="currency"
 								value={b.currency}
@@ -559,7 +588,7 @@ export function Setup({
 							</select>
 						</label>
 						<label>
-							Budget for
+							{t("Budget for")}
 							<select
 								name="basis"
 								value={b.perPerson ? "Each person" : "Whole group"}
@@ -567,13 +596,13 @@ export function Setup({
 									update({ perPerson: e.target.value === "Each person" })
 								}
 							>
-								<option>Whole group</option>
-								<option>Each person</option>
+								<option value="Whole group">{t("Whole group")}</option>
+								<option value="Each person">{t("Each person")}</option>
 							</select>
 						</label>
 					</div>
 					<Money
-						label="Budget"
+						label={t("Budget")}
 						value={b.budget}
 						currency={b.currency}
 						set={(budget) => update({ budget })}
@@ -581,7 +610,7 @@ export function Setup({
 					<input
 						name="slider"
 						type="range"
-						aria-label="Budget slider"
+						aria-label={t("Budget slider")}
 						min="0"
 						max={Math.max(b.budget, b.currency === "EUR" ? 50000 : 180000)}
 						step={factor}
@@ -595,7 +624,7 @@ export function Setup({
 							checked={b.includeTickets}
 							onChange={(e) => update({ includeTickets: e.target.checked })}
 						/>{" "}
-						Include paid activities
+						{t("Include paid activities")}
 					</label>
 					{(["Food", "Transport", "Accommodation", "Flights"] as const).map(
 						(k) => (
@@ -615,11 +644,11 @@ export function Setup({
 											})
 										}
 									/>
-									{k}
+									{t(k)}
 								</label>
 								{b.reserves[k] !== null ? (
 									<Money
-										label={`Reserve for ${k}`}
+										label={t("Reserve for") + " " + t(k)}
 										currency={b.currency}
 										value={b.reserves[k] ?? 0}
 										set={(v) => update({ reserves: { ...b.reserves, [k]: v } })}
@@ -633,7 +662,7 @@ export function Setup({
 												checked={b.paid.includes(k)}
 												onChange={() => update({ paid: toggle(b.paid, k) })}
 											/>
-											Already paid
+											{t("Already paid")}
 										</label>
 									)
 								)}
@@ -644,57 +673,75 @@ export function Setup({
 			)}
 			{step === 3 && (
 				<>
-					<h1>Review your adventure</h1>
+					<h1>{t("Review your adventure")}</h1>
 					<h3>
-						Budapest · {b.start || "Missing date"} — {b.end}
+						Budapest · {b.start || t("Missing date")} — {b.end}
 					</h3>
 					<p>
-						{b.party} · {b.people} · {b.primary} · {b.interests.join(", ")} ·{" "}
-						{b.pace} · {b.walking}
+						{t(b.party)} · {b.people} · {t(b.primary)} ·{" "}
+						{b.interests.map(t).join(", ")} · {t(b.pace)} · {t(b.walking)}
 					</p>
 					<p>
-						Arrive {clock(b.arrival)} · Leave {clock(b.departure)} · Explore{" "}
-						{clock(b.from)}–{clock(b.to)} from {places[b.origin].name}
+						{t("Arrive")} {clock(b.arrival)} · {t("Leave")} {clock(b.departure)}{" "}
+						· {t("Explore")} {clock(b.from)}–{clock(b.to)} {t("from")}{" "}
+						{t(places[b.origin].name)}
 					</p>
 					<p>
-						Required · {b.must.map((i) => places[i].name).join(", ") || "None"}
+						{t("Required ·")}{" "}
+						{b.must.map((i) => t(places[i].name)).join(", ") || t("None")}
 						<br />
-						Avoid · {b.avoid.map((i) => places[i].name).join(", ") || "None"}
+						{t("Avoid ·")}{" "}
+						{b.avoid.map((i) => t(places[i].name)).join(", ") || t("None")}
 					</p>
 					<strong>
 						{b.budget / factor} {b.currency}{" "}
-						{b.perPerson ? "per person" : "total"} ·{" "}
-						{b.includeTickets ? "Paid activities allowed" : "Free stops only"}
+						{b.perPerson ? t("per person") : t("total")} ·{" "}
+						{b.includeTickets
+							? t("Paid activities allowed")
+							: t("Free stops only")}
 					</strong>
 					{Object.entries(b.reserves).map(([k, v]) => (
 						<div key={k}>
-							{k} ·{" "}
+							{t(k)} ·{" "}
 							{v === null
 								? b.paid.some((i) => i === k)
-									? "Prepaid"
-									: "Excluded"
-								: `${v / factor} reserved`}
+									? t("Prepaid")
+									: t("Excluded")
+								: `${v / factor} ${t("reserved")}`}
 						</div>
 					))}
 					<p>{b.notes}</p>
 					<p>
-						Walking estimates only. Exterior hours may be unknown. Check source
-						links before travel. No booking.
+						{t(
+							"Walking estimates only. Exterior hours may be unknown. Check source links before travel. No booking.",
+						)}
 					</p>
 					{!valid.success ? (
 						<p role="alert">
-							{valid.error.issues.map((i) => i.message).join(" · ")}
+							{valid.error.issues
+								.map((i) =>
+									t(
+										i.code === "custom"
+											? i.message
+											: "Check your dates, group size and amounts.",
+									),
+								)
+								.join(" · ")}
 						</p>
 					) : (
 						<>
 							<p>
 								{initial
-									? "Preview changes before applying them."
+									? t("Preview changes before applying them.")
 									: publicDemo
-										? "Build your itinerary in this browser. No sign-in or AI requests."
+										? t(
+												"Build your itinerary in this browser. No sign-in or AI requests.",
+											)
 										: invite
-											? "This will use one private invitation."
-											: "One successful server plan uses one credit. Edits and sample visits are free."}
+											? t("This will use one private invitation.")
+											: t(
+													"One successful server plan uses one credit. Edits and sample visits are free.",
+												)}
 							</p>
 							<button
 								type="button"
@@ -706,10 +753,10 @@ export function Setup({
 								onClick={() => generate(false)}
 							>
 								{loading
-									? "Planning…"
+									? t("Planning…")
 									: initial
-										? "Preview changes"
-										: "Confirm and generate"}
+										? t("Preview changes")
+										: t("Confirm and generate")}
 							</button>
 							{!initial && (
 								<button
@@ -733,18 +780,18 @@ export function Setup({
 										}
 									}}
 								>
-									Manual · use required stops only
+									{t("Manual · use required stops only")}
 								</button>
 							)}
 						</>
 					)}
 				</>
 			)}
-			<p role="status">{status}</p>
+			<p role="status">{t(status)}</p>
 			<div className="row spread">
 				{step > 0 && (
 					<button type="button" onClick={() => move(step - 1)}>
-						Back
+						{t("Back")}
 					</button>
 				)}
 				{step < 3 && (
@@ -753,7 +800,7 @@ export function Setup({
 						type="button"
 						onClick={() => move(step + 1)}
 					>
-						Continue →
+						{t("Continue →")}
 					</button>
 				)}
 			</div>

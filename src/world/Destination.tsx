@@ -75,7 +75,13 @@ export function Destination({
 							onChange={(e) => search(e.target.value)}
 							onKeyDown={(e) => {
 								if (e.key === "Enter" && results.length)
-									select(results[0].code);
+									select(
+										results.find(
+											(o) =>
+												o.code.toLowerCase() === match ||
+												normalize(o[language]) === match,
+										)?.code ?? results[0].code,
+									);
 							}}
 						/>
 					</label>
@@ -158,9 +164,12 @@ export function Destination({
 							))}
 						</select>
 					</label>
-					<details key={theme} open={theme === "Mix your own"}>
+					<p className="routeSummary">
+						{choices.map((id) => t(missions[id][0])).join(" → ")}
+					</p>
+					<details>
 						<summary>
-							{t("Your activities")} ({choices.length})
+							{t("Edit stops")} ({choices.length})
 						</summary>
 						<div className="row">
 							{activities.map((id) => (
@@ -182,7 +191,7 @@ export function Destination({
 						<p role="alert">{t("Choose at least one activity.")}</p>
 					)}
 					<button type="submit" className="primary" disabled={!choices.length}>
-						{t("Create my adventure")} <Icon name="arrow" />
+						{t("Create my itinerary")} <Icon name="arrow" />
 					</button>
 					{country === "HU" && (
 						<div className="guideLink">

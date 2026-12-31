@@ -35,9 +35,9 @@ self.addEventListener("fetch", (event) => {
 		return;
 	event.respondWith(
 		fetch(event.request).catch(async () => {
-			// Precache uses URL requests without the module loader's Origin header.
-			// Restrict URL-only lookup to the public content-hashed Vite bundles.
-			const key = /^\/assets\/index-[\w-]+\.(js|css)$/.test(url.pathname)
+			// Font and module requests carry an Origin header absent from precache requests.
+			// Restrict URL-only lookup to the two bundled fonts and public Vite bundles.
+			const key = ["/fredoka.woff2","/nunito.woff2"].includes(url.pathname) || /^\/assets\/index-[\w-]+\.(js|css)$/.test(url.pathname)
 				? url.href
 				: event.request;
 			const cache = await caches.open(version);

@@ -1,6 +1,8 @@
 # Hoploop
 
-**Turn your trip into a quest.** Plan one or two days around seven City Park stops in Budapest. Explore a sample, confirm a personalized walking route, record expenses and visits, then compare revisions before changing plans.
+Choose one of four illustrated travelers and a country or territory. Hoploop suggests a day of activities that you can customize for food, photography, history, sightseeing or entertainment. Set a city if you want to narrow the search. Choose places yourself or open a Google Maps search. Searches leave the app only when you follow the link. Switch between English and Spanish without losing your itinerary.
+
+**My trips** also includes a detailed walking guide for seven City Park stops in Budapest. Plan one or two days, compare revisions, track expenses and save visits.
 
 ## Run locally
 
@@ -32,4 +34,4 @@ The public version uses keyword hints and deterministic scheduling. Trips and pr
 
 [Walkthrough, architecture, API and verification](docs/PROJECT-WALKTHROUGH.md) · [Data sources, costs, model evidence and backlog](docs/BUILD.md)
 
-The illustrated map shows estimated legs. Check actual paths, accessibility, holiday hours and prices before traveling. No live routing, weather, booking, verified restaurants or support outside this area. The Node backend is for local use only.
+The Budapest map shows estimated legs. Check actual paths, accessibility, holiday hours and prices before traveling. Worldwide itineraries are activity suggestions. Only the Budapest guide includes sourced stops, estimated distances, opening hours and ticket budgets. There is no live routing, weather or booking. The Node backend is for local use only.
