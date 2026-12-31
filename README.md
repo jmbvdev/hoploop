@@ -18,7 +18,7 @@ No GitHub Actions, billing credentials, tokens or model downloads needed. Use sy
 
 ## Public Netlify demo
 
-Run `npm run build:demo` and `npm run test:demo`. The output is a separate, browser-only planner. Upload only `netlify-demo/` to the authorized Netlify project after verifying its Free plan and remaining usage. The build checks the output file list and rejects local server references. Do not upload the repository or the local app's `dist/`.
+Run `npm run build:demo` and `npm run test:demo`. The output is a separate, browser-only planner. For a Git-connected project, `netlify.toml` selects that build and publishes only `netlify-demo/`. No GitHub Actions workflow is needed. Verify the team's Free plan and remaining usage before triggering production. The build checks the output file list and rejects local server references. For a manual deploy, upload only `netlify-demo/`, never the repository or the local app's `dist/`.
 
 The public version uses keyword hints and deterministic scheduling. Trips and progress stay in the current browser. There is no login, model, email, billing, server sync or generation credit use. In the footer, **Clear saved trips** removes this browser's demo data. The local-only server features described below remain available separately.
 
