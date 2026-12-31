@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T11:27:46.208Z",
+  "title": "Design System: Hoploop",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "text",
+        "displayName": "Ink",
+        "canonical": "#172944",
+        "tonalRamp": [
+          "hsl(216 36% 15%)",
+          "hsl(216 49% 26%)",
+          "hsl(216 49% 38%)",
+          "hsl(216 49% 50%)",
+          "hsl(216 49% 62%)",
+          "hsl(216 49% 74%)",
+          "hsl(216 49% 85%)",
+          "hsl(216 36% 95%)"
+        ]
+      },
+      "paper": {
+        "role": "surface",
+        "displayName": "Paper",
+        "canonical": "#fffef7",
+        "tonalRamp": [
+          "hsl(53 72% 15%)",
+          "hsl(53 100% 26%)",
+          "hsl(53 100% 38%)",
+          "hsl(53 100% 50%)",
+          "hsl(53 100% 62%)",
+          "hsl(53 100% 74%)",
+          "hsl(53 100% 85%)",
+          "hsl(53 72% 95%)"
+        ]
+      },
+      "gold": {
+        "role": "primary",
+        "displayName": "Gold",
+        "canonical": "#ffcf42",
+        "tonalRamp": [
+          "hsl(45 72% 15%)",
+          "hsl(45 100% 26%)",
+          "hsl(45 100% 38%)",
+          "hsl(45 100% 50%)",
+          "hsl(45 100% 62%)",
+          "hsl(45 100% 74%)",
+          "hsl(45 100% 85%)",
+          "hsl(45 72% 95%)"
+        ]
+      },
+      "jade": {
+        "role": "selection",
+        "displayName": "Jade",
+        "canonical": "#086552",
+        "tonalRamp": [
+          "hsl(168 61% 15%)",
+          "hsl(168 85% 26%)",
+          "hsl(168 85% 38%)",
+          "hsl(168 85% 50%)",
+          "hsl(168 85% 62%)",
+          "hsl(168 85% 74%)",
+          "hsl(168 85% 85%)",
+          "hsl(168 61% 95%)"
+        ]
+      },
+      "muted": {
+        "role": "secondary text",
+        "displayName": "Muted",
+        "canonical": "#495f72",
+        "tonalRamp": [
+          "hsl(208 16% 15%)",
+          "hsl(208 22% 26%)",
+          "hsl(208 22% 38%)",
+          "hsl(208 22% 50%)",
+          "hsl(208 22% 62%)",
+          "hsl(208 22% 74%)",
+          "hsl(208 22% 85%)",
+          "hsl(208 16% 95%)"
+        ]
+      },
+      "focus": {
+        "role": "keyboard",
+        "displayName": "Focus",
+        "canonical": "#5739c3",
+        "tonalRamp": [
+          "hsl(253 39% 15%)",
+          "hsl(253 55% 26%)",
+          "hsl(253 55% 38%)",
+          "hsl(253 55% 50%)",
+          "hsl(253 55% 62%)",
+          "hsl(253 55% 74%)",
+          "hsl(253 55% 85%)",
+          "hsl(253 39% 95%)"
+        ]
+      },
+      "cream": {
+        "role": "expedition",
+        "displayName": "Cream",
+        "canonical": "#fff1c6",
+        "tonalRamp": [
+          "hsl(45 72% 15%)",
+          "hsl(45 100% 26%)",
+          "hsl(45 100% 38%)",
+          "hsl(45 100% 50%)",
+          "hsl(45 100% 62%)",
+          "hsl(45 100% 74%)",
+          "hsl(45 100% 85%)",
+          "hsl(45 72% 95%)"
+        ]
+      },
+      "mint": {
+        "role": "journal",
+        "displayName": "Mint",
+        "canonical": "#e2f7ec",
+        "tonalRamp": [
+          "hsl(149 41% 15%)",
+          "hsl(149 57% 26%)",
+          "hsl(149 57% 38%)",
+          "hsl(149 57% 50%)",
+          "hsl(149 57% 62%)",
+          "hsl(149 57% 74%)",
+          "hsl(149 57% 85%)",
+          "hsl(149 41% 95%)"
+        ]
+      },
+      "sky": {
+        "role": "support",
+        "displayName": "Sky",
+        "canonical": "#bce9ff",
+        "tonalRamp": [
+          "hsl(199 72% 15%)",
+          "hsl(199 100% 26%)",
+          "hsl(199 100% 38%)",
+          "hsl(199 100% 50%)",
+          "hsl(199 100% 62%)",
+          "hsl(199 100% 74%)",
+          "hsl(199 100% 85%)",
+          "hsl(199 72% 95%)"
+        ]
+      },
+      "horizon": {
+        "role": "support",
+        "displayName": "Horizon",
+        "canonical": "#eff8ff",
+        "tonalRamp": [
+          "hsl(206 72% 15%)",
+          "hsl(206 100% 26%)",
+          "hsl(206 100% 38%)",
+          "hsl(206 100% 50%)",
+          "hsl(206 100% 62%)",
+          "hsl(206 100% 74%)",
+          "hsl(206 100% 85%)",
+          "hsl(206 72% 95%)"
+        ]
+      },
+      "track": {
+        "role": "support",
+        "displayName": "Track",
+        "canonical": "#b3d4e5",
+        "tonalRamp": [
+          "hsl(201 35% 15%)",
+          "hsl(201 49% 26%)",
+          "hsl(201 49% 38%)",
+          "hsl(201 49% 50%)",
+          "hsl(201 49% 62%)",
+          "hsl(201 49% 74%)",
+          "hsl(201 49% 85%)",
+          "hsl(201 35% 95%)"
+        ]
+      },
+      "stroke": {
+        "role": "support",
+        "displayName": "Stroke",
+        "canonical": "#cfdbde",
+        "tonalRamp": [
+          "hsl(192 14% 15%)",
+          "hsl(192 19% 26%)",
+          "hsl(192 19% 38%)",
+          "hsl(192 19% 50%)",
+          "hsl(192 19% 62%)",
+          "hsl(192 19% 74%)",
+          "hsl(192 19% 85%)",
+          "hsl(192 14% 95%)"
+        ]
+      },
+      "lime": {
+        "role": "support",
+        "displayName": "Lime",
+        "canonical": "#ffda50",
+        "tonalRamp": [
+          "hsl(47 72% 15%)",
+          "hsl(47 100% 26%)",
+          "hsl(47 100% 38%)",
+          "hsl(47 100% 50%)",
+          "hsl(47 100% 62%)",
+          "hsl(47 100% 74%)",
+          "hsl(47 100% 85%)",
+          "hsl(47 72% 95%)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Fredoka",
+        "purpose": "Headings and traveler labels"
+      },
+      "body": {
+        "displayName": "Nunito",
+        "purpose": "Notes and directions"
+      },
+      "action": {
+        "displayName": "Primary action",
+        "purpose": "Next step"
+      }
+    },
+    "shadows": [
+      {
+        "name": "raised",
+        "value": "0 4px var(--ink)",
+        "purpose": "Depth for large panels"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-arrive",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The companion pointer and chest lid"
+      },
+      {
+        "name": "unlock",
+        "value": "260ms",
+        "purpose": "Open the chest once per reveal"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-steps",
+        "value": "375px"
+      },
+      {
+        "name": "short-week",
+        "value": "400px"
+      },
+      {
+        "name": "stack",
+        "value": "760px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Plan a trip",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Advance to the next decision.",
+      "html": "<button type=\"button\" class=\"ds-control\">Plan my trip</button>",
+      "css": ".ds-control{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:white;color:var(--ink,#172944);border:1.5px solid #b2c5d5;border-radius:14px;font:800 16px/1.45 Nunito,sans-serif;padding:9px 16px;cursor:pointer}.ds-control:hover{border-color:var(--ink,#172944)}.ds-control:focus-visible{outline:4px solid var(--focus,#5739c3);outline-offset:3px}.ds-control:active{filter:brightness(.94)}.ds-control{background:var(--gold,#ffcf42);border:2px solid #172944;border-radius:16px;min-height:54px;padding:14px 22px;font:600 1.15rem/1.1 Fredoka,sans-serif;box-shadow:inset 0 3px #fff3a3,inset 0 -4px #f4a731,0 3px #172944}.ds-control:hover{background:#ffdf60}"
+    },
+    {
+      "name": "Day choice",
+      "kind": "chip",
+      "refersTo": "button-choice",
+      "description": "Switch the active day.",
+      "html": "<button type=\"button\" class=\"ds-control\" aria-pressed=\"false\">Day 2</button>",
+      "css": ".ds-control{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#fff;color:var(--ink,#172944);border:1.5px solid #b2c5d5;border-radius:14px;font:800 16px/1.45 Nunito,sans-serif;padding:9px 16px;cursor:pointer}.ds-control:hover{border-color:var(--ink,#172944)}.ds-control:focus-visible{outline:4px solid var(--focus,#5739c3);outline-offset:3px}.ds-control:active{filter:brightness(.94)}"
+    },
+    {
+      "name": "Selected day",
+      "kind": "chip",
+      "refersTo": "button-selected",
+      "description": "Show the active day.",
+      "html": "<button type=\"button\" class=\"ds-control\" aria-pressed=\"true\">Day 1</button>",
+      "css": ".ds-control{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:white;color:var(--ink,#172944);border:1.5px solid #b2c5d5;border-radius:14px;font:800 16px/1.45 Nunito,sans-serif;padding:9px 16px;cursor:pointer}.ds-control:hover{border-color:var(--ink,#172944)}.ds-control:focus-visible{outline:4px solid var(--focus,#5739c3);outline-offset:3px}.ds-control:active{filter:brightness(.94)}.ds-control{background:var(--jade,#086552);color:white;border-color:#086552}"
+    },
+    {
+      "name": "Walking route",
+      "kind": "nav",
+      "refersTo": "route-link",
+      "description": "Open directions from the map panel.",
+      "html": "<button type=\"button\" class=\"ds-control\">Open walking route<svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" aria-hidden=\"true\"><path d=\"M13 5h6v6M19 5 6 18\"/></svg></button>",
+      "css": ".ds-control{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:white;color:var(--ink,#172944);border:1.5px solid #b2c5d5;border-radius:14px;font:800 16px/1.45 Nunito,sans-serif;padding:9px 16px;cursor:pointer}.ds-control:hover{border-color:var(--ink,#172944)}.ds-control:focus-visible{outline:4px solid var(--focus,#5739c3);outline-offset:3px}.ds-control:active{filter:brightness(.94)}.ds-control{color:white;background:#086552;text-decoration:underline;gap:4px;min-height:48px}.ds-control:hover{background:#084737}"
+    },
+    {
+      "name": "Journal",
+      "kind": "button",
+      "refersTo": "journal-link",
+      "description": "Read or update personal memories.",
+      "html": "<button type=\"button\" class=\"ds-control\">Travel journal</button>",
+      "css": ".ds-control{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:white;color:var(--ink,#172944);border:1.5px solid #b2c5d5;border-radius:14px;font:800 16px/1.45 Nunito,sans-serif;padding:9px 16px;cursor:pointer}.ds-control:hover{border-color:var(--ink,#172944)}.ds-control:focus-visible{outline:4px solid var(--focus,#5739c3);outline-offset:3px}.ds-control:active{filter:brightness(.94)}.ds-control{background:#e2f7ec;border-color:#76bda3;color:#07503e}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The illustrated travel journal",
+    "overview": "A traveler chooses a companion, plans a real walk and keeps a record of what happened. Pixel art brings the destination to life. A steady reading order keeps directions, time and costs easy to check on a street corner.",
+    "keyCharacteristics": [
+      "Four companions share one landscape.",
+      "Every chapter is available from the start.",
+      "Optional expeditions carry their own route and clues."
+    ],
+    "rules": [],
+    "dos": [
+      "Do test English and Spanish at 320px and 1366px.",
+      "Do keep map pins and rating buttons at least 44px across.",
+      "Do preserve keyboard focus and the final discovery state with reduced motion."
+    ],
+    "donts": [
+      "Don't require an achievement to see the next stop.",
+      "Don't present extra walks as part of the planned time or budget.",
+      "Don't load third-party photos or maps before the traveler follows a link."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "7dcc34bfe520b1a458fe9abd07498d53862ef2b34565e1792107e0ca2d71d3da"
+  }
+}
