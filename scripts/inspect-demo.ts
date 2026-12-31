@@ -1,10 +1,14 @@
 import { readdirSync, readFileSync, writeFileSync, lstatSync } from "node:fs";
 import { join } from "node:path";
 const out = "netlify-demo";
+// Pin only the two inline blocks in Netlify’s public badge frame.
+// Review new CSP reports if the provider changes the badge.
+const badgeScript = "sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw=";
+const badgeStyle = "sha256-dpm71Qxeo5pxWyaMYzviupIQAwn7X5aTi/UJLIu/t5o=";
 writeFileSync(
 	join(out, "_headers"),
 	`/*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; object-src 'none'; base-uri 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' '${badgeScript}'; style-src 'self' '${badgeStyle}'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; object-src 'none'; base-uri 'none'
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), payment=(), geolocation=(self), microphone=(self)

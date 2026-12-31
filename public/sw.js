@@ -1,4 +1,5 @@
 // Cache only the public, versioned application shell. Never cache API responses.
+const publicBadge = "/.netlify/scripts/hud?variant=public";
 const version = "hoploop-shell-v1";
 self.addEventListener("install", (event) =>
 	event.waitUntil(
@@ -27,6 +28,11 @@ self.addEventListener("install", (event) =>
 				"/fredoka.woff2",
 				"/nunito.woff2",
 			]);
+			// The hosted shell references this optional public script, even offline.
+			// Never save an owner toolbar or block installation if the badge is down.
+			if (html.includes(publicBadge)) {
+				await cache.add(publicBadge).catch(() => undefined);
+			}
 			await cache.put("/", response);
 		})(),
 	),
@@ -52,8 +58,9 @@ self.addEventListener("fetch", (event) => {
 	event.respondWith(
 		fetch(event.request).catch(async () => {
 			// Font and module requests carry an Origin header absent from precache requests.
-			// Restrict URL-only lookup to the two bundled fonts and public Vite bundles.
+			// Restrict URL-only lookup to the public badge, fonts and bundles.
 			const key =
+				url.pathname + url.search === publicBadge ||
 				["/fredoka.woff2", "/nunito.woff2"].includes(url.pathname) ||
 				/^\/assets\/index-[\w-]+\.(js|css)$/.test(url.pathname)
 					? url.href
