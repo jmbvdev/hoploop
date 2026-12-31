@@ -1030,3 +1030,14 @@ footer details[open] {
 		animation: none;
 	}
 }
+
+/* Leave the hosting badge its own space on public pages. */
+html:has(#nl-badge-frame) {
+	scroll-padding-bottom: 90px;
+}
+body:has(#nl-badge-frame) .toast {
+	bottom: calc(90px + env(safe-area-inset-bottom));
+}
+body:has(#nl-badge-frame) footer {
+	padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
