@@ -6,6 +6,7 @@ const path = `${folder}/sw.js`,
 for (const file of [
 	`${folder}/index.html`,
 	`${folder}/mark.svg`,
+	`${folder}/portrait.webp`,
 	`${folder}/world.webp`,
 	`${folder}/hero0.webp`,
 	`${folder}/hero1.webp`,

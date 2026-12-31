@@ -16,41 +16,99 @@ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW`.split(/\s+/);
 
 export const roles = ["Explorer", "Crafter", "Hermit", "Custom"] as const;
 export type Role = (typeof roles)[number];
-export const activities = ["landmark","market","view","craft","art","garden","cafe","trail","museum","food","photo","bookshop"] as const;
+export const activities = [
+	"landmark",
+	"market",
+	"view",
+	"craft",
+	"art",
+	"garden",
+	"cafe",
+	"trail",
+	"museum",
+	"food",
+	"photo",
+	"bookshop",
+	"square",
+	"streetFood",
+	"bakery",
+	"sunset",
+	"oldTown",
+	"history",
+	"arcade",
+	"theater",
+	"music",
+] as const;
 export type Activity = (typeof activities)[number];
-export const presets: Record<Role, Activity[]> = {
- Explorer: ["landmark", "market", "trail", "view"],
- Crafter: ["market", "craft", "art", "museum"],
- Hermit: ["garden", "bookshop", "cafe"],
- Custom: ["photo", "food", "view"]
+export const routes = {
+	"City highlights": ["square", "landmark", "view"],
+	"Crafts and flavors": ["market", "craft", "food"],
+	"Slow travel": ["oldTown", "garden", "cafe"],
+	"Food tour": ["market", "streetFood", "food", "bakery"],
+	"Photo walk": ["art", "photo", "view", "sunset"],
+	"A walk through history": ["oldTown", "museum", "history"],
+	"Games and live music": ["arcade", "theater", "music"],
+	"Mix your own": ["photo", "food", "view"],
+} satisfies Record<string, Activity[]>;
+export type Theme = keyof typeof routes;
+export const defaults: Record<Role, Theme> = {
+	Explorer: "City highlights",
+	Crafter: "Crafts and flavors",
+	Hermit: "Slow travel",
+	Custom: "Mix your own",
 };
 
-const worldSchema = z.strictObject({
- uid:z.uuid(),
- country:z.enum(countries),
- city:z.string().max(80),
- role:z.enum(roles),
- name:z.string().max(32),
- stops:z.array(z.strictObject({
-   activity:z.enum(activities),
-   place:z.string().max(120),
-   note:z.string().max(500),
-   done:z.boolean()
- })).min(1).max(activities.length)
-}).refine(t=>new Set(t.stops.map(s=>s.activity)).size === t.stops.length);
-export type WorldTrip=z.infer<typeof worldSchema>;
-export function parseWorld(data:unknown, previous?:WorldTrip) {
- const trip=worldSchema.parse(data);
- if(previous && (previous.country!==trip.country || previous.stops.some(s=>s.done&&!trip.stops.some(n=>n.activity===s.activity&&n.done&&n.place===s.place)))) throw Error("Completion conflict");
- return trip;
+const worldSchema = z
+	.strictObject({
+		uid: z.uuid(),
+		country: z.enum(countries),
+		city: z.string().max(80),
+		role: z.enum(roles),
+		name: z.string().max(32),
+		stops: z
+			.array(
+				z.strictObject({
+					activity: z.enum(activities),
+					place: z.string().max(120),
+					note: z.string().max(500),
+					done: z.boolean(),
+				}),
+			)
+			.min(1)
+			.max(activities.length),
+	})
+	.refine(
+		(t) => new Set(t.stops.map((s) => s.activity)).size === t.stops.length,
+	);
+export type WorldTrip = z.infer<typeof worldSchema>;
+export function parseWorld(data: unknown, previous?: WorldTrip) {
+	const trip = worldSchema.parse(data);
+	if (
+		previous &&
+		(previous.country !== trip.country ||
+			previous.stops.some(
+				(s) =>
+					s.done &&
+					!trip.stops.some(
+						(n) => n.activity === s.activity && n.done && n.place === s.place,
+					),
+			))
+	)
+		throw Error("Completion conflict");
+	return trip;
 }
 
-export function countryName(code:string, language:string) {
- return new Intl.DisplayNames([language],{type:"region"}).of(code) ?? code;
+export function countryName(code: string, language: string) {
+	return new Intl.DisplayNames([language], { type: "region" }).of(code) ?? code;
 }
-export function destination(trip:WorldTrip,language:string) {
- return [trip.city,countryName(trip.country,language)].filter(Boolean).join(", ");
+export function destination(trip: WorldTrip, language: string) {
+	return [trip.city, countryName(trip.country, language)]
+		.filter(Boolean)
+		.join(", ");
 }
-export function searchUrl(trip:WorldTrip,query:string,language:string) {
- return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(query+", "+destination(trip,language));
+export function searchUrl(trip: WorldTrip, query: string, language: string) {
+	return (
+		"https://www.google.com/maps/search/?api=1&query=" +
+		encodeURIComponent(query + ", " + destination(trip, language))
+	);
 }

@@ -6,7 +6,8 @@ test("a typed request is reviewed before a credit is consumed", async ({
 }) => {
 	await page.setViewportSize({ width: 360, height: 800 });
 	await page.goto("/");
-	await click(page, "Create adventure →");
+	await click(page, "My trips");
+	await click(page, "Plan a walk in Budapest");
 	await page.getByText("Type or speak a request").click();
 	await page
 		.getByLabel("Trip request")

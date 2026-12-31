@@ -17,6 +17,7 @@ writeFileSync(
 const allowed = new Set([
 	"index.html",
 	"_headers",
+	"portrait.webp",
 	"world.webp",
 	"hero0.webp",
 	"hero1.webp",

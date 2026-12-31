@@ -41,7 +41,7 @@ export function download(data: unknown) {
 	);
 	const link = document.createElement("a");
 	link.href = url;
-	link.download = "hoploop-budapest.json";
+	link.download = "hoploop.json";
 	link.click();
 	setTimeout(() => URL.revokeObjectURL(url), 2000);
 }

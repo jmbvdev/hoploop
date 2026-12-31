@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 		if (r.status() >= 400) failures.push(r.url());
 	});
 	await page.goto("/");
-	await expect(page.getByText(/3 free plans left/)).toBeVisible();
+	await expect(page.getByText("Choose your traveler")).toBeVisible();
 });
 test.afterEach(() => expect(failures).toEqual([]));
 async function layout(page: Page) {
@@ -66,7 +66,9 @@ test("register, create and save a trip and use test checkout", async ({
 	await page.getByLabel("Username").fill("localtester");
 	await page.getByLabel(/Password/).fill("fictional-test-user");
 	await btn(page, "Create free account").click();
-	await btn(page, "Create adventure →").click();
+	await btn(page, "My trips").click();
+	await expect(page.getByText(/3 free plans left/)).toBeVisible();
+	await btn(page, "Plan a walk in Budapest").click();
 	await expect(
 		page.getByRole("button", { name: /^Architect Buildings/ }),
 	).toBeVisible();
@@ -87,6 +89,7 @@ test("register, create and save a trip and use test checkout", async ({
 	await btn(page, "Simulate checkout").click();
 	await expect(page.getByText(/Test entitlement · Active/)).toBeVisible();
 	await page.reload();
+	await btn(page, "My trips").click();
 	await expect(page.getByText(/2 free plans left/)).toBeVisible();
 	await expect(page.getByText(/1 visited/)).toBeVisible();
 	await page.getByText(/1 visited/).click();
@@ -99,5 +102,6 @@ test("register, create and save a trip and use test checkout", async ({
 	await page.context().setOffline(false);
 	await synced;
 	await page.reload();
+	await btn(page, "My trips").click();
 	await expect(page.getByText(/2 visited/)).toBeVisible();
 });
