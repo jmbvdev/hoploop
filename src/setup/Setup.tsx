@@ -707,7 +707,7 @@ export function Setup({
 										: invite
 											? t("This will use one private invitation.")
 											: t(
-													"One successful server plan uses one credit. Edits and sample visits are free.",
+													"One successful server plan uses one credit. Edits are free.",
 												)}
 							</p>
 							<button

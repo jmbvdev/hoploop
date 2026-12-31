@@ -23,7 +23,7 @@ export function Chooser({
 		<section className="chooser">
 			<div className="welcome">
 				<h1>{t("Choose your travel style")}</h1>
-				<p>{t("Each traveler gives you a different starting itinerary.")}</p>
+				<p>{t("Each traveler suggests a route.")}</p>
 			</div>
 			<div className="party">
 				{roles.map((r) => (

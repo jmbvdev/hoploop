@@ -1,5 +1,28 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function checkDialogPosition(page: Page) {
+	const modal = page.getByRole("dialog");
+	const screen = page.viewportSize();
+	if (!screen) throw Error("Viewport required");
+	await expect(modal).toBeVisible();
+	await expect
+		.poll(async () => {
+			const box = await modal.boundingBox();
+			if (!box) return false;
+			const flushRight = Math.round(box.x + box.width) === screen.width;
+			const flushBottom = Math.round(box.y + box.height) === screen.height;
+			const fits =
+				screen.width <= 760
+					? box.x === 0 && box.y >= 53
+					: box.y === 0 && box.x > 0 && box.width >= 560;
+			return flushRight && flushBottom && fits;
+		})
+		.toBe(true);
+	expect(
+		await modal.evaluate((node) => node.scrollWidth <= node.clientWidth),
+	).toBe(true);
+}
 for (const width of [390, 1280])
 	test(`Public demo stays on device at ${width}`, async ({
 		page,
@@ -27,12 +50,13 @@ for (const width of [390, 1280])
 		await expect(page.getByText(/Sign in|Recruiter|Manual mode/i)).toHaveCount(
 			0,
 		);
-		await click("Play sample");
-		await click("Mark visited");
-		await click("Close");
-		await click("Spend less");
-		await click("Apply revision");
+		await expect(page.getByRole("button", { name: "Play sample" })).toHaveCount(
+			0,
+		);
 		await click("My trips");
+		await expect(page.getByRole("button", { name: "Play sample" })).toHaveCount(
+			0,
+		);
 		await click("Plan a walk in Budapest");
 		await click("Skip character");
 		await page.getByLabel("First day").fill("2027-01-15");
@@ -41,12 +65,17 @@ for (const width of [390, 1280])
 		await click("Continue →");
 		await click("Confirm and generate");
 		await expect(page.getByText("Your adventure / Budapest")).toBeVisible();
+		await click("Mark visited");
+		await click("Close");
+		await click("What if it rains?");
+		await click("Apply revision");
 		await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
 		await context.setOffline(true);
 		await page.reload();
 		await click("My trips");
 		await expect(page.getByText("Saved adventures")).toBeVisible();
 		await page.getByRole("button", { name: "Settings and privacy" }).click();
+		await checkDialogPosition(page);
 		await page.getByText("Clear saved trips", { exact: true }).click();
 		await click("Delete all demo data");
 		await click("My trips");
@@ -153,7 +182,7 @@ for (const width of [320, 390, 820, 1366])
 			await page.locator(".extraList summary").click();
 			await page.locator(".findTreasure").click();
 			const chest = page.getByRole("dialog");
-			await expect(chest).toBeVisible();
+			await checkDialogPosition(page);
 			await expect(
 				chest.getByRole("link", { name: /Ver fuente/ }),
 			).toHaveAttribute("href", /^https:/);
@@ -242,12 +271,19 @@ for (const width of [320, 390, 820, 1366])
 			await expect(page.getByText("Reopen chest")).toBeVisible();
 			await click("Español");
 			await page.reload();
-			await click("Probar ejemplo");
 			await expect(
-				page.getByRole("heading", { name: "Plaza de los Héroes" }),
+				page.getByRole("button", { name: "Probar ejemplo" }),
+			).toHaveCount(0);
+			await click("Mis viajes");
+			await expect(
+				page.getByRole("button", { name: "Probar ejemplo" }),
+			).toHaveCount(0);
+			await page.locator(".saved").click();
+			await expect(
+				page.getByRole("heading", { name: "Tu itinerario" }),
 			).toBeVisible();
-			await click("Marcar visita");
-			await expect(page.getByText("Descubrimiento desbloqueado")).toBeVisible();
+			await page.locator(".scheduleStops button").first().click();
+			await expect(page.getByLabel("Nota privada")).toHaveValue("Fideos");
 			await layout();
 			expect(requests).toEqual([]);
 		},
@@ -431,6 +467,7 @@ test.describe("Touch controls and offline screens", () => {
 			"animation-name",
 			"none",
 		);
+		await expect(page.getByRole("dialog")).toHaveCSS("animation-name", "none");
 		await page.touchscreen.tap(3, 3);
 		await expect(page.getByRole("dialog")).toBeHidden();
 		await page.locator(".findTreasure").tap();
@@ -456,9 +493,7 @@ for (const width of [320, 1366])
 			await click("About Hoploop");
 			const modal = page.getByRole("dialog");
 			await modal.getByRole("heading").click();
-			const box = await modal.boundingBox();
-			expect(box?.y).toBeGreaterThan(45);
-			expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(720);
+			await checkDialogPosition(page);
 			await expect(
 				modal.getByRole("link", { name: "LinkedIn" }),
 			).toHaveAttribute("href", "https://www.linkedin.com/in/jmbv-dev");
@@ -528,4 +563,45 @@ test("Street tile failure keeps the illustrated path usable", async ({
 		"href",
 		/travelmode=walking/,
 	);
+});
+
+test("An open sheet adapts across the tablet breakpoint", async ({ page }) => {
+	await page.setViewportSize({ width: 760, height: 644 });
+	await page.goto("/");
+	await page.getByRole("button", { name: "About Hoploop" }).click();
+	const modal = page.getByRole("dialog");
+	await checkDialogPosition(page);
+	await page.setViewportSize({ width: 761, height: 644 });
+	await checkDialogPosition(page);
+	await page.setViewportSize({ width: 600, height: 420 });
+	await checkDialogPosition(page);
+	await modal.getByRole("button", { name: "Close" }).click();
+	await expect(modal).toBeHidden();
+});
+
+test("The home footer fits alongside the travelers on common screen sizes", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await page.getByRole("button", { name: "Español" }).click();
+	await page.evaluate(() => document.fonts.ready);
+	for (const [width, height] of [
+		[320, 660],
+		[375, 667],
+		[390, 800],
+		[412, 915],
+		[600, 820],
+		[820, 800],
+		[1024, 720],
+		[1280, 720],
+		[1366, 768],
+		[1440, 900],
+	]) {
+		await page.setViewportSize({ width, height });
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollHeight - window.innerHeight,
+		);
+		expect(overflow, width + "x" + height).toBeLessThanOrEqual(1);
+		await expect(page.getByRole("contentinfo")).toBeInViewport({ ratio: 0.99 });
+	}
 });

@@ -50,7 +50,7 @@ export class Store {
 		if (!result.changes)
 			throw new Problem(
 				429,
-				"Limit reached. The sample and manual editor still work.",
+				"Limit reached. You can still use the manual editor.",
 			);
 	}
 	decide(id: string, approve: boolean, now: number) {

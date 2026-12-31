@@ -1,3 +1,4 @@
+import { openSavedParkWalk } from "./parkWalk.ts";
 import { test, expect, type Page } from "@playwright/test";
 const btn = (page: Page, name: string) =>
 	page.getByRole("button", { name, exact: true });
@@ -30,8 +31,7 @@ for (const width of [390, 820, 1366])
 		await page.setViewportSize({ width, height: 850 });
 		await layout(page);
 		await page.screenshot({ path: `test-results/home-${width}.png` });
-		await btn(page, "Play sample").focus();
-		await page.keyboard.press("Enter");
+		await openSavedParkWalk(page);
 		await layout(page);
 		await page.screenshot({
 			path: `test-results/map-${width}.png`,
@@ -56,7 +56,8 @@ for (const width of [390, 820, 1366])
 		await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
 		await context.setOffline(true);
 		await page.reload();
-		await btn(page, "Play sample").click();
+		await btn(page, "My trips").click();
+		await page.getByRole("button", { name: /Budapest .*2027-01-15/ }).click();
 		await expect(page.getByText(/1\/4 quests/)).toBeVisible();
 		await btn(page, "Mark visited").click();
 		await expect(page.getByText(/2\/4 quests/)).toBeVisible();

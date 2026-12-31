@@ -5,9 +5,7 @@ import {
 	create,
 	current,
 	revise,
-	validateSave,
 } from "../travel/adventure.ts";
-import { sample } from "../travel/brief.ts";
 import { Account } from "./Account.tsx";
 import { useLibrary } from "./useLibrary.ts";
 import {
@@ -48,7 +46,6 @@ type Page =
 	| "library"
 	| "home"
 	| "setup"
-	| "demo"
 	| "trip"
 	| "edit"
 	| "account"
@@ -125,61 +122,12 @@ function Workspace({
 		[uid, select] = useState(""),
 		[invite, setInvite] = useState(invitation);
 	const [preview, propose] = useState<Adventure | null>(null);
-	const [demo, saveDemo] = useState<Adventure>(() => {
-		try {
-			return validateSave(read(`hop.demo.${space}`, null));
-		} catch {
-			return create({ ...sample, must: ["heroes"] }, [
-				{
-					date: sample.start,
-					stops: [
-						{
-							id: "heroes",
-							start: 570,
-							end: 590,
-							metres: 0,
-							walk: 0,
-							cost: 0,
-							breakMinutes: 0,
-						},
-						{
-							id: "hall",
-							start: 604,
-							end: 619,
-							metres: 217,
-							walk: 4,
-							cost: 0,
-							breakMinutes: 10,
-						},
-						{
-							id: "roof",
-							start: 637,
-							end: 662,
-							metres: 462,
-							walk: 8,
-							cost: 0,
-							breakMinutes: 10,
-						},
-						{
-							id: "zoom",
-							start: 672,
-							end: 742,
-							metres: 0,
-							walk: 0,
-							cost: 1340,
-							breakMinutes: 10,
-						},
-					],
-				},
-			]);
-		}
-	});
 	useEffect(() => {
 		write("hop.space", space);
 	}, [space]);
 	const selected = library.entries.find((e) => e.trip.uid === uid)?.trip;
 	const world = selected && "country" in selected ? selected : null;
-	const active = selected && "history" in selected ? selected : demo;
+	const active = selected && "history" in selected ? selected : null;
 	function go(to: Page) {
 		show(to);
 		propose(null);
@@ -192,14 +140,7 @@ function Workspace({
 	}
 	function view(id: string) {
 		select(id);
-		go(id ? "trip" : "demo");
-	}
-	function save(trip: Adventure) {
-		if (uid) library.save(trip);
-		else {
-			saveDemo(trip);
-			write(`hop.demo.${space}`, trip);
-		}
+		go("trip");
 	}
 	return (
 		<>
@@ -366,10 +307,6 @@ function Workspace({
 										)}
 									</p>
 									<div className="row">
-										<button type="button" onClick={() => view("")}>
-											<Icon name="play" />
-											{t("Play sample")}
-										</button>
 										<button type="button" onClick={() => go("setup")}>
 											{t("Plan a walk in Budapest")}
 										</button>
@@ -382,15 +319,12 @@ function Workspace({
 								</div>
 							</section>
 						)}
-						{page === "journal" && (
+						{page === "journal" && selected && (
 							<Journal
 								key={uid}
-								trip={selected ?? demo}
+								trip={selected}
 								back={() => view(uid)}
-								save={(trip) => {
-									if (uid) library.save(trip);
-									else if ("history" in trip) save(trip);
-								}}
+								save={library.save}
 							/>
 						)}
 						{page === "trip" && world?.day && (
@@ -410,14 +344,16 @@ function Workspace({
 								journal={() => openJournal(uid)}
 							/>
 						)}
-						{(page === "setup" || page === "edit") && (
+						{(page === "setup" || (page === "edit" && active)) && (
 							<Setup
 								space={space}
-								initial={page === "edit" ? current(active).brief : undefined}
+								initial={
+									page === "edit" && active ? current(active).brief : undefined
+								}
 								invite={invite}
 								session={session}
 								launch={(brief, plan, s) => {
-									if (page === "edit") {
+									if (page === "edit" && active) {
 										if (
 											active.expenses.length &&
 											brief.currency !== current(active).brief.currency
@@ -445,13 +381,12 @@ function Workspace({
 								}}
 							/>
 						)}
-						{(page === "demo" || (page === "trip" && !world)) && (
+						{page === "trip" && active && (
 							<Journey
 								journal={() => openJournal(uid)}
 								key={active.uid}
 								a={active}
-								demo={!uid}
-								save={save}
+								save={library.save}
 								edit={() => go("edit")}
 								preview={preview}
 								propose={propose}
@@ -470,11 +405,7 @@ function Workspace({
 					</Suspense>
 				</main>
 			</div>
-			<SiteFooter
-				sample={page === "library" ? undefined : () => view("")}
-				recruit={() => go("recruit")}
-				clear={library.clear}
-			/>
+			<SiteFooter recruit={() => go("recruit")} clear={library.clear} />
 		</>
 	);
 }

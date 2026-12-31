@@ -1,0 +1,24 @@
+import type { Page } from "@playwright/test";
+import { create } from "../src/travel/adventure.ts";
+import { sample, type Brief } from "../src/travel/brief.ts";
+import { plan } from "../src/travel/plan.ts";
+
+export async function openSavedParkWalk(page: Page) {
+	const brief: Brief = { ...sample, must: ["heroes"] };
+	const trip = create(
+		brief,
+		plan(brief, { order: [["heroes", "hall", "roof", "zoom"]] }),
+	);
+	await page.waitForFunction(() => localStorage.getItem("hop.space") !== null);
+	await page.evaluate((walk) => {
+		const space = JSON.parse(localStorage.getItem("hop.space") ?? "null");
+		localStorage.setItem(
+			"hop.v1." + space,
+			JSON.stringify([{ trip: walk, version: 0 }]),
+		);
+	}, trip);
+	await page.reload();
+	await page.getByRole("button", { name: "My trips" }).click();
+	await page.getByRole("button", { name: /Budapest .*2027-01-15/ }).focus();
+	await page.keyboard.press("Enter");
+}

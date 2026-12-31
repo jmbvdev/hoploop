@@ -1,3 +1,4 @@
+import { Icon } from "../ui/Icon.tsx";
 import { Picker } from "../ui/Picker.tsx";
 import { Modal } from "../ui/Modal.tsx";
 import { TravelLink } from "../ui/TravelLink.tsx";
@@ -135,6 +136,14 @@ export function DayExtras({ city, active, trip, chapters, save }: Props) {
 									data-scene={city.scene}
 								/>
 								<Chest open />
+								<button
+									type="button"
+									className="sheetClose"
+									aria-label={t("Close")}
+									onClick={() => dialog.current?.close()}
+								>
+									<Icon name="close" />
+								</button>
 							</div>
 							<div className="loot">
 								<strong>{t("Discovery unlocked")}</strong>
