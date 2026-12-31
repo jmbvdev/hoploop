@@ -86,6 +86,12 @@ for (const width of [320, 390, 820, 1366])
 			await expect(page.getByText("Sin prisas")).toBeVisible();
 			await click("A mi aire");
 			await click("Elegir destino");
+			await expect(page.getByRole("searchbox")).toBeVisible();
+			await expect(page.locator(".browse")).toBeVisible();
+			await expect(page.locator(".pathSteps [aria-current]")).toHaveCSS(
+				"background-color",
+				"rgb(8, 101, 82)",
+			);
 			await layout();
 			await page.screenshot({
 				path: "test-results/cities-" + width + ".png",
@@ -324,7 +330,7 @@ for (const width of [360, 1280])
 				page.getByRole("link", { name: /Official tickets/ }),
 			).toHaveAttribute("href", /museodelprado/);
 			await expect(
-				page.getByRole("link", { name: "Un buen día en Madrid ↗" }),
+				page.getByRole("link", { name: "Un buen día en Madrid", exact: true }),
 			).toBeVisible();
 			await page.locator(".scheduleStops button").last().click();
 			await expect(page.getByText("0/4 visited · 0 XP")).toBeVisible();
@@ -333,3 +339,76 @@ for (const width of [360, 1280])
 			).toBeLessThanOrEqual(width);
 		},
 	);
+
+test.describe("Touch controls and offline screens", () => {
+	test.use({
+		hasTouch: true,
+		viewport: { width: 320, height: 680 },
+		reducedMotion: "reduce",
+	});
+	test("First offline visit to the planner, map, chest and diary", async ({
+		page,
+		context,
+	}) => {
+		const tap = async (name: string) =>
+			page.getByRole("button", { name, exact: true }).tap();
+		const checkSize = async (selector: string) => {
+			const bounds = await page
+				.locator(selector)
+				.evaluateAll((nodes) =>
+					nodes
+						.map((el) => el.getBoundingClientRect())
+						.map(({ width, height }) => [width, height]),
+				);
+			expect(bounds.length).toBeGreaterThan(0);
+			for (const [w, h] of bounds)
+				expect(Math.min(w, h)).toBeGreaterThanOrEqual(43.9);
+		};
+		const failures: string[] = [];
+		page.on("pageerror", (e) => failures.push(e.message));
+		page.on("console", (m) => {
+			if (m.type() === "error") failures.push(m.text());
+		});
+		await page.goto("/");
+		await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+		await context.setOffline(true);
+		await page.reload();
+		await tap("Hermit");
+		await expect(page.locator(".pointer")).toHaveCSS("animation-name", "none");
+		await tap("Choose a destination");
+		await tap("Plan my trip");
+		await tap("Continue");
+		await checkSize(".days button");
+		await tap("7");
+		await tap("Continue");
+		await tap("Create my itinerary");
+		await expect(page.locator(".dayPicker button")).toHaveCount(7);
+		await tap("Day 7");
+		await expect(page.locator(".dayPicker button").last()).toHaveAttribute(
+			"aria-pressed",
+			"true",
+		);
+		await tap("Day 1");
+		await checkSize(".routeMap button");
+		await page.locator(".routeMap button").last().tap();
+		await expect(page.locator(".scheduleStops button").last()).toHaveAttribute(
+			"aria-pressed",
+			"true",
+		);
+		await tap("Mark visited");
+		await expect(page.getByRole("progressbar")).toHaveAttribute("value", "1");
+		await page.locator(".findTreasure").tap();
+		await expect(page.locator(".treasure .lid")).toHaveCSS(
+			"animation-name",
+			"none",
+		);
+		await tap("Back to the map");
+		await tap("Travel journal");
+		await tap("4 out of 5");
+		await checkSize(".scores button");
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+		).toBeLessThanOrEqual(320);
+		expect(failures).toEqual([]);
+	});
+});

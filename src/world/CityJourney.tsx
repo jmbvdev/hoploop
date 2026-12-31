@@ -1,3 +1,4 @@
+import { TravelLink } from "../ui/TravelLink.tsx";
 import { DayExtras, PhotoLink } from "./DayExtras.tsx";
 import { useState, useRef } from "react";
 import { useLanguage } from "../i18n/language.ts";
@@ -72,9 +73,9 @@ function Access({
 					{t(ticket.booking)} {t("Budgeted for the group")} ·{" "}
 					{money(ticket.price * day.people)}
 				</p>
-				<a href={ticket.url} target="_blank" rel="noreferrer">
-					{t("Official tickets and booking")} ↗
-				</a>
+				<TravelLink href={ticket.url}>
+					{t("Official tickets and booking")}
+				</TravelLink>
 				<small>
 					{t("Price checked")} · {reviewDate}
 				</small>
@@ -198,31 +199,44 @@ function Schedule({
 					)}
 				</div>
 			</div>
-			<div className="row spread dayNav">
-				<button className="readJournal" type="button" onClick={journal}>
-					{t("Travel journal")}
-				</button>
-				<div className="row">
-					{Array.from({ length: day.days ?? 1 }, (_, index) => index).map(
-						(i) => (
-							<button
-								type="button"
-								key={i + 1}
-								aria-pressed={i === active}
-								onClick={() =>
-									pick(plan.chapters.find((c) => c.dayIndex === i)?.index ?? 0)
-								}
-							>
-								{t("Day")} {i + 1}
-							</button>
-						),
+			<div className="dayNav">
+				<div className="tripProgress">
+					<small role="status">
+						{count === trip.stops.length && (
+							<strong>{t("Adventure complete!")} </strong>
+						)}
+						{count}/{trip.stops.length} {t("visited")} · {count * 25} XP
+					</small>
+					<progress
+						max={trip.stops.length}
+						value={count}
+						aria-label={t("Visited stops")}
+					/>
+				</div>
+				<div className="dayTools">
+					<button className="readJournal" type="button" onClick={journal}>
+						{t("Travel journal")}
+					</button>
+					{city && (
+						<a className="bonusJump" href="#expeditions">
+							{t("Map and side quests")} <Icon name="down" />
+						</a>
 					)}
 				</div>
-				{city && (
-					<a className="bonusJump" href="#expeditions">
-						{t("Map and side quests")} ↓
-					</a>
-				)}
+			</div>
+			<div className="row dayPicker">
+				{Array.from({ length: day.days ?? 1 }, (_, index) => index).map((i) => (
+					<button
+						type="button"
+						key={i + 1}
+						aria-pressed={i === active}
+						onClick={() =>
+							pick(plan.chapters.find((c) => c.dayIndex === i)?.index ?? 0)
+						}
+					>
+						{t("Day")} {i + 1}
+					</button>
+				))}
 			</div>
 			<div className="routeGrid">
 				<div>
@@ -292,21 +306,13 @@ function Schedule({
 					<Access city={city} stop={chapter} day={day} />
 					<div className="stopLinks">
 						<PhotoLink city={trip.city} place={chapter.place || t(title)} />
-						<a
+						<TravelLink
 							href={searchUrl(trip, chapter.place || t(title), language)}
-							target="_blank"
-							rel="noreferrer"
 						>
-							{t("Open in Google Maps")} ↗
-						</a>
+							{t("Open in Google Maps")}
+						</TravelLink>
 						{source && (
-							<a
-								href={articleUrl(source.page)}
-								target="_blank"
-								rel="noreferrer"
-							>
-								Wikivoyage ↗
-							</a>
+							<TravelLink href={articleUrl(source.page)}>Wikivoyage</TravelLink>
 						)}
 					</div>
 					<details key={stop.activity}>
@@ -373,15 +379,10 @@ function Schedule({
 							</h2>
 							<RouteMap chapters={today} index={index} pick={select} />
 							{map && (
-								<a
-									className="openRoute"
-									href={map}
-									target="_blank"
-									rel="noreferrer"
-								>
+								<TravelLink className="openRoute" href={map}>
 									<Icon name="pin" />
-									{t("Open walking route")} ↗
-								</a>
+									{t("Open walking route")}
+								</TravelLink>
 							)}
 						</div>
 					)}
@@ -404,17 +405,10 @@ function Schedule({
 								"Place names and locations adapted from English Wikivoyage, December 2026. See each article’s history for contributors.",
 							)}
 						</p>
-						<a href={articleUrl(city.name)} target="_blank" rel="noreferrer">
-							Wikivoyage ↗
-						</a>{" "}
-						·{" "}
-						<a
-							href="https://creativecommons.org/licenses/by-sa/4.0/"
-							target="_blank"
-							rel="noreferrer"
-						>
+						<TravelLink href={articleUrl(city.name)}>Wikivoyage</TravelLink> ·{" "}
+						<TravelLink href="https://creativecommons.org/licenses/by-sa/4.0/">
 							CC BY-SA 4.0
-						</a>
+						</TravelLink>
 						{" · "}
 						<a href="/destinations.json" download>
 							{t("Download guide data")}
@@ -422,12 +416,6 @@ function Schedule({
 					</aside>
 				)}
 			</div>
-			<small>
-				{count === trip.stops.length && (
-					<strong>{t("Adventure complete!")} </strong>
-				)}
-				{count}/{trip.stops.length} {t("visited")} · {count * 25} XP
-			</small>
 		</section>
 	);
 }

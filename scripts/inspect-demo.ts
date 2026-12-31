@@ -1,13 +1,10 @@
 import { readdirSync, readFileSync, writeFileSync, lstatSync } from "node:fs";
 import { join } from "node:path";
 const out = "netlify-demo";
-// The public badge script is static. Its frame stylesheet embeds the viewport dimensions,
-// so only style elements need inline CSS. Keep event handlers and style attributes blocked.
-const badgeScript = "sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw=";
 writeFileSync(
 	join(out, "_headers"),
 	`/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' '${badgeScript}'; style-src 'self'; style-src-elem 'self' 'unsafe-inline'; style-src-attr 'none'; script-src-attr 'none'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; object-src 'none'; base-uri 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; object-src 'none'; base-uri 'none'
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), payment=(), geolocation=(self), microphone=(self)
@@ -45,7 +42,7 @@ for (const file of readdirSync(out, { recursive: true, encoding: "utf8" })) {
 	if (
 		lstatSync(path).isSymbolicLink() ||
 		(!allowed.delete(relative) &&
-			!/^assets\/index-[\w-]+\.(js|css)$/.test(relative))
+			!/^assets\/[\w]+-[\w-]+\.(js|css)$/.test(relative))
 	)
 		throw Error("Unexpected file in static build");
 	if (relative === "assets") continue;

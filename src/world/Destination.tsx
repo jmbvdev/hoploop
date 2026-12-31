@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import { useLanguage, translate } from "../i18n/language.ts";
 import { communityGuide } from "./community.ts";
 import { useCatalog } from "./useCatalog.ts";
@@ -35,17 +35,24 @@ export function Destination({
 	const [step, move] = useState(0);
 	const heading = useRef<HTMLHeadingElement>(null);
 	const match = normalize(query);
-	const options = [
-		...cities.map((c) => ({ name: c.name, code: c.code, scene: c.scene })),
-		...(list ?? []).map(([name, code]) => ({ name, code, scene: "" })),
-	];
-	const results = options.filter(
-		(c) =>
-			!match ||
-			[c.name, translate("es", c.name), ...(aliases[c.name] ?? [])].some((n) =>
-				normalize(n).includes(match),
-			),
+	const options = useMemo(
+		() =>
+			[
+				...cities.map((c) => ({ name: c.name, code: c.code, scene: c.scene })),
+				...(list ?? []).map(([name, code]) => ({ name, code, scene: "" })),
+			].map((option) => ({
+				...option,
+				terms: [
+					option.name,
+					translate("es", option.name),
+					...(aliases[option.name] ?? []),
+				].map(normalize),
+			})),
+		[list],
 	);
+	const results = match
+		? options.filter((c) => c.terms.some((term) => term.includes(match)))
+		: options;
 	const currentOption = results.find((c) => c.name === selected) ?? results[0];
 	const listing = list?.find((row) => row[0] === currentOption?.name);
 	const current = listing
@@ -76,6 +83,7 @@ export function Destination({
 					{t("Back")}
 				</button>
 				<div className="pathSteps">
+					<span className="stepCount">{step + 1} / 4</span>
 					{["City", "Interests", "Time", "Budget"].map((label, i) => (
 						<button
 							key={label}
@@ -132,7 +140,7 @@ export function Destination({
 									autoComplete="off"
 									maxLength={80}
 									aria-label={t("Find a city, island or town")}
-									placeholder={t("Find a city, island or town")}
+									placeholder={t("Search destinations")}
 									value={query}
 									onChange={(e) => {
 										search(e.target.value);

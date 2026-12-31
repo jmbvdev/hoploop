@@ -12,6 +12,19 @@
 }
 :root {
 	--ink: #172944;
+	--muted: #495f72;
+	--gold: #ffcf42;
+	--mint: #e2f7ec;
+	--cream: #fff1c6;
+	--focus: #5739c3;
+	--edge: 2px solid var(--ink);
+	--raised: 0 4px var(--ink);
+	--radius-panel: 24px;
+	--radius-control: 14px;
+	--gap-tight: 8px;
+	--gap-group: 16px;
+	--tap: 44px;
+	--ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
 	--paper: #fffef7;
 	--lime: #ffda50;
 	--stroke: #cfdbde;
@@ -48,19 +61,19 @@ input[type="checkbox"] {
 }
 button {
 	border: 1.5px solid #b2c5d5;
-	border-radius: 14px;
-	min-height: 44px;
+	border-radius: var(--radius-control);
+	min-height: var(--tap);
 	padding: 9px 16px;
 	background: white;
 	font-weight: 800;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 8px;
+	gap: var(--gap-tight);
 	overflow-wrap: anywhere;
 }
 :focus-visible {
-	outline: 4px solid #5739c3;
+	outline: 4px solid var(--focus);
 	outline-offset: 3px;
 }
 h1,
@@ -86,10 +99,11 @@ p {
 small,
 .muted {
 	display: block;
-	color: #495f72;
+	color: var(--muted);
 	font-size: 0.92rem;
 }
 a {
+	text-underline-offset: 0.18em;
 	color: var(--jade);
 	font-weight: 800;
 }
@@ -115,7 +129,7 @@ footer {
 header {
 	width: 100%;
 	padding: 14px clamp(16px, 4.2vw, 88px);
-	gap: 8px;
+	gap: var(--gap-tight);
 	background: var(--paper);
 	border-bottom: 2px solid #192945;
 	flex-wrap: nowrap;
@@ -136,7 +150,7 @@ header nav.row {
 	font-weight: 650;
 	letter-spacing: -0.04em;
 	padding: 0;
-	gap: 8px;
+	gap: var(--gap-tight);
 }
 .language {
 	margin: 0;
@@ -145,7 +159,7 @@ header nav.row {
 	gap: 2px;
 	padding: 3px 4px 3px 12px;
 	background: #e8f1f7;
-	border-radius: 24px;
+	border-radius: var(--radius-panel);
 }
 .language svg {
 	margin-right: 5px;
@@ -159,7 +173,7 @@ footer button {
 }
 .language button {
 	font-size: 0.875rem;
-	min-height: 36px;
+	min-height: 40px;
 	border-radius: 22px;
 	padding: 0;
 	width: 40px;
@@ -176,16 +190,16 @@ main {
 footer {
 	padding: 18px 0;
 	font-size: 0.91rem;
-	gap: 8px;
+	gap: var(--gap-tight);
 }
 .primary {
-	background: #ffcf42;
+	background: var(--gold);
 	color: var(--ink);
 	font-size: 1.15rem;
 	gap: 14px;
 	padding: 14px 22px;
 	min-height: 54px;
-	border: 2px solid var(--ink);
+	border: var(--edge);
 	box-shadow:
 		inset 0 3px #fff3a3,
 		inset 0 -4px #f4a731,
@@ -276,7 +290,7 @@ footer {
 	object-fit: contain;
 	object-position: bottom;
 	filter: drop-shadow(0 3px 0 #fff8df75);
-	transition: transform 0.18s ease-out;
+	transition: transform 180ms var(--ease-arrive);
 	transform-origin: center bottom;
 }
 .figure:before {
@@ -300,14 +314,18 @@ footer {
 .character[aria-pressed="true"] img {
 	height: 100%;
 }
-.character:hover img {
-	transform: translateY(-5px);
+@media (hover: hover) and (pointer: fine) and (
+		prefers-reduced-motion: no-preference
+	) {
+	.character:hover img {
+		transform: translateY(-5px);
+	}
 }
 .name {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	border: 2px solid var(--ink);
+	border: var(--edge);
 	border-radius: 28px;
 	background: var(--paper);
 	box-shadow: 0 3px var(--ink);
@@ -336,7 +354,7 @@ footer {
 	padding: 21px 26px;
 	background: var(--paper);
 	border: 2.5px solid var(--ink);
-	border-radius: 24px;
+	border-radius: var(--radius-panel);
 	box-shadow:
 		inset 0 -5px #efe5ce,
 		0 5px var(--ink);
@@ -351,7 +369,7 @@ footer {
 	font-weight: 650;
 }
 .emblem {
-	border: 2px solid var(--ink);
+	border: var(--edge);
 	border-radius: 50%;
 	width: 58px;
 	height: 58px;
@@ -373,8 +391,8 @@ footer {
 .worldPlan {
 	margin: 22px auto;
 	max-width: 620px;
-	box-shadow: 0 4px var(--ink);
-	border: 2px solid var(--ink);
+	box-shadow: var(--raised);
+	border: var(--edge);
 }
 .planner h1,
 .worldPlan h1 {
@@ -527,7 +545,7 @@ footer {
 	}
 	.questGrid {
 		grid-template-columns: 100%;
-		gap: 16px;
+		gap: var(--gap-group);
 	}
 	.questPath {
 		display: grid;
@@ -705,11 +723,11 @@ footer {
 .split {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 16px;
+	gap: var(--gap-group);
 }
 .avatars {
 	grid-template-columns: repeat(8, 1fr);
-	gap: 8px;
+	gap: var(--gap-tight);
 }
 .avatars button {
 	padding: 3px;
@@ -773,7 +791,7 @@ details {
 summary {
 	font-weight: 700;
 	padding: 10px 0;
-	min-height: 44px;
+	min-height: var(--tap);
 }
 details[open] summary {
 	margin-bottom: 12px;
@@ -960,7 +978,7 @@ footer details[open] {
 		grid-template-columns: 1fr 1fr;
 	}
 	.grid {
-		gap: 8px;
+		gap: var(--gap-tight);
 	}
 	.grid :where(label) {
 		margin: 2px 0;
@@ -976,7 +994,7 @@ footer details[open] {
 		padding: 17px;
 	}
 	.identity {
-		gap: 8px;
+		gap: var(--gap-tight);
 	}
 	.map {
 		margin-top: 0;
@@ -1031,13 +1049,93 @@ footer details[open] {
 	}
 }
 
-/* Leave the hosting badge its own space on public pages. */
-html:has(#nl-badge-frame) {
-	scroll-padding-bottom: 90px;
+.savedRow {
+	display: grid;
+	min-width: 0;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	margin-top: 12px;
+	gap: var(--gap-tight);
 }
-body:has(#nl-badge-frame) .toast {
-	bottom: calc(90px + env(safe-area-inset-bottom));
+.savedRow .saved {
+	margin: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
-body:has(#nl-badge-frame) footer {
-	padding-bottom: calc(96px + env(safe-area-inset-bottom));
+button.readJournal {
+	background: var(--mint);
+	border-color: #76bda3;
+	color: #07503e;
+}
+
+@media (max-width: 760px) {
+	.savedRow {
+		grid-template-columns: minmax(0, 1fr);
+		padding-bottom: 12px;
+		border-bottom: 1px solid var(--stroke);
+	}
+	.savedRow .readJournal {
+		justify-self: end;
+	}
+}
+
+::selection {
+	color: var(--ink);
+	background: #ffe487;
+}
+:root {
+	scrollbar-color: #537490 #e4f2fc;
+	caret-color: var(--jade);
+}
+::placeholder {
+	color: var(--muted);
+	opacity: 1;
+}
+
+.travelLink {
+	display: inline-flex;
+	gap: 4px;
+	align-items: center;
+	min-height: var(--tap);
+}
+.travelLink svg:last-child {
+	width: 17px;
+	height: 17px;
+	flex: none;
+}
+@media (pointer: coarse) {
+	.language button {
+		min-width: var(--tap);
+		min-height: var(--tap);
+	}
+}
+@media (max-width: 375px) and (pointer: coarse) {
+	.brand img {
+		width: 32px;
+		height: 32px;
+	}
+	header nav.row {
+		gap: 0;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.character[aria-pressed="true"] .pointer {
+		animation: choose-traveler 240ms var(--ease-arrive);
+	}
+	@keyframes choose-traveler {
+		from {
+			translate: 0 -10px;
+		}
+		72% {
+			translate: 0 2px;
+		}
+		to {
+			translate: 0 0;
+		}
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.primary:active {
+		translate: none;
+	}
 }

@@ -1,5 +1,5 @@
 // Cache only the public, versioned application shell. Never cache API responses.
-const publicBadge = "/.netlify/scripts/hud?variant=public";
+const bundles = [];
 const version = "hoploop-shell-v1";
 self.addEventListener("install", (event) =>
 	event.waitUntil(
@@ -7,9 +7,11 @@ self.addEventListener("install", (event) =>
 			const response = await fetch("/", { cache: "reload" });
 			if (!response.ok) throw Error("Shell unavailable");
 			const html = await response.clone().text();
-			const assets = [
-				...html.matchAll(/(?:src|href)="(\/assets\/[\w.-]+)"/g),
-			].map((m) => m[1]);
+			const assets = bundles.length
+				? bundles
+				: [...html.matchAll(/(?:src|href)="(\/assets\/[\w.-]+)"/g)].map(
+						(m) => m[1],
+					);
 			const cache = await caches.open(version);
 			await cache.addAll([
 				...assets,
@@ -28,11 +30,6 @@ self.addEventListener("install", (event) =>
 				"/fredoka.woff2",
 				"/nunito.woff2",
 			]);
-			// The hosted shell references this optional public script, even offline.
-			// Never save an owner toolbar or block installation if the badge is down.
-			if (html.includes(publicBadge)) {
-				await cache.add(publicBadge).catch(() => undefined);
-			}
 			await cache.put("/", response);
 		})(),
 	),
@@ -55,16 +52,25 @@ self.addEventListener("fetch", (event) => {
 		url.pathname.startsWith("/api/")
 	)
 		return;
+	// Immutable, fingerprinted modules are safe to reuse without a network round trip.
+	if (bundles.includes(url.pathname) && !url.search) {
+		event.respondWith(
+			caches
+				.open(version)
+				.then(
+					async (cache) =>
+						(await cache.match(url.href)) ?? fetch(event.request),
+				),
+		);
+		return;
+	}
 	event.respondWith(
 		fetch(event.request).catch(async () => {
 			// Font and module requests carry an Origin header absent from precache requests.
-			// Restrict URL-only lookup to the public badge, fonts and bundles.
-			const key =
-				url.pathname + url.search === publicBadge ||
-				["/fredoka.woff2", "/nunito.woff2"].includes(url.pathname) ||
-				/^\/assets\/index-[\w-]+\.(js|css)$/.test(url.pathname)
-					? url.href
-					: event.request;
+			// Restrict URL-only lookup to the public fonts.
+			const key = ["/fredoka.woff2", "/nunito.woff2"].includes(url.pathname)
+				? url.href
+				: event.request;
 			const cache = await caches.open(version);
 			return (await cache.match(key)) || Response.error();
 		}),

@@ -50,7 +50,8 @@ function Stars({ entry }: { entry: Entry }) {
 					aria-label={t("Clear rating")}
 					onClick={() => entry.change({ rating: undefined })}
 				>
-					×
+					<span aria-hidden="true">×</span>
+					<span className="resetLabel">{t("Clear rating")}</span>
 				</button>
 			)}
 		</fieldset>

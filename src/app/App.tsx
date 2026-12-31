@@ -1,5 +1,4 @@
-import { Journal } from "../journey/Journal.tsx";
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import {
 	type Adventure,
 	create,
@@ -8,8 +7,6 @@ import {
 	validateSave,
 } from "../travel/adventure.ts";
 import { sample } from "../travel/brief.ts";
-import { Setup } from "../setup/Setup.tsx";
-import { Journey } from "../journey/Journey.tsx";
 import { Account } from "./Account.tsx";
 import { useLibrary } from "./useLibrary.ts";
 import {
@@ -27,10 +24,23 @@ import {
 } from "../i18n/language.ts";
 import { Icon } from "../ui/Icon.tsx";
 import { Chooser, Avatar } from "../world/Chooser.tsx";
-import { Destination } from "../world/Destination.tsx";
-import { CityJourney } from "../world/CityJourney.tsx";
 import { WorldJourney } from "../world/WorldJourney.tsx";
 import { destination, type Role } from "../world/trip.ts";
+const Journal = lazy(() =>
+	import("../journey/Journal.tsx").then((m) => ({ default: m.Journal })),
+);
+const Setup = lazy(() =>
+	import("../setup/Setup.tsx").then((m) => ({ default: m.Setup })),
+);
+const Journey = lazy(() =>
+	import("../journey/Journey.tsx").then((m) => ({ default: m.Journey })),
+);
+const Destination = lazy(() =>
+	import("../world/Destination.tsx").then((m) => ({ default: m.Destination })),
+);
+const CityJourney = lazy(() =>
+	import("../world/CityJourney.tsx").then((m) => ({ default: m.CityJourney })),
+);
 type Page =
 	| "journal"
 	| "destination"
@@ -267,187 +277,196 @@ function Workspace({
 							</button>
 						</div>
 					)}
-					{page === "home" && (
-						<Chooser
-							role={role}
-							choose={choose}
-							next={() => go("destination")}
-						/>
-					)}
-					{page === "destination" && (
-						<Destination
-							role={role}
-							back={() => go("home")}
-							guide={() => go("setup")}
-							start={(trip) => {
-								library.save(trip);
-								view(trip.uid);
-							}}
-						/>
-					)}
-					{page === "library" && (
-						<section className="paper planner library">
-							<div className="row spread">
-								<h1>{t("My trips")}</h1>
-								<button
-									className="primary"
-									type="button"
-									onClick={() => go("home")}
-								>
-									{t("New trip")}
-								</button>
-							</div>
-							{library.entries.length ? (
-								<>
-									<h2>{t("Saved adventures")}</h2>
-									{library.entries.map(({ trip }) => {
-										const global = "country" in trip;
-										return (
-											<div className="savedRow" key={trip.uid}>
-												<button
-													className="saved"
-													type="button"
-													onClick={() => view(trip.uid)}
-												>
-													<Avatar role={global ? trip.role : "Explorer"} />
-													<span>
-														{global
-															? trip.day
-																? t(trip.city)
-																: destination(trip, language)
-															: "Budapest · " + current(trip).brief.start}
-														<small>
-															{global
-																? (trip.name || t(trip.role)) + " · "
-																: ""}
-															{global
-																? trip.stops.filter((s) => s.done).length
-																: trip.done.length}{" "}
-															{t("visited")}
-														</small>
-													</span>
-													<Icon name="arrow" />
-												</button>
-												<button
-													type="button"
-													className="readJournal"
-													onClick={() => openJournal(trip.uid)}
-												>
-													{t("Travel journal")}
-												</button>
-											</div>
-										);
-									})}
-								</>
-							) : (
-								<p>
-									{t("Start by choosing a traveler or try the Budapest walk.")}
-								</p>
-							)}
-							<div className="guideLink">
-								<h2>{t("Budapest walking guide")}</h2>
-								<p>
-									{t(
-										"Explore City Park with walking times and a ticket budget.",
-									)}
-								</p>
-								<div className="row">
-									<button type="button" onClick={() => view("")}>
-										<Icon name="play" />
-										{t("Play sample")}
-									</button>
-									<button type="button" onClick={() => go("setup")}>
-										{t("Plan a walk in Budapest")}
+					<Suspense fallback={<p role="status">{t("Loading…")}</p>}>
+						{page === "home" && (
+							<Chooser
+								role={role}
+								choose={choose}
+								next={() => go("destination")}
+							/>
+						)}
+						{page === "destination" && (
+							<Destination
+								role={role}
+								back={() => go("home")}
+								guide={() => go("setup")}
+								start={(trip) => {
+									library.save(trip);
+									view(trip.uid);
+								}}
+							/>
+						)}
+						{page === "library" && (
+							<section className="paper planner library">
+								<div className="row spread">
+									<h1>{t("My trips")}</h1>
+									<button
+										className="primary"
+										type="button"
+										onClick={() => go("home")}
+									>
+										{t("New trip")}
 									</button>
 								</div>
-								{!publicDemo && session && (
-									<small>
-										{session.credits} {t("free plans left")}
-									</small>
+								{library.entries.length ? (
+									<>
+										<h2>{t("Saved adventures")}</h2>
+										{library.entries.map(({ trip }) => {
+											const global = "country" in trip;
+											return (
+												<div className="savedRow" key={trip.uid}>
+													<button
+														className="saved"
+														type="button"
+														onClick={() => view(trip.uid)}
+													>
+														<Avatar role={global ? trip.role : "Explorer"} />
+														<span>
+															{global
+																? trip.day
+																	? t(trip.city)
+																	: destination(trip, language)
+																: "Budapest · " + current(trip).brief.start}
+															<small>
+																{global
+																	? (trip.name || t(trip.role)) + " · "
+																	: ""}
+																{global
+																	? trip.stops.filter((s) => s.done).length
+																	: trip.done.length}{" "}
+																{t("visited")}
+															</small>
+														</span>
+														<Icon name="arrow" />
+													</button>
+													<button
+														type="button"
+														className="readJournal"
+														onClick={() => openJournal(trip.uid)}
+													>
+														{t("Travel journal")}
+													</button>
+												</div>
+											);
+										})}
+									</>
+								) : (
+									<p>
+										{t(
+											"Start by choosing a traveler or try the Budapest walk.",
+										)}
+									</p>
 								)}
-							</div>
-						</section>
-					)}
-					{page === "journal" && (
-						<Journal
-							key={uid}
-							trip={selected ?? demo}
-							back={() => view(uid)}
-							save={(trip) => {
-								if (uid) library.save(trip);
-								else if ("history" in trip) save(trip);
-							}}
-						/>
-					)}
-					{page === "trip" && world?.day && (
-						<CityJourney
-							key={world.uid}
-							trip={world}
-							day={world.day}
-							save={library.save}
-							journal={() => openJournal(uid)}
-						/>
-					)}
-					{page === "trip" && world && !world.day && (
-						<WorldJourney
-							key={world.uid}
-							trip={world}
-							save={library.save}
-							journal={() => openJournal(uid)}
-						/>
-					)}
-					{(page === "setup" || page === "edit") && (
-						<Setup
-							space={space}
-							initial={page === "edit" ? current(active).brief : undefined}
-							invite={invite}
-							session={session}
-							launch={(brief, plan, s) => {
-								if (page === "edit") {
-									if (
-										active.expenses.length &&
-										brief.currency !== current(active).brief.currency
-									)
-										throw Error(
-											"Keep the original currency while expenses exist.",
+								<div className="guideLink">
+									<h2>{t("Budapest walking guide")}</h2>
+									<p>
+										{t(
+											"Explore City Park with walking times and a ticket budget.",
+										)}
+									</p>
+									<div className="row">
+										<button type="button" onClick={() => view("")}>
+											<Icon name="play" />
+											{t("Play sample")}
+										</button>
+										<button type="button" onClick={() => go("setup")}>
+											{t("Plan a walk in Budapest")}
+										</button>
+									</div>
+									{!publicDemo && session && (
+										<small>
+											{session.credits} {t("free plans left")}
+										</small>
+									)}
+								</div>
+							</section>
+						)}
+						{page === "journal" && (
+							<Journal
+								key={uid}
+								trip={selected ?? demo}
+								back={() => view(uid)}
+								save={(trip) => {
+									if (uid) library.save(trip);
+									else if ("history" in trip) save(trip);
+								}}
+							/>
+						)}
+						{page === "trip" && world?.day && (
+							<CityJourney
+								key={world.uid}
+								trip={world}
+								day={world.day}
+								save={library.save}
+								journal={() => openJournal(uid)}
+							/>
+						)}
+						{page === "trip" && world && !world.day && (
+							<WorldJourney
+								key={world.uid}
+								trip={world}
+								save={library.save}
+								journal={() => openJournal(uid)}
+							/>
+						)}
+						{(page === "setup" || page === "edit") && (
+							<Setup
+								space={space}
+								initial={page === "edit" ? current(active).brief : undefined}
+								invite={invite}
+								session={session}
+								launch={(brief, plan, s) => {
+									if (page === "edit") {
+										if (
+											active.expenses.length &&
+											brief.currency !== current(active).brief.currency
+										)
+											throw Error(
+												"Keep the original currency while expenses exist.",
+											);
+										const next = revise(
+											active,
+											brief,
+											{},
+											"Updated preferences",
 										);
-									const next = revise(active, brief, {}, "Updated preferences");
-									view(uid);
-									propose(next);
-									return;
-								}
-								const a = create(brief, plan);
-								library.save(a);
-								if (s) {
-									update(s);
-									setInvite("");
-								}
-								view(a.uid);
-							}}
-						/>
-					)}
-					{(page === "demo" || (page === "trip" && !world)) && (
-						<Journey
-							journal={() => openJournal(uid)}
-							key={active.uid}
-							a={active}
-							demo={!uid}
-							save={save}
-							edit={() => go("edit")}
-							preview={preview}
-							propose={propose}
-						/>
-					)}
-					{!publicDemo && (page === "account" || page === "recruit") && (
-						<Account
-							key={page}
-							session={session}
-							update={update}
-							clear={library.clear}
-							pending={library.entries.some((e) => e.dirty)}
-							recruit={page === "recruit"}
-						/>
-					)}
+										view(uid);
+										propose(next);
+										return;
+									}
+									const a = create(brief, plan);
+									library.save(a);
+									if (s) {
+										update(s);
+										setInvite("");
+									}
+									view(a.uid);
+								}}
+							/>
+						)}
+						{(page === "demo" || (page === "trip" && !world)) && (
+							<Journey
+								journal={() => openJournal(uid)}
+								key={active.uid}
+								a={active}
+								demo={!uid}
+								save={save}
+								edit={() => go("edit")}
+								preview={preview}
+								propose={propose}
+							/>
+						)}
+						{!publicDemo && (page === "account" || page === "recruit") && (
+							<Account
+								key={page}
+								session={session}
+								update={update}
+								clear={library.clear}
+								pending={library.entries.some((e) => e.dirty)}
+								recruit={page === "recruit"}
+							/>
+						)}
+					</Suspense>
 				</main>
 			</div>
 			<footer>

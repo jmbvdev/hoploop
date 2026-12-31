@@ -6,12 +6,12 @@
 .extraList,
 .treasure,
 .daily {
-	border: 2px solid var(--ink);
+	border: var(--edge);
 	border-radius: 22px;
 	background: var(--paper);
 	padding: clamp(14px, 2vw, 24px);
 	min-width: 0;
-	box-shadow: 0 4px var(--ink);
+	box-shadow: var(--raised);
 }
 .dayMap,
 .sideQuest {
@@ -43,11 +43,11 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 8px;
+	gap: var(--gap-tight);
 	min-height: 48px;
 	color: white;
 	background: var(--jade);
-	border-radius: 14px;
+	border-radius: var(--radius-control);
 	font-weight: 850;
 }
 .openRoute:hover {
@@ -55,7 +55,7 @@
 	color: white;
 }
 .sideQuest {
-	background: #fff1c6;
+	background: var(--cream);
 	gap: 12px;
 }
 .sideQuest .selectTrail {
@@ -77,7 +77,7 @@
 	list-style: none;
 	margin: 0;
 	display: grid;
-	gap: 8px;
+	gap: var(--gap-tight);
 }
 .trailPath li {
 	display: flex;
@@ -94,7 +94,7 @@
 	width: 26px;
 	height: 26px;
 	background: #fffdf1;
-	border: 2px solid var(--ink);
+	border: var(--edge);
 	border-radius: 50%;
 	font-size: 0.85rem;
 }
@@ -107,7 +107,7 @@
 	border-left: 2px dashed #7e6043;
 }
 .trailPath :where(li:last-child) b {
-	background: #ffcf42;
+	background: var(--gold);
 }
 .chestIcon {
 	width: 56px;
@@ -122,10 +122,10 @@
 	background: #ffdd75;
 	text-align: left;
 	gap: 10px;
-	border-radius: 14px;
+	border-radius: var(--radius-control);
 }
 .findTreasure:hover {
-	background: #ffcf42;
+	background: var(--gold);
 }
 .findTreasure span span {
 	display: block;
@@ -185,19 +185,50 @@
 	width: 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
-	.treasure[open] .chestIcon {
-		animation: obtain 0.35s ease-out;
+	.treasure[open] .lid {
+		transform-origin: 50% 46%;
+		animation: unlock 260ms var(--ease-arrive);
 	}
-	@keyframes obtain {
+	.treasure[open] .gem {
+		animation: reveal 420ms var(--ease-arrive);
+	}
+	.treasure[open] .sparkles {
+		animation: glint 460ms ease-out;
+	}
+	@keyframes unlock {
 		from {
-			transform: translateY(35px) scale(0.65);
-			opacity: 0.82;
+			transform: scaleY(0.28);
 		}
-		70% {
-			transform: translateY(-4px) scale(1.05);
+		72% {
+			transform: scaleY(1.06);
 		}
 		to {
-			transform: none;
+			transform: scaleY(1);
+		}
+	}
+	@keyframes reveal {
+		from,
+		25% {
+			transform: translateY(4px);
+			opacity: 0;
+		}
+		72% {
+			transform: translateY(-2px);
+			opacity: 1;
+		}
+		to {
+			transform: translateY(0);
+		}
+	}
+	@keyframes glint {
+		from,
+		40% {
+			opacity: 0;
+			transform: translateY(4px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
 		}
 	}
 }
@@ -221,7 +252,7 @@
 .extraList li {
 	border-top: 1px solid var(--stroke);
 	display: flex;
-	gap: 8px 18px;
+	gap: var(--gap-tight) 18px;
 	align-items: center;
 	justify-content: space-between;
 	padding: 12px 0;
@@ -256,7 +287,7 @@
 .loot a {
 	display: inline-flex;
 	align-items: center;
-	min-height: 34px;
+	min-height: var(--tap);
 }
 @media (max-width: 760px) {
 	.daily {

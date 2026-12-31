@@ -1,26 +1,9 @@
-.savedRow,
 .journalBook,
 .journalCover,
 .journalEntry {
 	display: grid;
-	gap: 16px;
+	gap: var(--gap-group);
 	min-width: 0;
-}
-.savedRow {
-	grid-template-columns: minmax(0, 1fr) auto;
-	align-items: center;
-	margin-top: 12px;
-	gap: 8px;
-}
-.savedRow .saved {
-	margin: 0;
-	min-width: 0;
-	overflow-wrap: anywhere;
-}
-button.readJournal {
-	background: #e2f7ec;
-	border-color: #76bda3;
-	color: #07503e;
 }
 .journalBook {
 	max-width: 950px;
@@ -31,12 +14,12 @@ button.readJournal {
 .journalEntry {
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	background: var(--paper);
-	border: 2px solid var(--ink);
-	border-radius: 24px;
+	border: var(--edge);
+	border-radius: var(--radius-panel);
 	padding: clamp(16px, 2.4vw, 28px);
 	align-items: center;
-	gap: 16px 26px;
-	box-shadow: 0 4px var(--ink);
+	gap: var(--gap-group) 26px;
+	box-shadow: var(--raised);
 }
 .journalCover .skyline {
 	aspect-ratio: 1.75;
@@ -100,7 +83,7 @@ button.readJournal {
 	background: white;
 	color: #53657a;
 	padding: 0;
-	min-height: 44px;
+	min-height: var(--tap);
 	width: 44px;
 	box-shadow: none;
 	border: 1px solid #8797aa;
@@ -108,11 +91,11 @@ button.readJournal {
 }
 .journalEntry .scores button.gold {
 	color: #633800;
-	background: #ffcf42;
+	background: var(--gold);
 	border-color: #ad7504;
 }
 .journalEntry .scores button[aria-pressed="true"] {
-	border: 2px solid var(--ink);
+	border: var(--edge);
 }
 .journalEntry .scores button.resetScore {
 	background: transparent;
@@ -127,7 +110,7 @@ button.readJournal {
 }
 @media (max-width: 760px) {
 	.journalBook {
-		gap: 16px;
+		gap: var(--gap-group);
 	}
 	.journalCover,
 	.journalEntry {
@@ -141,19 +124,31 @@ button.readJournal {
 		grid-row: auto;
 	}
 	.journalEntry .scores {
-		gap: 1px;
+		gap: 4px;
 		justify-content: space-between;
 	}
 	.journalEntry .scores button {
-		width: min(44px, 15%);
+		width: var(--tap);
 		min-width: 0;
 	}
-	.savedRow {
-		grid-template-columns: minmax(0, 1fr);
-		padding-bottom: 12px;
-		border-bottom: 1px solid var(--stroke);
+}
+
+@media (max-width: 365px) {
+	.journalEntry .scores {
+		justify-content: start;
 	}
-	.savedRow .readJournal {
-		justify-self: end;
+	.journalEntry .scores button.resetScore {
+		width: 100%;
+		background: #eef6fa;
+		font-size: 0.94rem;
+	}
+}
+
+.resetLabel {
+	display: none;
+}
+@media (max-width: 365px) {
+	.resetLabel {
+		display: inline;
 	}
 }
