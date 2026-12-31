@@ -15,6 +15,7 @@ export function Modal(props: ComponentProps<"dialog">) {
 	const pointer = useRef<number | null>(null);
 	return (
 		<dialog
+			data-sheet=""
 			{...props}
 			closedby="any"
 			onPointerDown={(event) => {

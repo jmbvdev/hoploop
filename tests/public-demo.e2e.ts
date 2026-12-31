@@ -206,12 +206,26 @@ for (const width of [320, 390, 820, 1366])
 				"Nishiki",
 			);
 			const download = page.waitForEvent("download");
-			await click("Download journal");
-			const exported = await download;
-			expect(exported.suggestedFilename()).toContain("Kyoto");
-			expect(await readFile(await exported.path(), "utf8")).toContain(
-				"Café del patio · 3/5",
-			);
+			await click("Download journal PDF");
+			const pdf = await download;
+			expect(pdf.suggestedFilename()).toBe("Hoploop-Kyoto.pdf");
+			await pdf.saveAs("test-results/journal-" + width + ".pdf");
+			const bytes = await readFile(await pdf.path());
+			expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+			if (width === 320) {
+				await click("Español");
+				await page
+					.locator(".journalCover textarea")
+					.fill(
+						"Viaje por Japón 京都 🌸\n" +
+							"Recuerdos ".repeat(188) +
+							"Fin de la historia",
+					);
+				const long = page.waitForEvent("download");
+				await click("Descargar diario en PDF");
+				await (await long).saveAs("test-results/long.pdf");
+				await click("English");
+			}
 			await click("Remove memory");
 			await click("Cancel");
 			await click("Remove memory");
@@ -434,6 +448,9 @@ for (const width of [320, 1366])
 			await click("About Hoploop");
 			const modal = page.getByRole("dialog");
 			await modal.getByRole("heading").click();
+			const box = await modal.boundingBox();
+			expect(box?.y).toBeGreaterThan(45);
+			expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(720);
 			await expect(
 				modal.getByRole("link", { name: "LinkedIn" }),
 			).toHaveAttribute("href", "https://www.linkedin.com/in/jmbv-dev");
