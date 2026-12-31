@@ -9,11 +9,12 @@ type Stop = WorldTrip["stops"][number];
 export function WorldJourney({
 	trip,
 	save,
-	library,
+	journal,
 }: {
 	trip: WorldTrip;
 	save: (trip: WorldTrip) => void;
-	library: () => void;
+
+	journal: () => void;
 }) {
 	const { language, t } = useLanguage();
 	const { stops, role, name } = trip;
@@ -50,6 +51,9 @@ export function WorldJourney({
 					? t("Adventure complete!")
 					: t("Look up each stop on the map or add a place you already know.")}
 			</p>
+			<button className="readJournal" type="button" onClick={journal}>
+				{t("Travel journal")}
+			</button>
 			<div className="questGrid">
 				<div className="questPath">
 					{stops.map((s, i) => (
@@ -108,9 +112,9 @@ export function WorldJourney({
 							<strong role="status">✓ {t("Visited")} +25 XP</strong>
 							<button
 								type="button"
-								onClick={() => (next < 0 ? library() : pick(next))}
+								onClick={() => (next < 0 ? journal() : pick(next))}
 							>
-								{t(next < 0 ? "Show my trips" : "Next stop")}
+								{t(next < 0 ? "Read my journal" : "Next stop")}
 							</button>
 						</div>
 					) : (

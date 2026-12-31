@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 for (const width of [390, 1280])
 	test(`Public demo stays on device at ${width}`, async ({
@@ -54,7 +55,7 @@ for (const width of [390, 1280])
 
 for (const width of [320, 390, 820, 1366])
 	test(
-		"Traveler and country selection in Spanish at " + width,
+		"City planning in Spanish at " + width,
 		async ({ page, context, baseURL }) => {
 			const requests: string[] = [];
 			context.on("request", (r) => {
@@ -86,20 +87,36 @@ for (const width of [320, 390, 820, 1366])
 			await click("A mi aire");
 			await click("Elegir destino");
 			await layout();
-			await page.getByRole("searchbox").fill("japon");
-			await click("Japón");
-			await page.getByLabel("Ciudad o zona").fill("Kioto");
+			await page.screenshot({
+				path: "test-results/cities-" + width + ".png",
+				fullPage: true,
+			});
+			await page.getByRole("searchbox").fill("Kyoto");
+			await page.getByRole("button", { name: /Kioto.*Japón/ }).click();
+			await click("Planear mi viaje");
+			await click("Ruta gastronómica");
 			await page.getByLabel("Nombre del personaje").fill("Luna");
-			await page
-				.getByLabel("Tipo de ruta")
-				.selectOption({ label: "Ruta gastronómica" });
+			await layout();
+			await click("Continuar");
+			await click("2");
+			await layout();
+			await page.screenshot({
+				path: "test-results/time-" + width + ".png",
+				fullPage: true,
+			});
+			await click("Continuar");
+			await page.getByLabel(/Presupuesto total/).fill("3600");
 			await layout();
 			await click("Crear mi itinerario");
-			await expect(page.getByText("Un día en Kioto, Japón")).toBeVisible();
 			await expect(
-				page.getByRole("link", { name: /Google Maps/ }),
-			).toHaveAttribute("href", /Kioto/);
-			await page.getByLabel("Sitio elegido").fill("Nishiki");
+				page.getByRole("heading", { name: "Tu itinerario" }),
+			).toBeVisible();
+			await expect(
+				page.getByRole("link", { name: /Abrir ruta a pie/ }),
+			).toHaveAttribute("href", /Kyoto/);
+			await click("Día 2");
+			await click("Día 1");
+			await expect(page.getByText("Inside Kyoto")).toBeVisible();
 			await page.getByLabel("Nota privada").fill("Fideos");
 			await layout();
 			await page.screenshot({
@@ -107,14 +124,53 @@ for (const width of [320, 390, 820, 1366])
 				fullPage: true,
 			});
 			await click("Marcar visita");
+			await click("Diario de viaje");
+			await expect(page.getByLabel("Nota privada")).toHaveValue("Fideos");
+			await click("5 de 5");
+			await page.locator(".journalCover textarea").fill("Nishiki");
+			await page.getByRole("button", { name: /Añadir recuerdo/ }).click();
+			await page.getByLabel("Lugar o experiencia").fill("Café del patio");
+			await page.getByLabel("Nota privada").last().fill("Té");
+			await page.getByRole("button", { name: "3 de 5" }).last().click();
+			await expect(page.getByText("★ 4/5")).toBeVisible();
+			await layout();
+			await page.screenshot({
+				path: "test-results/journal-" + width + ".png",
+				fullPage: true,
+			});
 			await click("English");
-			await expect(page.getByText("Your day in Kioto, Japan")).toBeVisible();
+			await page.getByRole("button", { name: /Back to itinerary/ }).click();
+			await expect(
+				page.getByRole("heading", { name: "Your itinerary" }),
+			).toBeVisible();
 			await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
 			await context.setOffline(true);
 			await page.reload();
 			await click("My trips");
-			await page.getByText("Kioto, Japan").click();
-			await page.getByText("Nishiki").click();
+			await click("Travel journal");
+			await expect(page.getByLabel("Place or experience")).toHaveValue(
+				"Café del patio",
+			);
+			await expect(page.getByText("★ 4/5")).toBeVisible();
+			await expect(page.locator(".journalCover textarea")).toHaveValue(
+				"Nishiki",
+			);
+			const download = page.waitForEvent("download");
+			await click("Download journal");
+			const exported = await download;
+			expect(exported.suggestedFilename()).toContain("Kyoto");
+			expect(await readFile(await exported.path(), "utf8")).toContain(
+				"Café del patio · 3/5",
+			);
+			await click("Remove memory");
+			await click("Cancel");
+			await click("Remove memory");
+			await click("Delete permanently");
+			await expect(page.getByText("★ 5/5")).toBeVisible();
+			await click("Clear rating");
+			await expect(page.getByText("★ 5/5")).toHaveCount(0);
+			await page.getByRole("button", { name: /Back to itinerary/ }).click();
+			await page.locator(".scheduleStops button").first().click();
 			await expect(page.getByLabel("Private note")).toHaveValue("Fideos");
 			await click("Español");
 			await page.reload();
@@ -129,7 +185,7 @@ for (const width of [320, 390, 820, 1366])
 		},
 	);
 
-test("A traveler can edit stops and start with only a country", async ({
+test("A traveler can plan an unlisted town by choosing activities", async ({
 	page,
 }) => {
 	await page.goto("/");
@@ -137,16 +193,104 @@ test("A traveler can edit stops and start with only a country", async ({
 		page.getByRole("button", { name, exact: true });
 	await button("Custom").click();
 	await button("Choose a destination").click();
-	await page.getByRole("searchbox").fill("España");
-	await button("Spain").click();
-	await page.getByText("Edit stops (3)").click();
+	await page.getByRole("searchbox").fill("Little Fictional Bay");
+	await button("Plan my trip").click();
 	for (const activity of ["Photo spot", "Local restaurant", "Scenic viewpoint"])
 		await button(activity).click();
-	await expect(button("Create my itinerary")).toBeDisabled();
+	await expect(button("Continue")).toBeDisabled();
 	await button("Museum").click();
+	await button("Continue").click();
+	await button("Continue").click();
 	await button("Create my itinerary").click();
-	await expect(page.getByText("Your day in Spain")).toBeVisible();
+	await expect(page.getByText("Little Fictional Bay")).toBeVisible();
 	await expect(page.getByRole("heading", { name: "Museum" })).toBeVisible();
 	await button("Mark visited").click();
 	await expect(page.getByText("Adventure complete!")).toBeVisible();
 });
+
+test("Community route by keyboard, sources and offline restoration", async ({
+	page,
+	context,
+}) => {
+	const issues: string[] = [];
+	page.on("pageerror", (error) => issues.push(error.message));
+	page.on("console", (m) => {
+		if (["error", "warning"].includes(m.type())) issues.push(m.text());
+	});
+	page.on("requestfailed", (r) => issues.push(r.url()));
+	await page.setViewportSize({ width: 375, height: 812 });
+	await page.goto("/");
+	const button = (name: string) =>
+		page.getByRole("button", { name, exact: true });
+	await button("Choose a destination").focus();
+	await page.keyboard.press("Enter");
+	const search = page.getByRole("searchbox");
+	await search.fill("Londres");
+	await expect(
+		page.getByRole("button", { name: /^London/ }).first(),
+	).toBeVisible();
+	await search.press("Enter");
+	await button("Food tour").focus();
+	await page.keyboard.press("Space");
+	await button("Continue").click();
+	await button("3").click();
+	await button("Continue").click();
+	await page.getByLabel("Total group budget").fill("45");
+	await button("Create my itinerary").click();
+	await button("Day 3").click();
+	await expect(
+		page.getByRole("link", { name: /Wikivoyage/ }).first(),
+	).toHaveAttribute("href", /^https:\/\/en.wikivoyage.org/);
+	await page.locator(".scheduleStops button").last().click();
+	await expect(page.locator("#chapter")).toBeFocused();
+	await expect(
+		page.getByText("Check prices, opening times and booking."),
+	).toBeVisible();
+	await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+	await context.setOffline(true);
+	await page.reload();
+	await button("My trips").click();
+	await page.getByText("London", { exact: false }).first().click();
+	await expect(button("Day 3")).toBeVisible();
+	await expect(page.locator(".scheduleStops button").first()).toContainText(
+		"Price unconfirmed",
+	);
+	expect(issues).toEqual([]);
+});
+for (const width of [360, 1280])
+	test(
+		"Group ticket budget and chapter access at " + width,
+		async ({ page }) => {
+			await page.setViewportSize({ width, height: 800 });
+			await page.goto("/");
+			const click = (name: string) =>
+				page.getByRole("button", { name, exact: true }).click();
+			await click("Choose a destination");
+			await click("Plan my trip");
+			await click("A walk through history");
+			await click("Continue");
+			await click("Continue");
+			await page.getByLabel("Travelers").selectOption("2");
+			const field = page.getByLabel("Total group budget");
+			await field.fill("29");
+			await expect(page.getByText(/Above budget/)).toBeVisible();
+			await field.fill("30");
+			await expect(page.getByText(/standard adult/)).toBeVisible();
+			await page.screenshot({
+				path: "test-results/budget-" + width + ".png",
+				fullPage: true,
+			});
+			await click("Create my itinerary");
+			await expect(
+				page.getByRole("link", { name: /Official tickets/ }),
+			).toHaveAttribute("href", /museodelprado/);
+			await expect(
+				page.getByRole("link", { name: "Un buen día en Madrid ↗" }),
+			).toBeVisible();
+			await page.locator(".scheduleStops button").last().click();
+			await expect(page.getByText("0/4 visited · 0 XP")).toBeVisible();
+			expect(
+				await page.evaluate(() => document.documentElement.scrollWidth),
+			).toBeLessThanOrEqual(width);
+		},
+	);

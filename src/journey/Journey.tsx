@@ -17,6 +17,7 @@ import { Portrait } from "../ui/Portrait.tsx";
 import { MapView } from "./Map.tsx";
 import { Budget, cash } from "./Budget.tsx";
 export function Journey({
+	journal,
 	a,
 	save,
 	edit,
@@ -24,6 +25,7 @@ export function Journey({
 	propose,
 	demo,
 }: {
+	journal: () => void;
 	a: Adventure;
 	save: (a: Adventure) => void;
 	edit: () => void;
@@ -109,6 +111,9 @@ export function Journey({
 				</button>
 			</div>
 			<h1>{t("City Park, Budapest")}</h1>
+			<button type="button" className="readJournal" onClick={journal}>
+				{t("Travel journal")}
+			</button>
 			{!simple && (
 				<div className="row identity">
 					{b.avatar !== null && <Portrait index={b.avatar} />}

@@ -1,3 +1,4 @@
+import { journalSchema, rating } from "../travel/journal.ts";
 import { z } from "zod";
 
 // ISO 3166-1 alpha-2, plus Kosovo. Persist codes so names can change with the UI.
@@ -61,21 +62,45 @@ export const defaults: Record<Role, Theme> = {
 const worldSchema = z
 	.strictObject({
 		uid: z.uuid(),
-		country: z.enum(countries),
+		journal: journalSchema.optional(),
+		country: z.enum(countries).or(z.literal("")),
 		city: z.string().max(80),
+		day: z
+			.strictObject({
+				days: z.number().int().min(1).max(7).optional(),
+				theme: z.enum(Object.keys(routes) as Theme[]),
+				budget: z.number().int().min(0).max(99999999).nullable(),
+				people: z.number().int().min(1).max(12),
+				hours: z.union([z.literal(3), z.literal(6), z.literal(9)]),
+				start: z.number().int().min(8).max(14),
+			})
+			.optional(),
 		role: z.enum(roles),
 		name: z.string().max(32),
 		stops: z
 			.array(
 				z.strictObject({
 					activity: z.enum(activities),
+					dayIndex: z.number().int().min(0).max(6).optional(),
 					place: z.string().max(120),
+					plannedPlace: z.string().max(256).optional(),
 					note: z.string().max(500),
 					done: z.boolean(),
+					rating: rating.optional(),
 				}),
 			)
 			.min(1)
 			.max(activities.length),
+	})
+	.refine((t) => t.city.trim() || (!t.day && t.country))
+	.refine((t) => {
+		const days = t.day?.days ?? 1;
+		const indices = t.stops.map((s) => s.dayIndex ?? 0);
+		return (
+			indices.every((d, i) => d < days && (!i || d >= indices[i - 1])) &&
+			new Set(indices).size === days &&
+			t.stops.every((s) => !s.rating || s.done)
+		);
 	})
 	.refine(
 		(t) => new Set(t.stops.map((s) => s.activity)).size === t.stops.length,
@@ -86,11 +111,18 @@ export function parseWorld(data: unknown, previous?: WorldTrip) {
 	if (
 		previous &&
 		(previous.country !== trip.country ||
+			previous.city !== trip.city ||
+			JSON.stringify(previous.day) !== JSON.stringify(trip.day) ||
 			previous.stops.some(
 				(s) =>
 					s.done &&
 					!trip.stops.some(
-						(n) => n.activity === s.activity && n.done && n.place === s.place,
+						(n) =>
+							n.activity === s.activity &&
+							n.done &&
+							n.place === s.place &&
+							n.plannedPlace === s.plannedPlace &&
+							n.dayIndex === s.dayIndex,
 					),
 			))
 	)
@@ -102,6 +134,7 @@ export function countryName(code: string, language: string) {
 	return new Intl.DisplayNames([language], { type: "region" }).of(code) ?? code;
 }
 export function destination(trip: WorldTrip, language: string) {
+	if (trip.day) return trip.city;
 	return [trip.city, countryName(trip.country, language)]
 		.filter(Boolean)
 		.join(", ");

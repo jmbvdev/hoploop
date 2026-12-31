@@ -1,0 +1,568 @@
+.panorama {
+	background-image: url("/cities.webp");
+	background-repeat: no-repeat;
+	background-size: 201% 302%;
+	background-position: 0 0;
+}
+.panorama:not([data-scene]) {
+	background: url("/world.webp") center / cover;
+}
+.panorama:is(
+	[data-scene="canals"],
+	[data-scene="coast"],
+	[data-scene="metro"],
+	[data-scene="asia"],
+	[data-scene="latin"],
+	[data-scene="desert"]
+) {
+	background-image: url("/regions.webp");
+}
+.panorama:is([data-scene="barcelona"], [data-scene="coast"]) {
+	background-position: 100% 0;
+}
+.panorama:is([data-scene="lisbon"], [data-scene="metro"]) {
+	background-position: 0 50%;
+}
+.panorama:is([data-scene="paris"], [data-scene="asia"]) {
+	background-position: 100% 50%;
+}
+.panorama:is([data-scene="kyoto"], [data-scene="latin"]) {
+	background-position: 0 100%;
+}
+.panorama:is([data-scene="budapest"], [data-scene="desert"]) {
+	background-position: 100% 100%;
+}
+.chapterArt {
+	flex: none;
+	display: block;
+	width: 52px;
+	aspect-ratio: 1;
+	border-radius: 12px;
+	background: url("/quests.webp") 0 0 / 304% 203% no-repeat;
+}
+.chapterArt:is(
+	[data-art="compass"],
+	[data-art="watch"],
+	[data-art="coins"],
+	[data-art="square"],
+	[data-art="market"],
+	[data-art="view"]
+) {
+	background-image: url("/gear.webp");
+}
+.chapterArt:is([data-art="history"], [data-art="coins"]) {
+	background-position: 99.6% 1%;
+}
+.chapterArt:is([data-art="photo"], [data-art="watch"]) {
+	background-position: 50% 1%;
+}
+.chapterArt:is([data-art="craft"], [data-art="square"]) {
+	background-position: 0 99%;
+}
+.chapterArt:is([data-art="garden"], [data-art="market"]) {
+	background-position: 50% 99%;
+}
+.chapterArt:is([data-art="music"], [data-art="view"]) {
+	background-position: 99.6% 99%;
+}
+.questNav,
+.pathSteps,
+.days,
+.hours,
+.speaker,
+.chapterTitle,
+.stopLinks,
+.dayNav a,
+.citySearch {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.questNav {
+	justify-content: space-between;
+	margin: 10px 0 24px;
+}
+.pathSteps {
+	gap: 4px;
+}
+.pathSteps button {
+	background: transparent;
+	border: none;
+}
+.story,
+.routeGrid,
+.routeHero {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+	align-items: start;
+	gap: clamp(18px, 2.4vw, 36px);
+}
+.story {
+	align-items: center;
+}
+.setting {
+	align-self: start;
+	position: sticky;
+	top: 24px;
+}
+.skyline {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	border: 2px solid var(--ink);
+	border-radius: 24px;
+	aspect-ratio: 1.55;
+	display: flex;
+	align-items: end;
+	gap: 12px;
+	padding: 4%;
+	box-shadow: 0 4px var(--ink);
+}
+.skyline .panorama {
+	position: absolute;
+	height: 100%;
+	aspect-ratio: 2.25;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: -1;
+}
+.skyline .traveler {
+	height: 42%;
+	filter: drop-shadow(0 5px 2px #17294488);
+}
+.skyline strong {
+	font:
+		600 clamp(1.4rem, 3vw, 2.3rem) / 1.1 Fredoka,
+		sans-serif;
+	background: var(--paper);
+	border: 2px solid var(--ink);
+	border-radius: 14px;
+	padding: 7px 14px;
+	box-shadow: 0 3px var(--ink);
+}
+.speaker,
+.question,
+.chapter,
+.localTip,
+.routeHero {
+	background: var(--paper);
+	padding: clamp(18px, 2.1vw, 30px);
+	border: 2px solid var(--ink);
+	border-radius: 24px;
+	box-shadow: 0 4px var(--ink);
+}
+.speaker {
+	margin-top: 22px;
+	padding: 18px;
+	gap: 16px;
+}
+.speaker .chapterArt {
+	width: 72px;
+}
+.speaker strong {
+	font:
+		600 1.3rem Fredoka,
+		sans-serif;
+}
+.speaker p {
+	margin: 4px 0 0;
+}
+.question h1,
+.routeHero h1 {
+	font-size: clamp(1.8rem, 3vw, 2.5rem);
+	margin: 0 0 18px;
+	text-wrap: balance;
+}
+.citySearch {
+	position: relative;
+	margin: 0 0 18px;
+}
+.citySearch svg {
+	position: absolute;
+	left: 14px;
+}
+.citySearch input[type="search"] {
+	margin: 0;
+	padding-left: 44px;
+	font-weight: 650;
+}
+.cityChoices,
+.themeOptions {
+	display: grid;
+	gap: 9px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	max-height: 350px;
+	overflow: auto;
+	padding: 5px;
+	margin: -5px;
+}
+.cityChoices button,
+.themeOptions button {
+	position: relative;
+	font-size: 1rem;
+	text-align: left;
+	justify-content: start;
+	padding: 7px;
+	line-height: 1.21;
+	gap: 9px;
+	min-height: 62px;
+}
+.cityChoices .panorama {
+	width: 60px;
+	aspect-ratio: 1.45;
+	border-radius: 8px;
+	flex: none;
+}
+.cityChoices small,
+.hours small {
+	font-weight: 600;
+	font-size: 0.81rem;
+	margin-top: 3px;
+}
+.question .browse,
+.question .parkLink {
+	display: flex;
+	margin: 8px auto 0;
+	border: none;
+	text-decoration: underline;
+	background: none;
+}
+.question .primary {
+	width: 100%;
+	margin-top: 18px;
+}
+.interestList {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+	margin: 15px 0;
+}
+.interestList button {
+	font-size: 0.9rem;
+	padding: 6px 12px;
+}
+.question fieldset {
+	border: 0;
+	min-width: 0;
+	padding: 0;
+	margin: 20px 0;
+}
+.question legend,
+.question label {
+	font-weight: 850;
+	margin-bottom: 8px;
+}
+.days,
+.hours {
+	gap: 7px;
+}
+.days button,
+.hours button {
+	flex: 1;
+	padding: 10px 0;
+}
+.hours button {
+	flex-direction: column;
+	gap: 2px;
+	font-size: 1.25rem;
+}
+.quote {
+	padding: 14px;
+	background: #fff0c1;
+	border-radius: 14px;
+}
+.budgetNote {
+	font-size: 0.94rem;
+	color: #495f72;
+	margin-top: 16px;
+}
+.routeHero {
+	padding: 14px;
+	align-items: center;
+	grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+.routeHero .skyline {
+	aspect-ratio: 2.2;
+	box-shadow: none;
+	border-radius: 15px;
+}
+.routeHero h1 {
+	margin-bottom: 6px;
+}
+.routeHero p {
+	margin: 0 0 12px;
+}
+.routeHero small {
+	margin-top: 8px;
+}
+.totals {
+	gap: 8px 24px;
+}
+.totals span {
+	font-size: 0.9rem;
+}
+.totals b {
+	display: block;
+	font-size: 1.16rem;
+}
+.dayNav {
+	margin: 26px 0 16px;
+}
+.scheduleStops {
+	margin-bottom: 16px;
+}
+.scheduleStops button {
+	width: 100%;
+	gap: 16px;
+	padding: 10px;
+	justify-content: start;
+	text-align: left;
+	border-radius: 18px;
+}
+.scheduleStops .chapterArt {
+	width: 66px;
+}
+.scheduleStops b {
+	font-size: 1.13rem;
+	line-height: 1.2;
+	display: block;
+	margin: 3px 0;
+}
+.scheduleStops small {
+	font-weight: 650;
+}
+.transfer {
+	border-left: 3px dotted #579a95;
+	padding: 6px 14px;
+	margin-left: 42px;
+}
+.scheduleStops > div + div:where(:not(:has(.transfer))) {
+	margin-top: 8px;
+}
+.chapter {
+	scroll-margin: 20px;
+}
+.chapterTitle {
+	gap: 16px;
+}
+.chapterTitle .chapterArt {
+	width: clamp(68px, 8vw, 100px);
+}
+.chapterTitle h2,
+.localTip h2 {
+	margin-top: 5px;
+}
+.stopLinks {
+	flex-wrap: wrap;
+	margin: 15px 0;
+}
+.guideExtras {
+	margin: 26px 0;
+	align-items: stretch;
+}
+.localTip {
+	background: #fff1c6;
+}
+.routeMap {
+	border: 2px solid var(--ink);
+	border-radius: 20px;
+	background: #d9f3ea;
+	overflow: hidden;
+}
+.routeMap svg {
+	display: block;
+	width: 100%;
+	max-height: 234px;
+}
+.routeMap button {
+	width: 42px;
+	height: 42px;
+	min-height: 42px;
+	border-radius: 50%;
+	border: 2px solid var(--ink);
+	font-size: 18px;
+}
+.routeMap button[aria-pressed="true"] {
+	background: var(--lime);
+	color: var(--ink);
+}
+.routeMap button:focus-visible {
+	outline-offset: -5px;
+}
+.routeMap small {
+	text-align: center;
+	padding: 8px;
+}
+.pathSteps button:disabled {
+	opacity: 1;
+	color: #536879;
+}
+.question h1:focus {
+	outline: none;
+}
+.cityChoices svg:last-child {
+	margin-left: auto;
+	flex: none;
+}
+.cityChoices [aria-pressed="true"] small,
+.hours [aria-pressed="true"] small,
+.scheduleStops [aria-pressed="true"] small {
+	color: white;
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+	.story {
+		grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+	}
+	.cityChoices .panorama {
+		width: 44px;
+	}
+	.themeOptions .chapterArt {
+		width: 40px;
+	}
+	.cityChoices svg:last-child {
+		display: none;
+	}
+}
+@media (max-width: 760px) {
+	.story,
+	.routeGrid,
+	.routeHero {
+		grid-template-columns: 100%;
+		gap: 16px;
+	}
+	.setting {
+		position: static;
+	}
+	.skyline {
+		aspect-ratio: 2.24;
+		border-radius: 18px;
+	}
+	.speaker {
+		padding: 11px 14px;
+		margin-top: 14px;
+		border-radius: 16px;
+		box-shadow: none;
+		font-size: 0.95rem;
+		gap: 12px;
+	}
+	.speaker .chapterArt {
+		width: 48px;
+	}
+	.speaker strong {
+		display: none;
+	}
+	.speaker p {
+		margin: 0;
+	}
+	.questNav {
+		margin: 0 0 12px;
+		gap: 4px;
+	}
+	.questNav button {
+		font-size: 0.84rem;
+		padding: 7px;
+	}
+	.pathSteps {
+		gap: 0;
+		flex-wrap: wrap;
+		justify-content: end;
+	}
+	.question {
+		padding: 16px;
+		border-radius: 18px;
+	}
+	.question h1 {
+		font-size: 1.6rem;
+		margin-bottom: 14px;
+	}
+	.cityChoices button,
+	.themeOptions button {
+		font-size: 0.91rem;
+		padding: 5px;
+		min-height: 54px;
+		gap: 6px;
+	}
+	.cityChoices .panorama {
+		width: 38px;
+		aspect-ratio: 1.2;
+	}
+	.cityChoices svg:last-child {
+		display: none;
+	}
+	.themeOptions .chapterArt {
+		width: 36px;
+		border-radius: 9px;
+	}
+	.citySearch {
+		margin-bottom: 12px;
+	}
+	.routeHero {
+		padding: 10px;
+	}
+	.routeHero > div + div {
+		padding: 5px 6px;
+	}
+	.routeHero h1 {
+		font-size: 1.6rem;
+	}
+	.dayNav {
+		gap: 12px;
+	}
+	.dayNav a {
+		min-height: 44px;
+	}
+	.chapterTitle h2 {
+		font-size: 1.3rem;
+	}
+	.scheduleStops .chapterArt {
+		width: 56px;
+	}
+	.scheduleStops button {
+		gap: 12px;
+	}
+	.scheduleStops b {
+		font-size: 1rem;
+	}
+	.transfer {
+		margin-left: 36px;
+	}
+}
+@media (max-width: 370px) {
+	.questNav button {
+		padding: 5px;
+		font-size: 0.79rem;
+	}
+	.cityChoices .panorama {
+		display: none;
+	}
+	.themeOptions button {
+		flex-direction: column;
+		text-align: center;
+		align-items: center;
+	}
+	.days {
+		gap: 3px;
+	}
+	.hours button {
+		font-size: 1rem;
+	}
+	.hours small {
+		font-size: 0.76rem;
+	}
+}
+
+@media (max-width: 375px) {
+	.questNav > button {
+		flex: none;
+	}
+	.pathSteps button:not([aria-current]) {
+		display: none;
+	}
+	.pathSteps {
+		flex-wrap: nowrap;
+	}
+	.questNav {
+		justify-content: space-between;
+	}
+}

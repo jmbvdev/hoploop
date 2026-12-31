@@ -64,3 +64,31 @@ test("Offline visits combine without losing progress or silently overwriting not
 	a.stops[0].note = "hello";
 	assert.throws(() => reconcile(a, b));
 });
+
+test("Trip journals persist ratings only for visited stops and preserve conflicting memories", () => {
+	const saved = structuredClone(trip);
+	saved.stops[0].rating = 4;
+	assert.throws(() => parseTrip(saved));
+	saved.stops[0].done = true;
+	saved.journal = {
+		reflection: "Spring trip",
+		memories: [
+			{
+				uid: crypto.randomUUID(),
+				date: "2026-03-02",
+				title: "Cafe",
+				note: "Tea",
+				rating: 5,
+			},
+		],
+	};
+	assert.deepEqual(parseTrip(saved), saved);
+	const other = structuredClone(saved);
+	assert.ok(other.journal);
+	other.journal.reflection = "A separate diary";
+	assert.throws(() => reconcile(saved, other));
+	for (const n of [0, 6, 1.5]) {
+		saved.stops[0].rating = n;
+		assert.throws(() => parseTrip(saved));
+	}
+});

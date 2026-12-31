@@ -9,6 +9,7 @@ const dictionary: Record<string, string> =
 		: { ...translations, ...account };
 export function translate(language: Language, text: string): string {
 	if (language === "es") {
+		if (Object.hasOwn(dictionary, text)) return dictionary[text];
 		for (const action of [
 			"Add",
 			"Skip",
@@ -23,9 +24,7 @@ export function translate(language: Language, text: string): string {
 				);
 		}
 	}
-	return language === "es" && Object.hasOwn(dictionary, text)
-		? dictionary[text]
-		: text;
+	return text;
 }
 export function useLanguage() {
 	const language = useContext(LanguageContext);
