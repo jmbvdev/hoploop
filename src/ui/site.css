@@ -103,13 +103,12 @@ small,
 	font-size: 0.92rem;
 }
 a {
-	text-underline-offset: 0.18em;
+	text-decoration: none;
 	color: var(--jade);
 	font-weight: 800;
 }
 .row,
 header,
-footer,
 .tabs {
 	display: flex;
 	align-items: center;
@@ -117,8 +116,7 @@ footer,
 	flex-wrap: wrap;
 }
 .spread,
-header,
-footer {
+header {
 	justify-content: space-between;
 }
 .screen {
@@ -165,12 +163,7 @@ header nav.row {
 	margin-right: 5px;
 	width: 18px;
 }
-footer button {
-	border: 0;
-	background: none;
-	text-align: left;
-	padding: 4px;
-}
+
 .language button {
 	font-size: 0.875rem;
 	min-height: 40px;
@@ -178,8 +171,7 @@ footer button {
 	padding: 0;
 	width: 40px;
 }
-main,
-footer {
+main {
 	width: min(1120px, 94%);
 	margin: auto;
 	overflow-wrap: anywhere;
@@ -187,11 +179,7 @@ footer {
 main {
 	padding-top: 18px;
 }
-footer {
-	padding: 18px 0;
-	font-size: 0.91rem;
-	gap: var(--gap-tight);
-}
+
 .primary {
 	background: var(--gold);
 	color: var(--ink);
@@ -530,6 +518,23 @@ footer {
 	header nav.row {
 		gap: 2px;
 	}
+	.backButton {
+		flex: none;
+		width: var(--tap);
+		padding: 0;
+		border-radius: 50%;
+		border: var(--edge);
+		background: var(--paper);
+		box-shadow: 0 2px var(--ink);
+	}
+	.backButton svg {
+		width: 24px;
+		height: 24px;
+		stroke-width: 2.6;
+	}
+	:where(.backButton) span {
+		display: none;
+	}
 	header nav button {
 		padding: 0 10px;
 	}
@@ -631,6 +636,58 @@ footer {
 	font-size: 0.96rem;
 	color: #304d64;
 }
+.islet {
+	display: none;
+}
+@media (max-width: 490px) {
+	.figure .islet {
+		display: block;
+		position: absolute;
+		bottom: -12px;
+		width: 98px;
+	}
+	.character[aria-pressed="true"] .islet {
+		filter: drop-shadow(0 0 3px #fff658);
+	}
+	.character .figure:before {
+		display: none;
+	}
+	.character[aria-pressed="true"] .figure:before {
+		display: block;
+	}
+
+	.chooser {
+		padding: 3.5svh 0;
+		gap: 18px;
+	}
+	.party {
+		width: min(94%, 370px);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 19px 10px;
+		padding-top: 0;
+		margin-top: 0;
+	}
+	.figure {
+		width: 98px;
+		height: clamp(74px, 12svh, 110px);
+	}
+	.character,
+	.character[aria-pressed="true"] {
+		gap: 15px;
+	}
+	.name {
+		padding: 8px 15px;
+		font-size: 1rem;
+		min-width: 118px;
+		justify-content: center;
+	}
+	.pointer {
+		top: 20%;
+		width: 21px;
+		right: 100%;
+		rotate: -90deg;
+	}
+}
 @media (max-width: 375px) {
 	.dialogue h2 {
 		font-size: 1.13rem;
@@ -638,9 +695,6 @@ footer {
 	.chooser {
 		padding: 4svh 0;
 		gap: 14px;
-	}
-	.party {
-		padding-top: 32px;
 	}
 	.welcome h1 {
 		font-size: 1.7rem;
@@ -650,11 +704,6 @@ footer {
 	}
 	.home {
 		min-height: max(640px, 100svh);
-	}
-	.name {
-		padding: 8px 3px;
-		white-space: nowrap;
-		font-size: 0.79rem;
 	}
 	.brand {
 		font-size: 1.32rem;
@@ -947,14 +996,7 @@ header button:hover {
 .brand:hover {
 	background: none;
 }
-footer details {
-	border: none;
-	margin: 0;
-	padding: 0;
-}
-footer details[open] {
-	width: 100%;
-}
+
 .primary:not(:disabled):hover {
 	background: #ffdf60;
 }
@@ -1016,13 +1058,6 @@ footer details[open] {
 	select,
 	textarea {
 		font-size: 16px;
-	}
-	footer {
-		margin-top: 32px;
-	}
-	:where(footer) :where(button) {
-		padding-left: 0;
-		text-align: left;
 	}
 }
 @media (max-width: 410px) {
@@ -1092,6 +1127,9 @@ button.readJournal {
 	opacity: 1;
 }
 
+a:hover {
+	color: var(--focus);
+}
 .travelLink {
 	display: inline-flex;
 	gap: 4px;

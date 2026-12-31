@@ -102,11 +102,17 @@ export function WorldJourney({
 					<label>
 						{t("Private note")}
 						<textarea
+							aria-describedby="journal-hint"
 							value={stop.note}
 							maxLength={500}
 							onChange={(e) => update({ note: e.target.value })}
 						/>
 					</label>
+					<small id="journal-hint">
+						{t(
+							"Keep this moment. At the end of your trip, download your notes, memories and ratings as a private PDF journal.",
+						)}
+					</small>
 					{stop.done ? (
 						<div className="row">
 							<strong role="status">✓ {t("Visited")} +25 XP</strong>

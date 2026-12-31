@@ -65,7 +65,7 @@
 	font-weight: 800;
 	min-width: 0;
 }
-.selectTrail select {
+.selectTrail .picker {
 	width: 100%;
 	min-width: 0;
 	font:
@@ -267,7 +267,37 @@
 	gap: 18px;
 	background: #fffef7;
 }
-.daily h2,
+.tipTitle {
+	display: flex;
+	align-items: center;
+	gap: clamp(12px, 2vw, 20px);
+}
+.pocketGuide {
+	flex: none;
+	width: clamp(76px, 10vw, 112px);
+	padding: 5px 5px 0;
+	background: #76dbbf;
+	box-shadow:
+		inset 0 3px #c5ffde,
+		0 3px var(--ink);
+	border: var(--edge);
+	border-radius: 12px 12px 18px 12px;
+	rotate: -4deg;
+}
+.pocketGuide .panorama {
+	aspect-ratio: 1.75;
+	border: 3px solid var(--ink);
+	border-radius: 6px;
+	image-rendering: pixelated;
+}
+.daily .pocketGuide svg {
+	display: block;
+	width: 100%;
+}
+.daily .tipTitle h2 {
+	margin: 0 0 6px;
+	font-size: clamp(1.25rem, 3vw, 1.55rem);
+}
 .reading details {
 	margin: 10px 0;
 }

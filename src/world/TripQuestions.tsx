@@ -1,3 +1,4 @@
+import { Picker } from "../ui/Picker.tsx";
 import { wantsTicket } from "./itinerary.ts";
 import { useState } from "react";
 import { useLanguage } from "../i18n/language.ts";
@@ -38,20 +39,29 @@ export function TripQuestions({
 }) {
 	const { t, language } = useLanguage();
 	const [theme, selectTheme] = useState(defaults[role]);
-	const [choices, choose] = useState<Activity[]>(
-		city?.community
+	const [picks, setPicks] = useState<Record<string, Activity[]>>({});
+	const guideKey = city?.name ?? "";
+	const choices =
+		picks[guideKey] ??
+		(city?.community
 			? activities.filter((a) => city.places[a]).slice(0, 3)
-			: routes["Mix your own"],
-	);
+			: routes["Mix your own"]);
+	function choose(next: Activity[]) {
+		setPicks({ ...picks, [guideKey]: next });
+	}
 	const [alias, rename] = useState("");
 	const [days, stay] = useState(1);
 	const [hours, setHours] = useState<Day["hours"]>(6);
 	const [time, begin] = useState(10);
 	const [people, group] = useState(1);
-	const [amount, limit] = useState("");
+	const currency = city?.currency ?? "EUR";
+	const [amounts, setAmounts] = useState<Record<string, string>>({});
+	const amount = amounts[currency] ?? "";
+	function limit(value: string) {
+		setAmounts({ ...amounts, [currency]: value });
+	}
 	const budget = amount === "" ? null : Number(amount);
 	const day = { theme, days, hours, start: time, budget, people };
-	const currency = city?.currency ?? "EUR";
 	const money = (n: number) => localMoney(n, currency, language);
 	const custom = theme === "Mix your own";
 	const stops = planStops(city, day, choices);
@@ -180,25 +190,16 @@ export function TripQuestions({
 							))}
 						</div>
 					</fieldset>
-					<label>
-						{t("Start each day at")}
-						<select
-							name="start"
-							value={time}
-							onChange={(e) => begin(Number(e.target.value))}
-						>
-							{[8, 9, 10, 11, 12, 13, 14].map((n) => (
-								<option key={n} value={n}>
-									{n}:00
-								</option>
-							))}
-						</select>
-					</label>
-					{!valid && (
-						<p role="alert">
-							{t("Choose at least one activity per day or shorten the trip.")}
-						</p>
-					)}
+					<Picker
+						label={t("Start each day at")}
+						name="start"
+						value={time}
+						onChange={(input) => begin(Number(input))}
+						options={[8, 9, 10, 11, 12, 13, 14].map((n) => ({
+							value: n,
+							label: n + ":00",
+						}))}
+					/>
 					{missing > 0 && (
 						<p role="status">
 							{missing}{" "}
@@ -213,18 +214,16 @@ export function TripQuestions({
 						{t(theme)} · {days} {t(days === 1 ? "day" : "days")} · {hours} h{" "}
 						{t("per day")}
 					</p>
-					<label>
-						{t("Travelers")}
-						<select
-							name="people"
-							value={people}
-							onChange={(e) => group(Number(e.target.value))}
-						>
-							{Array.from({ length: 12 }, (_, index) => index).map((i) => (
-								<option key={i + 1}>{i + 1}</option>
-							))}
-						</select>
-					</label>
+					<Picker
+						label={t("Travelers")}
+						name="people"
+						value={people}
+						onChange={(input) => group(Number(input))}
+						options={Array.from({ length: 12 }, (_, i) => ({
+							value: i + 1,
+							label: String(i + 1),
+						}))}
+					/>
 					<label>
 						{t("Total group budget")} ({currency})
 						<input
@@ -279,6 +278,20 @@ export function TripQuestions({
 						<p>{t("No verified prices. Your budget is a spending guide.")}</p>
 					)}
 				</>
+			)}
+			{step >= 2 && !valid && (
+				<div role="alert">
+					<p>
+						{t(
+							choices.length === 0 && custom
+								? "Choose at least one activity."
+								: "Choose at least one activity per day or shorten the trip.",
+						)}
+					</p>
+					<button type="button" onClick={() => go(1)}>
+						{t("Edit interests")}
+					</button>
+				</div>
 			)}
 			<button
 				type="submit"

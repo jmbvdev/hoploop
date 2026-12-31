@@ -85,6 +85,13 @@
 }
 .pathSteps {
 	gap: 4px;
+	background: #fffef7d9;
+	border-radius: 18px;
+	padding: 4px;
+	flex-wrap: wrap;
+}
+.pathSteps button:where(:not([aria-current]):enabled:hover) {
+	background: var(--mint);
 }
 .pathSteps button:where(:not([aria-current])) {
 	background: transparent;
@@ -226,8 +233,8 @@
 	display: flex;
 	margin: 8px auto 0;
 	border: none;
-	text-decoration: underline;
-	background: none;
+	color: var(--jade);
+	background: var(--mint);
 }
 .question .primary {
 	width: 100%;
@@ -355,9 +362,6 @@
 }
 .bonusJump {
 	min-height: 44px;
-}
-.stepCount {
-	display: none;
 }
 
 .scheduleStops {
@@ -511,15 +515,14 @@
 		margin: 0 0 12px;
 		gap: 4px;
 	}
-	.questNav button {
-		font-size: 0.84rem;
-		padding: 7px;
-	}
 	.pathSteps {
-		gap: 0;
-		flex-wrap: wrap;
-		justify-content: end;
+		gap: 3px;
 	}
+	.pathSteps button {
+		font-size: 0.94rem;
+		padding: 6px clamp(6px, 1.6vw, 12px);
+	}
+
 	.question {
 		padding: 16px;
 		border-radius: 18px;
@@ -580,11 +583,17 @@
 		margin-left: 36px;
 	}
 }
-@media (max-width: 370px) {
-	.questNav button {
-		padding: 5px;
-		font-size: 0.79rem;
+@media (max-width: 439px) {
+	.questNav {
+		gap: 12px;
 	}
+	.pathSteps {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		flex: 1;
+	}
+}
+@media (max-width: 370px) {
 	.cityChoices .panorama {
 		display: none;
 	}
@@ -601,21 +610,6 @@
 	}
 	.hours small {
 		font-size: 0.76rem;
-	}
-}
-
-@media (max-width: 375px) {
-	.questNav > button {
-		flex: none;
-	}
-	.pathSteps button:not([aria-current]) {
-		display: none;
-	}
-	.pathSteps {
-		flex-wrap: nowrap;
-	}
-	.questNav {
-		justify-content: space-between;
 	}
 }
 
@@ -659,12 +653,6 @@
 	}
 }
 @media (max-width: 375px) {
-	.stepCount {
-		display: inline-block;
-		font-variant-numeric: tabular-nums;
-		font-weight: 800;
-		margin-right: 10px;
-	}
 	.dayNav .bonusJump {
 		font-size: 0.875rem;
 	}

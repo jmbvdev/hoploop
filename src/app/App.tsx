@@ -1,3 +1,4 @@
+import { SiteFooter } from "./SiteFooter.tsx";
 import { useEffect, useState, lazy, Suspense } from "react";
 import {
 	type Adventure,
@@ -469,51 +470,11 @@ function Workspace({
 					</Suspense>
 				</main>
 			</div>
-			<footer>
-				<span>Hoploop</span>
-				{page !== "library" && (
-					<button type="button" onClick={() => view("")}>
-						{t("Play sample")}
-					</button>
-				)}
-				{!publicDemo && (
-					<button type="button" onClick={() => go("recruit")}>
-						{t("Are you a recruiter? Request private demo access")}
-					</button>
-				)}
-				{publicDemo && (
-					<details>
-						<summary>{t("Clear saved trips")}</summary>
-						<p>
-							{t(
-								"This removes your trips, notes, progress and draft from this browser.",
-							)}
-						</p>
-						<button
-							type="button"
-							onClick={() => {
-								library.clear();
-								location.reload();
-							}}
-						>
-							{t("Delete all demo data")}
-						</button>
-					</details>
-				)}
-				<details>
-					<summary>{t("Privacy & sources")}</summary>
-					<p>
-						{t(
-							publicDemo
-								? "Your trips and notes stay in this browser. Clear saved trips to remove them."
-								: "Your trips stay in this browser and on the local server. Delete your data from your account.",
-						)}{" "}
-						{t(
-							"Opening Maps shares your search with Google. The Budapest guide uses Wikidata coordinates (CC0), checked on 30 December 2026. XP has no monetary value.",
-						)}
-					</p>
-				</details>
-			</footer>
+			<SiteFooter
+				sample={page === "library" ? undefined : () => view("")}
+				recruit={() => go("recruit")}
+				clear={library.clear}
+			/>
 		</>
 	);
 }

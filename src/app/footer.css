@@ -1,0 +1,142 @@
+.siteFooter {
+	background: var(--paper);
+	border-top: var(--edge);
+}
+.footerActions,
+.contactLinks,
+.contactLinks a {
+	display: flex;
+	align-items: center;
+}
+.footerActions {
+	justify-content: center;
+	gap: 16px;
+	padding: 8px 6px;
+}
+.footerActions button {
+	background: none;
+	border: none;
+	padding: 6px 12px;
+	color: var(--ink);
+	font-size: 0.96rem;
+}
+.footerActions button:hover {
+	background: var(--mint);
+	color: var(--jade);
+}
+.footerActions svg {
+	width: 19px;
+	color: var(--jade);
+}
+.footerActions .settingsToggle {
+	width: 44px;
+	background: var(--mint);
+	border-radius: 50%;
+}
+.postcard.footerTools {
+	padding: 20px;
+}
+.footerTools .spread {
+	flex-wrap: nowrap;
+}
+.footerTools .spread button {
+	width: 44px;
+	flex: none;
+	padding: 0;
+}
+.footerTools summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+.footerTools summary::-webkit-details-marker {
+	display: none;
+}
+.footerTools summary svg {
+	width: 17px;
+}
+.footerTools details[open] summary svg {
+	rotate: 45deg;
+}
+.footerTools .erase {
+	color: #992e28;
+}
+.contactLinks {
+	flex-wrap: wrap;
+}
+.postcard {
+	width: min(510px, 92vw);
+	max-height: 90svh;
+	overflow: auto;
+	overscroll-behavior: contain;
+	border: var(--edge);
+	padding: 0;
+	background: var(--paper);
+	border-radius: var(--radius-panel);
+	color: var(--ink);
+	box-shadow: 0 6px var(--ink);
+}
+.postcard::backdrop {
+	background: #071831ad;
+}
+.postcardSky {
+	display: flex;
+	align-items: start;
+	justify-content: space-between;
+	height: clamp(110px, 22svh, 185px);
+	background: #bce9ff url("/world.webp") center 60% / cover;
+	padding: 12px;
+	border-bottom: var(--edge);
+}
+.postcardSky img {
+	align-self: end;
+	width: auto;
+	height: 82%;
+	margin-left: 5%;
+}
+.postcard .postcardSky button {
+	width: 44px;
+	padding: 0;
+	border-radius: 50%;
+	border: var(--edge);
+}
+.postcardCopy {
+	padding: clamp(17px, 5vw, 28px);
+}
+.postcardCopy h2 {
+	font-size: 1.85rem;
+}
+.postcardCopy strong {
+	font:
+		600 1.15rem Fredoka,
+		sans-serif;
+}
+.contactLinks {
+	margin-top: 14px;
+	border-top: 1px dashed #9ba9ae;
+	padding-top: 8px;
+	gap: 0 20px;
+}
+.contactLinks a {
+	gap: 5px;
+	min-height: var(--tap);
+	flex-wrap: nowrap;
+}
+
+@media (max-width: 490px) {
+	.footerActions {
+		gap: 4px;
+		padding-block: 6px;
+	}
+	.footerActions button {
+		font-size: 0.9rem;
+		padding-inline: 6px;
+		gap: 5px;
+	}
+}
+@media (max-width: 365px) {
+	.footerActions button:not(.settingsToggle) svg {
+		display: none;
+	}
+}

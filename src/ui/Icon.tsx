@@ -1,4 +1,11 @@
 const paths = {
+	settings:
+		"M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+	chevron: "M5 9l7 7 7-7",
+	close: "M5 5l14 14M19 5 5 19",
+	mail: "M3 5h18v14H3zM3 6l9 7 9-7",
+	plus: "M5 12h14M12 5v14",
+	back: "M20 12H4m7-7-7 7 7 7",
 	external: "M13 5h6v6M19 5 6 18",
 	down: "M12 4v16m-6-6 6 6 6-6",
 	book: "M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14",

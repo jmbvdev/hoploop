@@ -1,3 +1,4 @@
+import { Picker } from "../ui/Picker.tsx";
 import { useLanguage } from "../i18n/language.ts";
 import { useState } from "react";
 import { available, type Brief, categories } from "../travel/brief.ts";
@@ -112,30 +113,18 @@ export function Budget({
 				}}
 			>
 				<div className="grid">
-					<label>
-						{t("Day")}
-						<select name="day">
-							{p.map((d, i) => (
-								<option key={d.date} value={i}>
-									{d.date}
-								</option>
-							))}
-						</select>
-					</label>
-					<label>
-						{t("Category")}
-						<select
-							name="category"
-							value={category}
-							onChange={(e) => set(e.target.value as typeof category)}
-						>
-							{categories.map((c) => (
-								<option key={c} value={c}>
-									{t(c)}
-								</option>
-							))}
-						</select>
-					</label>
+					<Picker
+						label={t("Day")}
+						name="day"
+						options={p.map((d, i) => ({ value: i, label: d.date }))}
+					/>
+					<Picker
+						label={t("Category")}
+						name="category"
+						value={category}
+						onChange={(input) => set(input as typeof category)}
+						options={categories.map((v) => ({ value: v, label: t(v) }))}
+					/>
 				</div>
 				<label>
 					{t("Group spend ·")} {b.currency}

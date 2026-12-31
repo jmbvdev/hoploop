@@ -480,6 +480,7 @@ export function Journey({
 										<label>
 											{t("Private note")}
 											<textarea
+												aria-describedby="journal-hint"
 												name="note"
 												maxLength={500}
 												value={a.notes[focus] ?? ""}
@@ -491,6 +492,11 @@ export function Journey({
 												}
 											/>
 										</label>
+										<small id="journal-hint">
+											{t(
+												"Keep this moment. At the end of your trip, download your notes, memories and ratings as a private PDF journal.",
+											)}
+										</small>
 										{!locked.includes(focus) && (
 											<details>
 												<summary>{t("Replace this stop")}</summary>

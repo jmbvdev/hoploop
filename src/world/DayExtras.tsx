@@ -1,3 +1,5 @@
+import { Picker } from "../ui/Picker.tsx";
+import { Modal } from "../ui/Modal.tsx";
 import { TravelLink } from "../ui/TravelLink.tsx";
 import { useState, useRef } from "react";
 import { useLanguage } from "../i18n/language.ts";
@@ -97,20 +99,17 @@ export function DayExtras({ city, active, trip, chapters, save }: Props) {
 				</div>
 				{trail ? (
 					<>
-						<label className="selectTrail">
-							<span>{t("Choose your expedition")}</span>
-							<select
-								value={trail.id}
-								onChange={(e) => select(Number(e.target.value))}
-							>
-								{trails.map((r) => (
-									<option key={r.id} value={r.id}>
-										{t(r.title)}
-										{found.includes(r.id) ? " ✓" : ""}
-									</option>
-								))}
-							</select>
-						</label>
+						<Picker
+							className="selectTrail"
+							label={t("Choose your expedition")}
+							value={trail.id}
+							onChange={(input) => select(Number(input))}
+							options={trails.map((r) => ({
+								value: r.id,
+								label: t(r.title),
+								found: found.includes(r.id),
+							}))}
+						/>
 						<TrailPath city={city.name} points={trail.points} />
 						<button
 							type="button"
@@ -124,7 +123,7 @@ export function DayExtras({ city, active, trip, chapters, save }: Props) {
 								<span>{t(trail.clue)}</span>
 							</span>
 						</button>
-						<dialog
+						<Modal
 							aria-labelledby="treasure-heading"
 							ref={dialog}
 							className="treasure"
@@ -157,7 +156,7 @@ export function DayExtras({ city, active, trip, chapters, save }: Props) {
 									</button>
 								</form>
 							</div>
-						</dialog>
+						</Modal>
 					</>
 				) : walk.length >= 2 ? (
 					<>
@@ -225,8 +224,26 @@ export function DayExtras({ city, active, trip, chapters, save }: Props) {
 			{field && local && focus && (
 				<aside className="localTip daily">
 					<div>
-						<h2>{t("From a local guide")}</h2>
-						<b>{focus.place}</b>
+						<div className="tipTitle">
+							<div aria-hidden="true" className="pocketGuide">
+								<div className="panorama" data-scene={city.scene} />
+								<svg
+									aria-hidden="true"
+									viewBox="0 0 100 30"
+									fill="currentColor"
+								>
+									<path d="M12 5h8v6h6v8h-6v6h-8v-6H6v-8h6zM40 14h6v3h-6zm9 0h6v3h-6z" />
+									<g stroke="currentColor" strokeWidth="2.5">
+										<circle cx="76" cy="18" r="5" fill="#ffcf42" />
+										<circle cx="90" cy="11" r="5" fill="#ff885d" />
+									</g>
+								</svg>
+							</div>
+							<div>
+								<h2>{t("From a local guide")}</h2>
+								<b>{focus.place}</b>
+							</div>
+						</div>
 						<p>{t(focus.tip)}</p>
 						<div className="row">
 							<TravelLink href={focus.url}>{local.author}</TravelLink>

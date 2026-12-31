@@ -1,3 +1,4 @@
+import { BackButton } from "../ui/BackButton.tsx";
 import { useState } from "react";
 import { useLanguage } from "../i18n/language.ts";
 import type { Trip } from "../travel/library.ts";
@@ -192,9 +193,7 @@ export function Journal({
 	return (
 		<section className="journalBook">
 			<div className="row spread">
-				<button type="button" onClick={back}>
-					← {t("Back to itinerary")}
-				</button>
+				<BackButton onClick={back} label="Back to itinerary" />
 				<button type="button" onClick={download}>
 					{t("Download journal")}
 				</button>
