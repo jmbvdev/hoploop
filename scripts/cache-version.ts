@@ -6,7 +6,13 @@ const path = `${folder}/sw.js`,
 for (const file of [
 	`${folder}/index.html`,
 	`${folder}/mark.svg`,
-	`${folder}/budapest.svg`,
+	`${folder}/world.webp`,
+	`${folder}/hero0.webp`,
+	`${folder}/hero1.webp`,
+	`${folder}/hero2.webp`,
+	`${folder}/hero3.webp`,
+	`${folder}/fredoka.woff2`,
+	`${folder}/nunito.woff2`,
 	path,
 ])
 	hash.update(readFileSync(file));

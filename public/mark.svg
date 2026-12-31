@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect x="2" y="2" width="52" height="52" rx="17" fill="#163f36"/><path d="M28 29C12 4 3 39 18 37Q24 36 28 29C44 4 53 39 38 37Q32 36 28 29" fill="none" stroke="#dcf885" stroke-width="5"/><path d="M27 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2" fill="#ffb05b"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+<path fill="#172943" d="M11 1h10v3h4v3h2v8h3v12h-2v2h-4v2H8v-2H4v-2H2V15h3V7h2V4h4z"/>
+<path fill="#f7952b" d="M7 9h18v16h-2v4H9v-4H7zM4 17h2v10H4zm22 0h2v10h-2z"/>
+<path fill="#a84a1a" d="M7 13h18v4h-3v2H10v-2H7zm2 13h14v3H9z"/>
+<path fill="#ffca42" d="M9 6h14v2h2v5h-3v2H10v-2H7V8h2zM13 3h6v1h-6z"/>
+<path fill="#fff5a2" d="M9 8h12v2H9z"/>
+<path fill="#172943" d="M13 13h6v6h-6zm-3 7h12v7H10z"/>
+<path fill="#28b89c" d="M11 22h10v4H11z"/><path fill="#fff4b7" d="M15 15h2v2h-2zm-4 7h10v1H11z"/></svg>
