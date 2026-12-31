@@ -12,7 +12,7 @@ export function RouteMap({
 }) {
 	const { t } = useLanguage();
 	const points = chapters.flatMap((c) => (c.point ? [c.point] : []));
-	if (points.length < 2 || points.length !== chapters.length) return null;
+	if (points.length < 1 || points.length !== chapters.length) return null;
 	const x = points.map((p) => p[2] * Math.cos((points[0][1] * Math.PI) / 180)),
 		y = points.map((p) => -p[1]);
 	const center = (values: number[]) =>

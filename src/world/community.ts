@@ -87,6 +87,11 @@ export function communityGuide([name, code, points]: Listing): Guide {
 		places,
 		community,
 		scene: region(code),
+		listings: points.map(([label, lat, lon, category, source]) => ({
+			point: [label, lat, lon],
+			category: types[category],
+			page: source || name,
+		})),
 		currency: code === "JP" ? "JPY" : code === "HU" ? "HUF" : "EUR",
 	};
 }

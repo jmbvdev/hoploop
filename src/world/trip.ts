@@ -63,6 +63,7 @@ const worldSchema = z
 	.strictObject({
 		uid: z.uuid(),
 		journal: journalSchema.optional(),
+		discoveries: z.array(z.number().int().positive()).max(32).optional(),
 		country: z.enum(countries).or(z.literal("")),
 		city: z.string().max(80),
 		day: z

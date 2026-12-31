@@ -1,3 +1,4 @@
+import { DayExtras, PhotoLink } from "./DayExtras.tsx";
 import { useState, useRef } from "react";
 import { useLanguage } from "../i18n/language.ts";
 import { Scene, ChapterArt } from "./Scene.tsx";
@@ -217,10 +218,9 @@ function Schedule({
 						),
 					)}
 				</div>
-				{map && (
-					<a href={map} target="_blank" rel="noreferrer">
-						<Icon name="pin" />
-						{t("Open walking route")} ↗
+				{city && (
+					<a className="bonusJump" href="#expeditions">
+						{t("Map and side quests")} ↓
 					</a>
 				)}
 			</div>
@@ -291,6 +291,7 @@ function Schedule({
 					</p>
 					<Access city={city} stop={chapter} day={day} />
 					<div className="stopLinks">
+						<PhotoLink city={trip.city} place={chapter.place || t(title)} />
 						<a
 							href={searchUrl(trip, chapter.place || t(title), language)}
 							target="_blank"
@@ -363,30 +364,38 @@ function Schedule({
 					)}
 				</article>
 			</div>
-			<div className="routeGrid guideExtras">
-				<RouteMap chapters={today} index={index} pick={select} />
-				{city?.local && (
-					<aside className="localTip">
-						<h2>{t("From a local guide")}</h2>
-						<p>{t(city.local.tip)}</p>
-						<div className="row spread">
-							<a href={city.local.url} target="_blank" rel="noreferrer">
-								{city.local.author} ↗
-							</a>
-							<a
-								href={searchUrl(
-									trip,
-									city.places[city.local.activity]?.[0] ?? "",
-									language,
-								)}
-								target="_blank"
-								rel="noreferrer"
-							>
-								{t("Open map ↗")}
-							</a>
+			<div className="guideExtras" id="expeditions">
+				<div className="routeGrid">
+					{(city || map) && (
+						<div className="dayMap">
+							<h2>
+								{t("Day map")} · {active + 1}
+							</h2>
+							<RouteMap chapters={today} index={index} pick={select} />
+							{map && (
+								<a
+									className="openRoute"
+									href={map}
+									target="_blank"
+									rel="noreferrer"
+								>
+									<Icon name="pin" />
+									{t("Open walking route")} ↗
+								</a>
+							)}
 						</div>
-					</aside>
-				)}
+					)}
+					{city && (
+						<DayExtras
+							key={active}
+							city={city}
+							trip={trip}
+							chapters={plan.chapters}
+							active={active}
+							save={save}
+						/>
+					)}
+				</div>
 				{city?.community && (
 					<aside className="localTip">
 						<h2>{t("Community guide")}</h2>

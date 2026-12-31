@@ -239,7 +239,7 @@ export function itinerary(city: Guide | undefined, day: Day, stops: Stop[]) {
 }
 export type Chapter = ReturnType<typeof itinerary>["chapters"][number];
 
-export function mapRoute(city: string, chapters: Chapter[]) {
+export function mapRoute(city: string, chapters: Pick<Chapter, "place">[]) {
 	const names = chapters.map((c) => `${c.place}, ${city}`);
 	if (names.length < 2 || chapters.some((c) => !c.place)) return null;
 	const query = new URLSearchParams({
