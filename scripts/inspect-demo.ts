@@ -19,6 +19,8 @@ const allowed = new Set([
 	"_headers",
 	"portrait.webp",
 	"world.webp",
+	"cities.webp",
+	"quests.webp",
 	"hero0.webp",
 	"hero1.webp",
 	"hero2.webp",

@@ -8,6 +8,8 @@ for (const file of [
 	`${folder}/mark.svg`,
 	`${folder}/portrait.webp`,
 	`${folder}/world.webp`,
+	`${folder}/cities.webp`,
+	`${folder}/quests.webp`,
 	`${folder}/hero0.webp`,
 	`${folder}/hero1.webp`,
 	`${folder}/hero2.webp`,

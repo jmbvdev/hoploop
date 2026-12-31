@@ -10,7 +10,7 @@ self.addEventListener("install", (event) =>
 				...html.matchAll(/(?:src|href)="(\/assets\/[\w.-]+)"/g),
 			].map((m) => m[1]);
 			const cache = await caches.open(version);
-			await cache.addAll([...assets, "/mark.svg", "/portrait.webp", "/world.webp", "/hero0.webp", "/hero1.webp", "/hero2.webp", "/hero3.webp", "/fredoka.woff2", "/nunito.woff2"]);
+			await cache.addAll([...assets, "/mark.svg", "/portrait.webp", "/world.webp", "/cities.webp", "/quests.webp", "/hero0.webp", "/hero1.webp", "/hero2.webp", "/hero3.webp", "/fredoka.woff2", "/nunito.woff2"]);
 			await cache.put("/", response);
 		})(),
 	),

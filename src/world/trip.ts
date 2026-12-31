@@ -61,8 +61,17 @@ export const defaults: Record<Role, Theme> = {
 const worldSchema = z
 	.strictObject({
 		uid: z.uuid(),
-		country: z.enum(countries),
+		country: z.enum(countries).or(z.literal("")),
 		city: z.string().max(80),
+		day: z
+			.strictObject({
+				theme: z.enum(Object.keys(routes) as Theme[]),
+				budget: z.number().int().min(0).max(99999999).nullable(),
+				people: z.number().int().min(1).max(12),
+				hours: z.union([z.literal(3), z.literal(6), z.literal(9)]),
+				start: z.number().int().min(8).max(14),
+			})
+			.optional(),
 		role: z.enum(roles),
 		name: z.string().max(32),
 		stops: z
@@ -77,6 +86,7 @@ const worldSchema = z
 			.min(1)
 			.max(activities.length),
 	})
+	.refine((t) => t.city.trim() || (!t.day && t.country))
 	.refine(
 		(t) => new Set(t.stops.map((s) => s.activity)).size === t.stops.length,
 	);
@@ -86,6 +96,8 @@ export function parseWorld(data: unknown, previous?: WorldTrip) {
 	if (
 		previous &&
 		(previous.country !== trip.country ||
+			previous.city !== trip.city ||
+			JSON.stringify(previous.day) !== JSON.stringify(trip.day) ||
 			previous.stops.some(
 				(s) =>
 					s.done &&
@@ -102,6 +114,7 @@ export function countryName(code: string, language: string) {
 	return new Intl.DisplayNames([language], { type: "region" }).of(code) ?? code;
 }
 export function destination(trip: WorldTrip, language: string) {
+	if (trip.day) return trip.city;
 	return [trip.city, countryName(trip.country, language)]
 		.filter(Boolean)
 		.join(", ");
