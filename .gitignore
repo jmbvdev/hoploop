@@ -1,0 +1,13 @@
+node_modules/
+dist/
+netlify-demo/
+.netlify/
+.env*
+!.env.example
+.local/
+*.sqlite*
+*.log
+playwright-report/
+test-results/
+.playwright-cli/
+*.tsbuildinfo
