@@ -108,3 +108,44 @@ test("Food interests group nearby market streets before crossing Paris", () => {
 	assert.equal(chapters[1].activity, "bakery");
 	assert.ok(chapters.every((c) => (c.travel?.metres ?? 0) < 600));
 });
+import { readFileSync } from "node:fs";
+import { communityGuide, type Listing } from "../src/world/community.ts";
+
+test("All community destinations produce real named stops and preserve unverified prices", () => {
+	const listings: Listing[] = JSON.parse(
+		readFileSync("public/destinations.json", "utf8"),
+	).guides;
+	assert.equal(new Set(listings.map(([name]) => name)).size, 500);
+	for (const listing of listings) {
+		const city = communityGuide(listing);
+		const day: Day = { ...base, days: 2, theme: "City highlights", budget: 0 };
+		const stops = planStops(city, day, []);
+		const plan = itinerary(city, day, stops);
+		assert.equal(new Set(stops.map((s) => s.dayIndex)).size, 2, city.name);
+		parseWorld({
+			day,
+			stops,
+			city: city.name,
+			country: city.code,
+			role: "Explorer",
+			name: "",
+			uid: crypto.randomUUID(),
+		});
+		assert.equal(plan.tickets, 0);
+		assert.ok(
+			plan.chapters.every(
+				(c) =>
+					c.place &&
+					c.point &&
+					c.access === "unknown" &&
+					city.community?.[c.activity]?.page,
+			),
+		);
+	}
+});
+test("An extra day of a food tour never adds a paid museum ticket", () => {
+	for (const city of cities) {
+		const day: Day = { ...base, theme: "Food tour", days: 2, budget: 90000 };
+		assert.equal(itinerary(city, day, planStops(city, day, [])).tickets, 0);
+	}
+});

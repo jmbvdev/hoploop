@@ -27,6 +27,7 @@ import {
 import { Icon } from "../ui/Icon.tsx";
 import { Chooser, Avatar } from "../world/Chooser.tsx";
 import { Destination } from "../world/Destination.tsx";
+import { CityJourney } from "../world/CityJourney.tsx";
 import { WorldJourney } from "../world/WorldJourney.tsx";
 import { destination, type Role } from "../world/trip.ts";
 type Page =
@@ -305,7 +306,9 @@ function Workspace({
 												<Avatar role={global ? trip.role : "Explorer"} />
 												<span>
 													{global
-														? destination(trip, language)
+														? trip.day
+															? t(trip.city)
+															: destination(trip, language)
 														: "Budapest · " + current(trip).brief.start}
 													<small>
 														{global ? (trip.name || t(trip.role)) + " · " : ""}
@@ -349,7 +352,16 @@ function Workspace({
 							</div>
 						</section>
 					)}
-					{page === "trip" && world && (
+					{page === "trip" && world?.day && (
+						<CityJourney
+							key={world.uid}
+							trip={world}
+							day={world.day}
+							save={library.save}
+							library={() => go("library")}
+						/>
+					)}
+					{page === "trip" && world && !world.day && (
 						<WorldJourney
 							key={world.uid}
 							trip={world}

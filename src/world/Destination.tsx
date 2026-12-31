@@ -1,29 +1,21 @@
-import { useState } from "react";
-import { useLanguage } from "../i18n/language.ts";
-import { Avatar } from "./Chooser.tsx";
-import {
-	countries,
-	countryName,
-	defaults,
-	routes,
-	type Activity,
-	type Theme,
-	activities,
-	type Role,
-	type WorldTrip,
-} from "./trip.ts";
-import { missions } from "./content.ts";
-import { toggle } from "../app/client.ts";
+import { useState, useRef } from "react";
+import { useLanguage, translate } from "../i18n/language.ts";
+import { communityGuide } from "./community.ts";
+import { useCatalog } from "./useCatalog.ts";
+import { cities } from "./cities.ts";
+import { Scene, Art } from "./Scene.tsx";
+import { TripQuestions } from "./TripQuestions.tsx";
+import { countryName, type Role, type WorldTrip } from "./trip.ts";
 import { Icon } from "../ui/Icon.tsx";
 
 function normalize(value: string) {
 	return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
 }
-const options = countries.map((code) => ({
-	code,
-	es: countryName(code, "es"),
-	en: countryName(code, "en"),
-}));
+const aliases: Record<string, string[]> = {
+	Lisbon: ["Lisboa"],
+	Kyoto: ["Kioto", "京都"],
+	Paris: ["París"],
+};
 export function Destination({
 	role,
 	back,
@@ -36,175 +28,197 @@ export function Destination({
 	guide: () => void;
 }) {
 	const { language, t } = useLanguage();
+	const list = useCatalog();
+	const [visible, expand] = useState(6);
 	const [query, search] = useState("");
-	const [country, select] = useState("");
-	const [city, setCity] = useState("");
-	const [name, setName] = useState("");
-	const [theme, selectTheme] = useState(defaults[role]);
-	const [choices, choose] = useState<Activity[]>(routes[theme]);
+	const [selected, select] = useState(cities[0].name);
+	const [step, move] = useState(0);
+	const heading = useRef<HTMLHeadingElement>(null);
 	const match = normalize(query);
-	const results = options
-		.filter(
-			(o) =>
-				normalize(o.en).includes(match) ||
-				normalize(o.es).includes(match) ||
-				o.code.toLowerCase() === match,
-		)
-		.sort((a, b) => a[language].localeCompare(b[language], language));
+	const options = [
+		...cities.map((c) => ({ name: c.name, code: c.code, scene: c.scene })),
+		...(list ?? []).map(([name, code]) => ({ name, code, scene: "" })),
+	];
+	const results = options.filter(
+		(c) =>
+			!match ||
+			[c.name, translate("es", c.name), ...(aliases[c.name] ?? [])].some((n) =>
+				normalize(n).includes(match),
+			),
+	);
+	const currentOption = results.find((c) => c.name === selected) ?? results[0];
+	const listing = list?.find((row) => row[0] === currentOption?.name);
+	const current = listing
+		? communityGuide(listing)
+		: cities.find((c) => c.name === currentOption?.name);
+	const city = current?.name ?? query.trim();
+	function go(index: number) {
+		if (index < 0) {
+			back();
+			return;
+		}
+		move(index);
+		window.scrollTo(0, 0);
+		requestAnimationFrame(() =>
+			heading.current?.focus({ preventScroll: true }),
+		);
+	}
+	const questions = [
+		"Where are we going?",
+		"What would you like to explore?",
+		"How much time do you have?",
+		"How much would you like to spend?",
+	];
 	return (
-		<section className="paper planner">
-			<div className="row spread">
-				<button type="button" onClick={back}>
+		<section className="cityQuest">
+			<div className="questNav">
+				<button type="button" onClick={() => go(step - 1)}>
 					{t("Back")}
 				</button>
-				<strong className="row">
-					<Avatar role={role} />
-					{t(role)}
-				</strong>
-			</div>
-			<h1>{t("Where are you going?")}</h1>
-			{!country ? (
-				<>
-					<label>
-						{t("Country or territory")}
-						<input
-							type="search"
-							autoComplete="off"
-							placeholder={t("Find a country")}
-							value={query}
-							onChange={(e) => search(e.target.value)}
-							onKeyDown={(e) => {
-								if (e.key === "Enter" && results.length)
-									select(
-										results.find(
-											(o) =>
-												o.code.toLowerCase() === match ||
-												normalize(o[language]) === match,
-										)?.code ?? results[0].code,
-									);
-							}}
-						/>
-					</label>
-					<div className="countries">
-						{results.map((o) => (
-							<button type="button" key={o.code} onClick={() => select(o.code)}>
-								{o[language]} <span aria-hidden="true">{o.code}</span>
-							</button>
-						))}
-						{!results.length && (
-							<p role="status">{t("No match. Try another name.")}</p>
-						)}
-					</div>
-				</>
-			) : (
-				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						if (choices.length)
-							start({
-								uid: crypto.randomUUID(),
-								country,
-								city: city.trim(),
-								role,
-								name: name.trim(),
-								stops: choices.map((activity) => ({
-									activity,
-									place: "",
-									note: "",
-									done: false,
-								})),
-							});
-					}}
-				>
-					<button
-						type="button"
-						className="country"
-						onClick={() => {
-							select("");
-							setCity("");
-							search("");
-						}}
-					>
-						<Icon name="pin" />
-						{countryName(country, language)}{" "}
-						<small>{t("Change country")}</small>
-					</button>
-					<label>
-						{t("City or area (optional)")}
-						<input
-							maxLength={80}
-							value={city}
-							onChange={(e) => setCity(e.target.value)}
-						/>
-					</label>
-					{role === "Custom" && (
-						<label>
-							{t("Traveler name (optional)")}
-							<input
-								value={name}
-								onChange={(e) => setName(e.target.value)}
-								maxLength={32}
-							/>
-						</label>
-					)}
-					<label>
-						{t("Route style")}
-						<select
-							value={theme}
-							onChange={(e) => {
-								const selected = e.target.value as Theme;
-								selectTheme(selected);
-								if (selected !== "Mix your own") choose(routes[selected]);
-							}}
+				<div className="pathSteps">
+					{["City", "Interests", "Time", "Budget"].map((label, i) => (
+						<button
+							key={label}
+							type="button"
+							disabled={i > step}
+							aria-current={i === step ? "step" : undefined}
+							onClick={() => go(i)}
 						>
-							{Object.keys(routes).map((r) => (
-								<option key={r} value={r}>
-									{t(r)}
-								</option>
-							))}
-						</select>
-					</label>
-					<p className="routeSummary">
-						{choices.map((id) => t(missions[id][0])).join(" → ")}
-					</p>
-					<details>
-						<summary>
-							{t("Edit stops")} ({choices.length})
-						</summary>
-						<div className="row">
-							{activities.map((id) => (
-								<button
-									key={id}
-									type="button"
-									aria-pressed={choices.includes(id)}
-									onClick={() => {
-										selectTheme("Mix your own");
-										choose(toggle(choices, id));
-									}}
-								>
-									{t(missions[id][0])}
-								</button>
-							))}
-						</div>
-					</details>
-					{!choices.length && (
-						<p role="alert">{t("Choose at least one activity.")}</p>
-					)}
-					<button type="submit" className="primary" disabled={!choices.length}>
-						{t("Create my itinerary")} <Icon name="arrow" />
-					</button>
-					{country === "HU" && (
-						<div className="guideLink">
-							<button type="button" onClick={guide}>
-								{t("Plan a walk in Budapest")}
-							</button>
+							{t(label)}
+						</button>
+					))}
+				</div>
+			</div>
+			<div className="story">
+				<div className="setting">
+					<Scene
+						role={role}
+						title={current ? t(city) : city || t("New trip")}
+						scene={current?.scene}
+					/>
+					<div className="speaker">
+						<Art art={["compass", "compass", "watch", "coins"][step]} />
+						<div>
+							<strong>{t(role)}</strong>
 							<p>
-								{t("Explore City Park with walking times and a ticket budget.")}
+								{t(
+									[
+										"Choose a city and I’ll help you plan each day.",
+										"Pick a route or mix your favorite activities.",
+										"I’ll group nearby stops to save you time.",
+										"Set a limit for the whole group. You can leave it open.",
+									][step],
+								)}
 							</p>
 						</div>
+					</div>
+				</div>
+				<div className="question">
+					<h1 tabIndex={-1} ref={heading}>
+						{t(questions[step])}
+					</h1>
+					{step === 0 && (
+						<form
+							onSubmit={(e) => {
+								e.preventDefault();
+								if (city && (current || list)) go(1);
+							}}
+						>
+							<label className="citySearch">
+								<Icon name="pin" />
+								<input
+									name="city"
+									type="search"
+									autoComplete="off"
+									maxLength={80}
+									aria-label={t("Find a city, island or town")}
+									placeholder={t("Find a city, island or town")}
+									value={query}
+									onChange={(e) => {
+										search(e.target.value);
+										expand(6);
+										select("");
+									}}
+								/>
+							</label>
+							<div className="cityChoices">
+								{results.slice(0, visible).map((c) => (
+									<button
+										type="button"
+										key={c.name}
+										aria-pressed={currentOption === c}
+										onClick={() => select(c.name)}
+									>
+										{c.scene ? (
+											<span
+												aria-hidden="true"
+												className="panorama"
+												data-scene={c.scene}
+											/>
+										) : (
+											<Icon name="pin" />
+										)}
+										<span>
+											{t(c.name)}
+											<small>{countryName(c.code, language)}</small>
+										</span>
+										{currentOption === c && <Icon name="check" />}
+									</button>
+								))}
+							</div>
+							{results.length > visible && (
+								<button
+									type="button"
+									className="browse"
+									onClick={() => expand(visible + 12)}
+								>
+									{t("More destinations")}
+								</button>
+							)}
+							{list?.length === 0 && (
+								<p role="status">
+									{t(
+										"The extended catalogue could not load. The six illustrated guides are available.",
+									)}
+								</p>
+							)}
+							{!current && !list && (
+								<p role="status">{t("Loading destinations…")}</p>
+							)}
+							{!current && list && (
+								<p role="status">
+									{t(
+										"No city guide here yet. You can build a manual itinerary with activities and map searches. Prices and walking distances are unavailable.",
+									)}
+								</p>
+							)}
+							<button
+								type="submit"
+								className="primary"
+								disabled={!city || (!current && !list)}
+							>
+								{t("Plan my trip")} <Icon name="arrow" />
+							</button>
+							{current?.scene === "budapest" && (
+								<button type="button" className="parkLink" onClick={guide}>
+									{t("Plan a walk in Budapest")}
+								</button>
+							)}
+						</form>
 					)}
-				</form>
-			)}
+					<div hidden={step === 0}>
+						<TripQuestions
+							key={city}
+							role={role}
+							city={current}
+							name={city}
+							step={step || 1}
+							go={go}
+							start={start}
+						/>{" "}
+					</div>
+				</div>
+			</div>
 		</section>
 	);
 }

@@ -1,4 +1,4 @@
-import type { City, Location } from "./cities.ts";
+import type { Guide, Location } from "./cities.ts";
 import {
 	activities,
 	routes,
@@ -57,19 +57,32 @@ const duration: Partial<Record<Activity, number>> = {
 export function capacity(hours: Day["hours"]) {
 	return hours === 3 ? 3 : hours === 6 ? 4 : 5;
 }
-export function admission(city: City, day: Day) {
-	return city.ticket.price * day.people;
+export function admission(city: Guide, day: Day) {
+	return (city.ticket?.price ?? 0) * day.people;
 }
-function venue(city: City, day: Day, activity: Activity) {
+export function wantsTicket(day: Day) {
+	return (
+		day.theme === "A walk through history" ||
+		day.theme === "Mix your own" ||
+		(day.theme === "City highlights" && day.hours > 3)
+	);
+}
+function venue(city: Guide, day: Day, activity: Activity) {
 	const ticket =
+		city.ticket &&
+		wantsTicket(day) &&
 		activity === "museum" &&
 		(day.budget === null || admission(city, day) <= day.budget);
-	const point = ticket ? city.ticket.place : city.places[activity];
-	const access = ticket
-		? "ticket"
-		: optional.has(activity) && day.budget !== 0
-			? "optional"
-			: "outdoors";
+	const point =
+		ticket && city.ticket ? city.ticket.place : city.places[activity];
+	if (!point) return undefined;
+	const access = city.community
+		? "unknown"
+		: ticket
+			? "ticket"
+			: optional.has(activity) && day.budget !== 0
+				? "optional"
+				: "outdoors";
 	const minutes = ticket ? 90 : (duration[activity] ?? 25);
 	return { activity, point, access, minutes } as const;
 }
@@ -85,7 +98,7 @@ export function leg(from: Location, to: Location) {
 }
 
 export function planStops(
-	city: City | undefined,
+	city: Guide | undefined,
 	day: Day,
 	choices: Activity[],
 ): Stop[] {
@@ -95,7 +108,9 @@ export function planStops(
 	if (!exact && day.theme === "City highlights" && day.hours > 3)
 		preferred.push("museum");
 	const pool = new Set<Activity>(
-		exact ? choices : [...preferred, ...activities],
+		(exact ? choices : [...preferred, ...activities]).filter(
+			(id) => !city || city.places[id],
+		),
 	);
 	const result: Stop[] = [];
 	for (let d = 0; d < days; d++) {
@@ -115,8 +130,30 @@ export function planStops(
 				// Reserve at least one stop for each following day.
 				if (pool.size < left) break;
 				const rank = preferred.indexOf(id);
-				const interest = rank < 0 ? 0 : 2200 - rank;
+				const category = city?.community?.[id]?.category;
+				const related =
+					category &&
+					((day.theme === "Food tour" &&
+						["Food stop", "Drinks", "Shopping"].includes(category)) ||
+						([
+							"City highlights",
+							"A walk through history",
+							"Photo walk",
+						].includes(day.theme) &&
+							category === "Sightseeing") ||
+						(day.theme === "Games and live music" &&
+							category === "Local activity"));
+				const publicStop =
+					city?.community &&
+					day.budget === 0 &&
+					["garden", "square", "view", "trail", "photo", "oldTown"].includes(
+						id,
+					);
+				const interest =
+					(rank < 0 ? (related ? 1100 : 0) : 2200 - rank) +
+					(publicStop ? 3000 : 0);
 				const near = travel?.metres ?? 0;
+				if (!exact && near > 3200) continue;
 				// Never bundle a distant excursion when a closer alternative is available.
 				const includeVisit =
 					day.theme === "A walk through history" ||
@@ -141,13 +178,13 @@ export function planStops(
 				done: false,
 				note: "",
 			});
-			if (city) last = venue(city, day, best).point;
+			if (city) last = venue(city, day, best)?.point;
 			elapsed += spent;
 		}
 	}
 	return result;
 }
-export function itinerary(city: City | undefined, day: Day, stops: Stop[]) {
+export function itinerary(city: Guide | undefined, day: Day, stops: Stop[]) {
 	let elapsed = 0;
 	let prev: Location | undefined;
 	const chapters = stops.map(({ activity, place, dayIndex = 0 }, index) => {
@@ -188,7 +225,8 @@ export function itinerary(city: City | undefined, day: Day, stops: Stop[]) {
 		allowance:
 			extras && remaining !== null ? Math.floor(remaining / extras) : null,
 		excluded:
-			!!city &&
+			!!city?.ticket &&
+			wantsTicket(day) &&
 			day.budget !== null &&
 			admission(city, day) > day.budget &&
 			chapters.some((s) => s.activity === "museum" && s.access === "outdoors"),

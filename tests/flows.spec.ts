@@ -75,8 +75,10 @@ test("A signed-in traveler can sync a worldwide itinerary and restore it from th
 	await expect(page.getByRole("button", { name: "worldtester" })).toBeVisible();
 	await click(page, "Hermit");
 	await click(page, "Choose a destination");
-	await page.getByRole("searchbox").fill("Portugal");
-	await click(page, "Portugal");
+	await page.getByRole("searchbox").fill("Lisbon");
+	await click(page, "Plan my trip");
+	await click(page, "Continue");
+	await click(page, "Continue");
 	await click(page, "Create my itinerary");
 	const synced = page.waitForResponse(
 		(r) => r.url().endsWith("/save") && r.ok(),
@@ -86,6 +88,6 @@ test("A signed-in traveler can sync a worldwide itinerary and restore it from th
 	await page.evaluate(() => localStorage.clear());
 	await page.reload();
 	await click(page, "My trips");
-	await page.getByText("Portugal").click();
-	await expect(page.getByText("1/3 stops")).toBeVisible();
+	await page.getByText("Lisbon", { exact: false }).first().click();
+	await expect(page.getByText(/1\/4 visited/)).toBeVisible();
 });

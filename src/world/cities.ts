@@ -1,14 +1,15 @@
 import type { Activity, WorldTrip } from "./trip.ts";
 
 export type Location = [name: string, lat: number, lon: number];
-export type City = {
+export type Guide = {
 	name: string;
 	code: string;
 	scene: string;
 	currency: "EUR" | "JPY" | "HUF";
-	places: Record<Activity, Location>;
-	local: { activity: Activity; author: string; url: string; tip: string };
-	ticket: {
+	places: Partial<Record<Activity, Location>>;
+	community?: Partial<Record<Activity, { page: string; category: string }>>;
+	local?: { activity: Activity; author: string; url: string; tip: string };
+	ticket?: {
 		place: Location;
 		price: number;
 		minimum?: number;
@@ -17,6 +18,10 @@ export type City = {
 	};
 };
 
+export type City = Guide &
+	Required<Pick<Guide, "ticket" | "local">> & {
+		places: Record<Activity, Location>;
+	};
 // Public streets and squares are starting points, not claims about individual businesses.
 export const cities: City[] = [
 	{

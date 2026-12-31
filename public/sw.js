@@ -10,7 +10,23 @@ self.addEventListener("install", (event) =>
 				...html.matchAll(/(?:src|href)="(\/assets\/[\w.-]+)"/g),
 			].map((m) => m[1]);
 			const cache = await caches.open(version);
-			await cache.addAll([...assets, "/mark.svg", "/portrait.webp", "/world.webp", "/cities.webp", "/quests.webp", "/hero0.webp", "/hero1.webp", "/hero2.webp", "/hero3.webp", "/fredoka.woff2", "/nunito.woff2"]);
+			await cache.addAll([
+				...assets,
+				"/mark.svg",
+				"/portrait.webp",
+				"/world.webp",
+				"/cities.webp",
+				"/quests.webp",
+				"/gear.webp",
+				"/regions.webp",
+				"/destinations.json",
+				"/hero0.webp",
+				"/hero1.webp",
+				"/hero2.webp",
+				"/hero3.webp",
+				"/fredoka.woff2",
+				"/nunito.woff2",
+			]);
 			await cache.put("/", response);
 		})(),
 	),
@@ -37,9 +53,11 @@ self.addEventListener("fetch", (event) => {
 		fetch(event.request).catch(async () => {
 			// Font and module requests carry an Origin header absent from precache requests.
 			// Restrict URL-only lookup to the two bundled fonts and public Vite bundles.
-			const key = ["/fredoka.woff2","/nunito.woff2"].includes(url.pathname) || /^\/assets\/index-[\w-]+\.(js|css)$/.test(url.pathname)
-				? url.href
-				: event.request;
+			const key =
+				["/fredoka.woff2", "/nunito.woff2"].includes(url.pathname) ||
+				/^\/assets\/index-[\w-]+\.(js|css)$/.test(url.pathname)
+					? url.href
+					: event.request;
 			const cache = await caches.open(version);
 			return (await cache.match(key)) || Response.error();
 		}),
