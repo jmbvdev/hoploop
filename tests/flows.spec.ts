@@ -80,15 +80,20 @@ test("A signed-in traveler can sync a worldwide itinerary and restore it from th
 	await click(page, "Continue");
 	await click(page, "Continue");
 	await click(page, "Create my itinerary");
-	const synced = page.waitForResponse(
-		(r) => r.url().endsWith("/save") && r.ok(),
-	);
+	// A slow screen transition can allow a previous autosave to finish first.
+	const savedVisit = (rating?: number) =>
+		page.waitForResponse((response) => {
+			if (!response.url().endsWith("/save") || !response.ok()) return false;
+			const { trip } = response.request().postDataJSON() as {
+				trip: { stops: { done: boolean; rating?: number }[] };
+			};
+			return trip.stops.some((stop) => stop.done && stop.rating === rating);
+		});
+	const synced = savedVisit();
 	await click(page, "Mark visited");
 	await synced;
 	await click(page, "Travel journal");
-	const ratingSynced = page.waitForResponse(
-		(r) => r.url().endsWith("/save") && r.ok(),
-	);
+	const ratingSynced = savedVisit(4);
 	await click(page, "4 out of 5");
 	await ratingSynced;
 	await page.evaluate(() => localStorage.clear());

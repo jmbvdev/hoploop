@@ -625,5 +625,9 @@
 	"Approximate distance from the closest planned stop. These ideas are outside your schedule and budget.": "Distancia aproximada desde la parada más cercana del itinerario. Estos planes quedan fuera del horario y del presupuesto.",
 	"Map": "Mapa",
 	"in three days": "en tres días",
-	"More local tips": "Más consejos locales"
+	"More local tips": "Más consejos locales",
+	"Open map": "Abrir mapa",
+	"Visited stops": "Paradas visitadas",
+	"Loading…": "Cargando…",
+	"Search destinations": "Buscar destino"
 }

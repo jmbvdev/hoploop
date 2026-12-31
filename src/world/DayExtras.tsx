@@ -1,3 +1,4 @@
+import { TravelLink } from "../ui/TravelLink.tsx";
 import { useState, useRef } from "react";
 import { useLanguage } from "../i18n/language.ts";
 import type { Guide, Location } from "./cities.ts";
@@ -11,15 +12,13 @@ import "./expeditions.css";
 export function PhotoLink({ city, place }: { city: string; place: string }) {
 	const { t } = useLanguage();
 	return (
-		<a
+		<TravelLink
 			className="photos"
 			href={photoUrl(city, place)}
-			target="_blank"
-			rel="noreferrer"
-			aria-label={t("Real photos") + " · " + place}
+			label={t("Real photos") + " · " + place}
 		>
-			{t("Real photos")} ↗
-		</a>
+			{t("Real photos")}
+		</TravelLink>
 	);
 }
 
@@ -40,11 +39,7 @@ function TrailPath({ points, city }: { points: Location[]; city: string }) {
 				))}
 			</ol>
 			<div className="row spread">
-				{url && (
-					<a href={url} target="_blank" rel="noreferrer">
-						{t("Open side route")} ↗
-					</a>
-				)}
+				{url && <TravelLink href={url}>{t("Open side route")}</TravelLink>}
 				<small>
 					~ {walkingMinutes(points)} {t("min walk")}
 				</small>
@@ -148,9 +143,9 @@ export function DayExtras({ city, active, trip, chapters, save }: Props) {
 								<b>{trail.points.at(-1)?.[0]}</b>
 								<p>{t(trail.fact)}</p>
 								<div className="row spread">
-									<a href={trail.source} target="_blank" rel="noreferrer">
-										{t("Read the source")} ↗
-									</a>
+									<TravelLink href={trail.source}>
+										{t("Read the source")}
+									</TravelLink>
 									<PhotoLink
 										city={city.name}
 										place={trail.points.at(-1)?.[0] ?? ""}
@@ -214,18 +209,12 @@ export function DayExtras({ city, active, trip, chapters, save }: Props) {
 									</small>
 								</div>
 								<div className="row">
-									<a
-										href={searchUrl(trip, place, language)}
-										target="_blank"
-										rel="noreferrer"
-									>
-										{t("Map")} ↗
-									</a>
+									<TravelLink href={searchUrl(trip, place, language)}>
+										{t("Map")}
+									</TravelLink>
 									<PhotoLink city={city.name} place={place} />
 									{page && (
-										<a href={articleUrl(page)} target="_blank" rel="noreferrer">
-											Wikivoyage ↗
-										</a>
+										<TravelLink href={articleUrl(page)}>Wikivoyage</TravelLink>
 									)}
 								</div>
 							</li>
@@ -240,22 +229,16 @@ export function DayExtras({ city, active, trip, chapters, save }: Props) {
 						<b>{focus.place}</b>
 						<p>{t(focus.tip)}</p>
 						<div className="row">
-							<a href={focus.url} target="_blank" rel="noreferrer">
-								{local.author} ↗
-							</a>
-							<a
-								href={searchUrl(trip, focus.place, language)}
-								target="_blank"
-								rel="noreferrer"
-							>
-								{t("Open map ↗")}
-							</a>
+							<TravelLink href={focus.url}>{local.author}</TravelLink>
+							<TravelLink href={searchUrl(trip, focus.place, language)}>
+								{t("Open map")}
+							</TravelLink>
 						</div>
 					</div>
 					<div className="reading">
-						<a href={field.blog} target="_blank" rel="noreferrer">
-							{t(city.name)} {t("in three days")} ↗
-						</a>
+						<TravelLink href={field.blog}>
+							{t(city.name)} {t("in three days")}
+						</TravelLink>
 						<details>
 							<summary>{t("More local tips")}</summary>
 							{tips
@@ -263,17 +246,13 @@ export function DayExtras({ city, active, trip, chapters, save }: Props) {
 								.map((tip) => (
 									<div key={tip.tip}>
 										<p>{t(tip.tip)}</p>
-										<a
-											href={searchUrl(trip, tip.place, language)}
-											target="_blank"
-											rel="noreferrer"
-										>
-											{tip.place} ↗
-										</a>
+										<TravelLink href={searchUrl(trip, tip.place, language)}>
+											{tip.place}
+										</TravelLink>
 										{" · "}
-										<a href={tip.url} target="_blank" rel="noreferrer">
-											{t("Read the source")} ↗
-										</a>
+										<TravelLink href={tip.url}>
+											{t("Read the source")}
+										</TravelLink>
 									</div>
 								))}
 						</details>
