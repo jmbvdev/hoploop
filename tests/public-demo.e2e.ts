@@ -132,6 +132,9 @@ for (const width of [320, 390, 820, 1366])
 				/udm=2.*Kyoto/,
 			);
 			await page.locator(".bonusJump").click();
+			await page
+				.locator(".dayMap")
+				.screenshot({ path: "test-results/map-" + width + ".png" });
 			await page.locator(".selectTrail .picker").click();
 			await expect(page.getByRole("option")).toHaveCount(3);
 			await page.keyboard.press("Escape");
@@ -410,6 +413,11 @@ test.describe("Touch controls and offline screens", () => {
 			"true",
 		);
 		await tap("Day 1");
+		await tap("Streets");
+		await expect(page.locator(".routeMap")).toContainText(
+			"Street map unavailable",
+		);
+		await tap("Adventure");
 		await checkSize(".routeMap button");
 		await page.locator(".routeMap button").last().tap();
 		await expect(page.locator(".scheduleStops button").last()).toHaveAttribute(
@@ -494,3 +502,30 @@ for (const width of [320, 1366])
 			).toBeVisible();
 		},
 	);
+
+test("Street tile failure keeps the illustrated path usable", async ({
+	page,
+}) => {
+	await page.route("https://tile.openstreetmap.org/**", (route) =>
+		route.abort(),
+	);
+	await page.goto("/");
+	const click = (name: string) =>
+		page.getByRole("button", { name, exact: true }).click();
+	await click("Choose a destination");
+	await click("Budget");
+	await click("Create my itinerary");
+	await click("Streets");
+	await expect(page.locator(".routeMap")).toContainText(
+		"Street map unavailable",
+	);
+	await page.locator(".routeMap button").last().click();
+	await expect(page.locator(".scheduleStops button").last()).toHaveAttribute(
+		"aria-pressed",
+		"true",
+	);
+	await expect(page.locator(".dayMap .openRoute")).toHaveAttribute(
+		"href",
+		/travelmode=walking/,
+	);
+});

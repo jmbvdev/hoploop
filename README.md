@@ -1,6 +1,10 @@
 # Hoploop
 
-Choose one of four illustrated travelers and a country or territory. Hoploop suggests a day of activities that you can customize for food, photography, history, sightseeing or entertainment. Set a city if you want to narrow the search. Choose places yourself or open a Google Maps search. Searches leave the app only when you follow the link. Switch between English and Spanish without losing your itinerary.
+Choose one of four illustrated travelers and search for a destination. Move between interests, time and budget in any order. Switch between English and Spanish without losing the itinerary.
+
+**Adventure** shows stop order over a pixel-art scene. **Streets** requests the visible map tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright) on demand. Lines connect stops in order. Open the walking route for directions. The illustrated view works offline after the app has cached its files.
+
+**Travel journal** combines notes, ratings, visits, extra memories and discoveries. The browser builds the illustrated PDF on the device. It includes private notes. Anyone with a copy can read them.
 
 **My trips** also includes a detailed walking guide for seven City Park stops in Budapest. Plan one or two days, compare revisions, track expenses and save visits.
 
@@ -22,7 +26,7 @@ No GitHub Actions, billing credentials, tokens or model downloads needed. Use sy
 
 Run `npm run build:demo` and `npm run test:demo`. The output is a separate, browser-only planner. For a Git-connected project, `netlify.toml` selects that build and publishes only `netlify-demo/`. No GitHub Actions workflow is needed. Verify the team's Free plan and remaining usage before triggering production. The build checks the output file list and rejects local server references. For a manual deploy, upload only `netlify-demo/`, never the repository or the local app's `dist/`.
 
-The public version uses keyword hints and deterministic scheduling. Trips and progress stay in the current browser. There is no login, model, email, billing, server sync or generation credit use. In the footer, **Clear saved trips** removes this browser's demo data. The local-only server features described below remain available separately.
+The public version uses keyword hints and deterministic scheduling. Trips and progress stay in the current browser. There is no login, model, email service, billing, server sync or generation credit use. In the footer, **Settings and privacy → Clear saved trips** removes this browser's demo data. The local-only server features described below remain available separately.
 
 ## Optional local features
 

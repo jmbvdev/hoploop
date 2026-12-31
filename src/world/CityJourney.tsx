@@ -383,7 +383,13 @@ function Schedule({
 							<h2>
 								{t("Day map")} · {active + 1}
 							</h2>
-							<RouteMap chapters={today} index={index} pick={select} />
+							<RouteMap
+								scene={city?.scene}
+								visited={today.map((c) => trip.stops[c.index].done)}
+								chapters={today}
+								index={index}
+								pick={select}
+							/>
 							{map && (
 								<TravelLink className="openRoute" href={map}>
 									<Icon name="pin" />

@@ -380,7 +380,7 @@
 	"Cash left": "Disponible",
 	"Budapest on 2027-01-15, €40 for museums and architecture…": "Budapest el 2027-01-15, 40 € para museos y arquitectura…",
 	"Your trips and notes stay in this browser. Clear saved trips to remove them.": "Tus viajes y notas se guardan en este navegador. Usa «Borrar viajes guardados» para eliminarlos.",
-	"Opening Maps shares your search with Google. The Budapest guide uses Wikidata coordinates (CC0), checked on 30 December 2026. XP has no monetary value.": "Al abrir Maps compartes la búsqueda con Google. La guía de Budapest usa coordenadas de Wikidata (CC0) consultadas el 30 de diciembre de 2026. Los puntos de experiencia no tienen valor monetario.",
+	"Streets loads the displayed area from OpenStreetMap. Opening Maps shares your search with Google. The Budapest guide uses Wikidata coordinates (CC0), checked on 30 December 2026. XP has no monetary value.": "La vista de calles carga la zona visible desde OpenStreetMap. Al abrir Maps compartes la búsqueda con Google. La guía de Budapest usa coordenadas de Wikidata (CC0) consultadas el 30 de diciembre de 2026. Los puntos de experiencia no tienen valor monetario.",
 	"Offline cache unavailable.": "No se ha podido guardar la versión sin conexión.",
 	"Saved only on this device.": "Guardado solo en este dispositivo.",
 	"Failed to fetch": "No se pudo conectar.",
@@ -650,5 +650,10 @@
 	"Other places": "Otros lugares",
 	"Trip notes": "Notas de viaje",
 	"Set aside": "Dinero reservado",
-	"Recorded expenses": "Gastos registrados"
+	"Recorded expenses": "Gastos registrados",
+	"Adventure": "Aventura",
+	"Streets": "Calles",
+	"Street map unavailable. You can still follow the illustrated route.": "No se pudo cargar el callejero. Puedes seguir la ruta ilustrada.",
+	"Stops in order. Open the walking route for directions.": "Paradas en orden. Abre la ruta a pie para ver las indicaciones.",
+	"Illustrated route · Approximate positions": "Ruta ilustrada · Posiciones aproximadas"
 }

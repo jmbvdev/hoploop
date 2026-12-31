@@ -109,7 +109,7 @@ export function SiteFooter({
 								: "Your trips stay in this browser and on the local server. Delete your data from your account.",
 						)}{" "}
 						{t(
-							"Opening Maps shares your search with Google. The Budapest guide uses Wikidata coordinates (CC0), checked on 30 December 2026. XP has no monetary value.",
+							"Streets loads the displayed area from OpenStreetMap. Opening Maps shares your search with Google. The Budapest guide uses Wikidata coordinates (CC0), checked on 30 December 2026. XP has no monetary value.",
 						)}
 					</p>
 				</details>

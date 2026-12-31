@@ -2,7 +2,7 @@
 
 ## Worldwide itineraries
 
-Choose a traveler, search for a country in either language, then optionally set a city. The traveler selects a default route style. Change the style or edit individual activities before creating the itinerary. Each stop can hold a place, a private note and a visit. Maps links include the destination and search term. The browser does not retrieve venue details. Use **My trips** to resume a saved plan or open the Budapest walking guide.
+Choose a traveler and search for a city or another destination. Jump between interests, time and budget. The planner keeps amounts by currency and custom activities by destination. Select a stop on the illustrated path or load street tiles to see the same stops on a real map. Directions open separately. Add a private note, mark a visit and rate it in the journal. Download a PDF or use **My trips** to resume planning.
 
 ## Budapest and local accounts
 

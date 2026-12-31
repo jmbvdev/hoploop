@@ -29,6 +29,7 @@ test("request requires a manual decision and yields a local limited link", async
 	page,
 }) => {
 	await page.goto("/");
+	await click(page, "Settings and privacy");
 	await click(page, "Are you a recruiter? Request private demo access");
 	await page.getByLabel("Full name").fill("Demo Example");
 	await page.getByLabel("Professional email").fill("tester@example.invalid");
