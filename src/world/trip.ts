@@ -65,6 +65,7 @@ const worldSchema = z
 		city: z.string().max(80),
 		day: z
 			.strictObject({
+				days: z.number().int().min(1).max(7).optional(),
 				theme: z.enum(Object.keys(routes) as Theme[]),
 				budget: z.number().int().min(0).max(99999999).nullable(),
 				people: z.number().int().min(1).max(12),
@@ -78,6 +79,7 @@ const worldSchema = z
 			.array(
 				z.strictObject({
 					activity: z.enum(activities),
+					dayIndex: z.number().int().min(0).max(6).optional(),
 					place: z.string().max(120),
 					note: z.string().max(500),
 					done: z.boolean(),
@@ -87,6 +89,14 @@ const worldSchema = z
 			.max(activities.length),
 	})
 	.refine((t) => t.city.trim() || (!t.day && t.country))
+	.refine((t) => {
+		const days = t.day?.days ?? 1;
+		const indices = t.stops.map((s) => s.dayIndex ?? 0);
+		return (
+			indices.every((d, i) => d < days && (!i || d >= indices[i - 1])) &&
+			new Set(indices).size === days
+		);
+	})
 	.refine(
 		(t) => new Set(t.stops.map((s) => s.activity)).size === t.stops.length,
 	);
@@ -102,7 +112,11 @@ export function parseWorld(data: unknown, previous?: WorldTrip) {
 				(s) =>
 					s.done &&
 					!trip.stops.some(
-						(n) => n.activity === s.activity && n.done && n.place === s.place,
+						(n) =>
+							n.activity === s.activity &&
+							n.done &&
+							n.place === s.place &&
+							n.dayIndex === s.dayIndex,
 					),
 			))
 	)
