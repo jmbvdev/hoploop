@@ -22,7 +22,7 @@ const types: Record<string, string> = {
 createServer(async (req, res) => {
 	res.setHeader(
 		"Content-Security-Policy",
-		"default-src 'self'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; connect-src 'self'",
+		"default-src 'self'; img-src 'self' https://tile.openstreetmap.org; script-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; connect-src 'self'",
 	);
 	res.setHeader("Referrer-Policy", "no-referrer");
 	res.setHeader("X-Content-Type-Options", "nosniff");

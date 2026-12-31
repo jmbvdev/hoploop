@@ -1,3 +1,4 @@
+import { BackButton } from "../ui/BackButton.tsx";
 import { useState } from "react";
 import { useLanguage } from "../i18n/language.ts";
 import type { Trip } from "../travel/library.ts";
@@ -165,40 +166,53 @@ export function Journal({
 				{ maximumFractionDigits: 1 },
 			)
 		: "";
-	function download() {
-		const paragraphs = entries.map(
-			(e) =>
-				[
-					e.detail,
-					e.title || t("Extra memory"),
-					e.rating ? e.rating + "/5" : !e.visited ? t("Not visited yet") : "",
-				]
-					.filter(Boolean)
-					.join(" · ") +
-				"\n" +
-				e.note,
-		);
-		const file = new Blob(
-			[[city, journal.reflection, ...paragraphs].join("\n\n")],
-			{ type: "text/plain;charset=utf-8" },
-		);
-		const url = URL.createObjectURL(file);
-		const a = document.createElement("a");
-		a.href = url;
-		a.download = "Hoploop-" + city + ".txt";
-		a.click();
-		setTimeout(() => URL.revokeObjectURL(url), 1000);
+	const [exportState, setExportState] = useState<"idle" | "busy" | "error">(
+		"idle",
+	);
+	async function download() {
+		setExportState("busy");
+		try {
+			const { makeJournal } = await import("./journalPdf.ts");
+			const file = await makeJournal({
+				trip,
+				city,
+				language,
+				guide,
+				planned,
+				mean,
+			});
+			const url = URL.createObjectURL(file);
+			const a = document.createElement("a");
+			a.href = url;
+			a.download = "Hoploop-" + city + ".pdf";
+			a.click();
+			setTimeout(() => URL.revokeObjectURL(url), 30000);
+			setExportState("idle");
+		} catch {
+			setExportState("error");
+		}
 	}
 	return (
 		<section className="journalBook">
 			<div className="row spread">
-				<button type="button" onClick={back}>
-					← {t("Back to itinerary")}
-				</button>
-				<button type="button" onClick={download}>
-					{t("Download journal")}
+				<BackButton onClick={back} label="Back to itinerary" />
+				<button
+					type="button"
+					onClick={download}
+					disabled={exportState === "busy"}
+				>
+					{t(
+						exportState === "busy" ? "Preparing PDF…" : "Download journal PDF",
+					)}
 				</button>
 			</div>
+			{exportState === "error" && (
+				<p role="alert">
+					{t(
+						"The PDF could not be created. Your notes are still here. Try again.",
+					)}
+				</p>
+			)}
 			<div className="journalCover">
 				<Scene
 					role={world ? trip.role : "Explorer"}

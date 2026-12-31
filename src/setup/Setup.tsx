@@ -1,3 +1,5 @@
+import { Picker } from "../ui/Picker.tsx";
+import { BackButton } from "../ui/BackButton.tsx";
 import { useLanguage } from "../i18n/language.ts";
 import { publicDemo } from "../app/client.ts";
 import { hints as extractHints } from "./hints.ts";
@@ -342,17 +344,9 @@ export function Setup({
 							<input
 								name="presentation"
 								maxLength={40}
-								list="styles"
 								value={b.presentation}
 								onChange={(e) => update({ presentation: e.target.value })}
 							/>
-							<datalist id="styles">
-								{["Masculine", "Feminine", "Neutral"].map((s) => (
-									<option key={s} value={s}>
-										{t(s)}
-									</option>
-								))}
-							</datalist>
 						</label>
 					</details>
 					<h2>{t("Primary class")}</h2>
@@ -409,25 +403,20 @@ export function Setup({
 						)}
 					</p>
 					<div className="grid">
-						<label>
-							{t("Party")}
-							<select
-								name="party"
-								value={t(b.party)}
-								onChange={(e) =>
-									update({
-										party: e.target.value as Brief["party"],
-										people: e.target.value === "Solo" ? 1 : 2,
-									})
-								}
-							>
-								{["Solo", "Couple", "Friends", "Family", "Custom"].map((v) => (
-									<option key={v} value={v}>
-										{t(v)}
-									</option>
-								))}
-							</select>
-						</label>
+						<Picker
+							label={t("Party")}
+							name="party"
+							value={b.party}
+							onChange={(input) =>
+								update({
+									party: input as Brief["party"],
+									people: input === "Solo" ? 1 : 2,
+								})
+							}
+							options={["Solo", "Couple", "Friends", "Family", "Custom"].map(
+								(v) => ({ value: v, label: t(v) }),
+							)}
+						/>
 						<label>
 							{t("People")}
 							<input
@@ -472,54 +461,37 @@ export function Setup({
 								/>
 							</label>
 						))}
-						<label>
-							{t("Starting point each day")}
-							<select
-								name="origin"
-								value={b.origin}
-								onChange={(e) =>
-									update({ origin: e.target.value as Brief["origin"] })
-								}
-							>
-								{ids.map((i) => (
-									<option key={i} value={i}>
-										{t(places[i].name)}
-									</option>
-								))}
-							</select>
-						</label>
-						<label>
-							{t("Pace")}
-							<select
-								name="pace"
-								value={t(b.pace)}
-								onChange={(e) =>
-									update({ pace: e.target.value as Brief["pace"] })
-								}
-							>
-								{["Relaxed", "Balanced", "Active"].map((i) => (
-									<option key={i} value={i}>
-										{t(i)}
-									</option>
-								))}
-							</select>
-						</label>
-						<label>
-							{t("Getting around")}
-							<select
-								name="walking"
-								value={t(b.walking)}
-								onChange={(e) =>
-									update({ walking: e.target.value as Brief["walking"] })
-								}
-							>
-								{["Walk", "Short legs", "Transit", "Step-free"].map((i) => (
-									<option key={i} value={i}>
-										{t(i)}
-									</option>
-								))}
-							</select>
-						</label>
+						<Picker
+							label={t("Starting point each day")}
+							name="origin"
+							value={b.origin}
+							onChange={(input) => update({ origin: input as Brief["origin"] })}
+							options={ids.map((id) => ({
+								value: id,
+								label: t(places[id].name),
+							}))}
+						/>
+						<Picker
+							label={t("Pace")}
+							name="pace"
+							value={b.pace}
+							onChange={(input) => update({ pace: input as Brief["pace"] })}
+							options={["Relaxed", "Balanced", "Active"].map((v) => ({
+								value: v,
+								label: t(v),
+							}))}
+						/>
+						<Picker
+							label={t("Getting around")}
+							name="walking"
+							value={b.walking}
+							onChange={(input) =>
+								update({ walking: input as Brief["walking"] })
+							}
+							options={["Walk", "Short legs", "Transit", "Step-free"].map(
+								(v) => ({ value: v, label: t(v) }),
+							)}
+						/>
 					</div>
 					<p>
 						{t(
@@ -565,41 +537,36 @@ export function Setup({
 						)}
 					</p>
 					<div className="grid">
-						<label>
-							{t("Currency")}
-							<select
-								name="currency"
-								value={b.currency}
-								onChange={(e) =>
-									update({
-										currency: e.target.value as Brief["currency"],
-										budget: 0,
-										reserves: {
-											Food: null,
-											Transport: null,
-											Flights: null,
-											Accommodation: null,
-										},
-									})
-								}
-							>
-								<option>EUR</option>
-								<option>HUF</option>
-							</select>
-						</label>
-						<label>
-							{t("Budget for")}
-							<select
-								name="basis"
-								value={b.perPerson ? "Each person" : "Whole group"}
-								onChange={(e) =>
-									update({ perPerson: e.target.value === "Each person" })
-								}
-							>
-								<option value="Whole group">{t("Whole group")}</option>
-								<option value="Each person">{t("Each person")}</option>
-							</select>
-						</label>
+						<Picker
+							label={t("Currency")}
+							name="currency"
+							value={b.currency}
+							onChange={(input) =>
+								update({
+									currency: input as Brief["currency"],
+									budget: 0,
+									reserves: {
+										Food: null,
+										Transport: null,
+										Flights: null,
+										Accommodation: null,
+									},
+								})
+							}
+							options={["EUR", "HUF"].map((v) => ({ value: v, label: v }))}
+						/>
+						<Picker
+							label={t("Budget for")}
+							name="basis"
+							value={b.perPerson ? "Each person" : "Whole group"}
+							onChange={(input) =>
+								update({ perPerson: input === "Each person" })
+							}
+							options={["Whole group", "Each person"].map((v) => ({
+								value: v,
+								label: t(v),
+							}))}
+						/>
 					</div>
 					<Money
 						label={t("Budget")}
@@ -789,11 +756,7 @@ export function Setup({
 			)}
 			<p role="status">{t(status)}</p>
 			<div className="row spread">
-				{step > 0 && (
-					<button type="button" onClick={() => move(step - 1)}>
-						{t("Back")}
-					</button>
-				)}
+				{step > 0 && <BackButton onClick={() => move(step - 1)} />}
 				{step < 3 && (
 					<button
 						className="primary"

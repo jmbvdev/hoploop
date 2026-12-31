@@ -1,3 +1,4 @@
+import { BackButton } from "../ui/BackButton.tsx";
 import { useState, useRef, useMemo } from "react";
 import { useLanguage, translate } from "../i18n/language.ts";
 import { communityGuide } from "./community.ts";
@@ -59,6 +60,7 @@ export function Destination({
 		? communityGuide(listing)
 		: cities.find((c) => c.name === currentOption?.name);
 	const city = current?.name ?? query.trim();
+	const ready = Boolean(city && (current || list));
 	function go(index: number) {
 		if (index < 0) {
 			back();
@@ -79,23 +81,20 @@ export function Destination({
 	return (
 		<section className="cityQuest">
 			<div className="questNav">
-				<button type="button" onClick={() => go(step - 1)}>
-					{t("Back")}
-				</button>
-				<div className="pathSteps">
-					<span className="stepCount">{step + 1} / 4</span>
+				<BackButton onClick={() => go(step - 1)} />
+				<nav className="pathSteps" aria-label={t("Trip settings")}>
 					{["City", "Interests", "Time", "Budget"].map((label, i) => (
 						<button
 							key={label}
 							type="button"
-							disabled={i > step}
+							disabled={i !== 0 && !ready}
 							aria-current={i === step ? "step" : undefined}
 							onClick={() => go(i)}
 						>
 							{t(label)}
 						</button>
 					))}
-				</div>
+				</nav>
 			</div>
 			<div className="story">
 				<div className="setting">
@@ -129,7 +128,7 @@ export function Destination({
 						<form
 							onSubmit={(e) => {
 								e.preventDefault();
-								if (city && (current || list)) go(1);
+								if (ready) go(1);
 							}}
 						>
 							<label className="citySearch">
@@ -180,7 +179,7 @@ export function Destination({
 									className="browse"
 									onClick={() => expand(visible + 12)}
 								>
-									{t("More destinations")}
+									{t("More destinations")} <Icon name="down" />
 								</button>
 							)}
 							{list?.length === 0 && (
@@ -200,11 +199,7 @@ export function Destination({
 									)}
 								</p>
 							)}
-							<button
-								type="submit"
-								className="primary"
-								disabled={!city || (!current && !list)}
-							>
+							<button type="submit" className="primary" disabled={!ready}>
 								{t("Plan my trip")} <Icon name="arrow" />
 							</button>
 							{current?.scene === "budapest" && (
@@ -216,7 +211,6 @@ export function Destination({
 					)}
 					<div hidden={step === 0}>
 						<TripQuestions
-							key={city}
 							role={role}
 							city={current}
 							name={city}

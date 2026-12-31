@@ -4,7 +4,7 @@ const out = "netlify-demo";
 writeFileSync(
 	join(out, "_headers"),
 	`/*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; object-src 'none'; base-uri 'none'
+  Content-Security-Policy: default-src 'self'; img-src 'self' https://tile.openstreetmap.org; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; object-src 'none'; base-uri 'none'
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), payment=(), geolocation=(self), microphone=(self)

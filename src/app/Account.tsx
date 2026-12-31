@@ -1,3 +1,4 @@
+import { Picker } from "../ui/Picker.tsx";
 import { useLanguage } from "../i18n/language.ts";
 import { useState } from "react";
 import { post, message, type Session } from "./client.ts";
@@ -81,16 +82,13 @@ export function Account({
 							maxLength={100}
 						/>
 					</label>
-					<label>
-						{t("Recruiter type")}
-						<select name="type">
-							{["Internal", "Agency", "Hiring manager", "Other"].map((v) => (
-								<option key={v} value={v}>
-									{t(v)}
-								</option>
-							))}
-						</select>
-					</label>
+					<Picker
+						label={t("Recruiter type")}
+						name="type"
+						options={["Internal", "Agency", "Hiring manager", "Other"].map(
+							(v) => ({ value: v, label: t(v) }),
+						)}
+					/>
 					<label>
 						{t("LinkedIn profile · optional")}
 						<input type="url" name="linkedin" maxLength={160} />

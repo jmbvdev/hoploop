@@ -1,20 +1,28 @@
 import { useRef, useState, useLayoutEffect } from "react";
 import type { Chapter } from "./itinerary.ts";
 import { useLanguage } from "../i18n/language.ts";
+import { ChapterArt } from "./Scene.tsx";
+import { markerPositions, streetMap } from "./streetMap.ts";
+import "./routeMap.css";
 
 export function RouteMap({
 	chapters,
 	index,
 	pick,
+	scene,
+	visited,
 }: {
 	chapters: Chapter[];
 	index: number;
 	pick: (i: number) => void;
+	scene?: string;
+	visited: boolean[];
 }) {
 	const { t } = useLanguage();
 	const graphic = useRef<SVGSVGElement>(null);
-	const [width, resize] = useState(400);
-	const height = 220;
+	const [width, resize] = useState(320);
+	const [mode, setMode] = useState<"art" | "streets" | "error">("art");
+	const height = 276;
 	const points = chapters.flatMap((c) => (c.point ? [c.point] : []));
 	const hasMap = points.length > 0 && points.length === chapters.length;
 	useLayoutEffect(() => {
@@ -29,68 +37,154 @@ export function RouteMap({
 		return () => observer.disconnect();
 	}, [hasMap]);
 	if (!hasMap) return null;
-	const x = points.map((p) => p[2] * Math.cos((points[0][1] * Math.PI) / 180)),
-		y = points.map((p) => -p[1]);
-	const center = (values: number[]) =>
-		(Math.min(...values) + Math.max(...values)) / 2;
-	const scale = Math.min(
-		(width - 64) / Math.max(0.0001, Math.max(...x) - Math.min(...x)),
-		(height - 64) / Math.max(0.0001, Math.max(...y) - Math.min(...y)),
-	);
-	const pins: { x: number; y: number }[] = [];
-	for (let i = 0; i < points.length; i++) {
-		const a = width / 2 + (x[i] - center(x)) * scale,
-			b = height / 2 + (y[i] - center(y)) * scale;
-		let best = { x: a, y: b },
-			gap = 0;
-		for (let j = 0; j <= 32; j++) {
-			const angle = (j * Math.PI) / 4,
-				r = Math.ceil(j / 8) * 50;
-			const px = a + r * Math.cos(angle),
-				py = b + r * Math.sin(angle);
-			if (px < 24 || px > width - 24 || py < 24 || py > height - 24) continue;
-			const min = Math.min(...pins.map((p) => Math.hypot(px - p.x, py - p.y)));
-			if (min > gap) {
-				best = { x: px, y: py };
-				gap = min;
-			}
-			if (min >= 48) break;
-		}
-		pins.push(best);
-	}
+	const streets = mode === "streets";
+	const { tiles, anchors } = streetMap(points, width, height);
+	const pins = markerPositions(anchors, width, height);
+	const line = anchors.map((p) => p.x + "," + p.y).join(" ");
+	const path = pins
+		.map(({ x, y }, i) => {
+			if (!i) return "M " + x + " " + y;
+			const prev = pins[i - 1];
+			const mid = (x + prev.x) / 2;
+			return ["C", mid, prev.y, mid, y, x, y].join(" ");
+		})
+		.join(" ");
 	return (
-		<div className="routeMap">
-			<svg ref={graphic} height={height} aria-label={t("Stop order, north up")}>
-				<polyline
-					points={pins.map((p) => `${p.x},${p.y}`).join(" ")}
-					fill="none"
-					stroke="#146b58"
-					strokeWidth="4"
-					strokeDasharray="6 6"
-					strokeLinecap="round"
-				/>
-				{pins.map((p, i) => (
-					<foreignObject
-						x={p.x - 22}
-						y={p.y - 22}
-						width="44"
-						height="44"
-						key={chapters[i].activity}
+		<>
+			<div className="mapModes">
+				<button
+					type="button"
+					aria-pressed={!streets}
+					onClick={() => setMode("art")}
+				>
+					{t("Adventure")}
+				</button>
+				<button
+					type="button"
+					aria-pressed={streets}
+					onClick={() => setMode(navigator.onLine ? "streets" : "error")}
+				>
+					{t("Streets")}
+				</button>
+			</div>
+			<div className="routeMap">
+				<div className="mapCanvas">
+					{streets ? (
+						tiles.map((tile) => (
+							<img
+								key={tile.url + "-" + tile.left}
+								alt=""
+								draggable={false}
+								width="256"
+								height="256"
+								style={{ left: tile.left, top: tile.top }}
+								src={tile.url}
+								referrerPolicy="origin"
+								onError={() => setMode("error")}
+							/>
+						))
+					) : (
+						<div className="panorama" data-scene={scene} aria-hidden="true" />
+					)}
+					<svg
+						ref={graphic}
+						height={height}
+						aria-label={t("Stop order, north up")}
 					>
-						<button
-							type="button"
-							aria-pressed={index === chapters[i].index}
-							aria-label={chapters[i].place}
-							onClick={() => pick(chapters[i].index)}
-						>
-							{i + 1}
-						</button>
-					</foreignObject>
-				))}
-			</svg>
-			<small>
-				{t("Stop order, north up")} · {t("Approximate positions")}
-			</small>
-		</div>
+						{streets ? (
+							<g>
+								<polyline
+									points={line}
+									fill="none"
+									stroke="white"
+									strokeWidth="6"
+								/>
+								<polyline
+									points={line}
+									fill="none"
+									stroke="#086552"
+									strokeWidth="4"
+									strokeDasharray="6 5"
+								/>
+								{anchors.map((p, i) => (
+									<g key={chapters[i].activity}>
+										<line
+											x1={p.x}
+											y1={p.y}
+											x2={pins[i].x}
+											y2={pins[i].y}
+											stroke="#172944"
+											strokeWidth="2"
+										/>
+										<circle
+											cx={p.x}
+											cy={p.y}
+											r="5"
+											stroke="white"
+											strokeWidth="2"
+											fill="#172944"
+										/>
+									</g>
+								))}
+							</g>
+						) : (
+							<g fill="none" strokeLinecap="round">
+								<path d={path} stroke="#583924" strokeWidth="18" />
+								<path d={path} stroke="#f9da8d" strokeWidth="14" />
+								<path
+									d={path}
+									stroke="#a05c34"
+									strokeWidth="3"
+									strokeDasharray="4 8"
+								/>
+							</g>
+						)}
+						{pins.map((p, i) => (
+							<foreignObject
+								x={p.x - 22}
+								y={p.y - 22}
+								width="44"
+								height="44"
+								key={chapters[i].activity}
+							>
+								<button
+									type="button"
+									aria-pressed={index === chapters[i].index}
+									aria-label={chapters[i].place}
+									onClick={() => pick(chapters[i].index)}
+								>
+									{!streets && <ChapterArt activity={chapters[i].activity} />}
+									{visited[i] && (
+										<b className="pinCheck" aria-hidden="true">
+											✓
+										</b>
+									)}
+									<span>{i + 1}</span>
+								</button>
+							</foreignObject>
+						))}
+					</svg>
+				</div>
+				{streets && (
+					<a
+						className="mapCredit"
+						href="https://www.openstreetmap.org/copyright"
+						target="_blank"
+						rel="noreferrer"
+					>
+						© OpenStreetMap contributors
+					</a>
+				)}
+				<small role="status">
+					{t(
+						mode === "error"
+							? "Street map unavailable. You can still follow the illustrated route."
+							: streets
+								? "Stops in order. Open the walking route for directions."
+								: "Illustrated route · Approximate positions",
+					)}
+				</small>
+			</div>
+		</>
 	);
 }

@@ -46,6 +46,7 @@ for (const width of [390, 1280])
 		await page.reload();
 		await click("My trips");
 		await expect(page.getByText("Saved adventures")).toBeVisible();
+		await page.getByRole("button", { name: "Settings and privacy" }).click();
 		await page.getByText("Clear saved trips", { exact: true }).click();
 		await click("Delete all demo data");
 		await click("My trips");
@@ -131,7 +132,15 @@ for (const width of [320, 390, 820, 1366])
 				/udm=2.*Kyoto/,
 			);
 			await page.locator(".bonusJump").click();
-			await expect(page.locator(".selectTrail option")).toHaveCount(3);
+			await page
+				.locator(".dayMap")
+				.screenshot({ path: "test-results/map-" + width + ".png" });
+			await page.locator(".selectTrail .picker").click();
+			await expect(page.getByRole("option")).toHaveCount(3);
+			await page.keyboard.press("Escape");
+			await page
+				.locator(".daily")
+				.screenshot({ path: "test-results/tip-" + width + ".png" });
 			await expect(page.locator(".reading a").first()).toHaveAttribute(
 				"href",
 				/kyoto-three-day-itinerary/,
@@ -200,12 +209,26 @@ for (const width of [320, 390, 820, 1366])
 				"Nishiki",
 			);
 			const download = page.waitForEvent("download");
-			await click("Download journal");
-			const exported = await download;
-			expect(exported.suggestedFilename()).toContain("Kyoto");
-			expect(await readFile(await exported.path(), "utf8")).toContain(
-				"Café del patio · 3/5",
-			);
+			await click("Download journal PDF");
+			const pdf = await download;
+			expect(pdf.suggestedFilename()).toBe("Hoploop-Kyoto.pdf");
+			await pdf.saveAs("test-results/journal-" + width + ".pdf");
+			const bytes = await readFile(await pdf.path());
+			expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+			if (width === 320) {
+				await click("Español");
+				await page
+					.locator(".journalCover textarea")
+					.fill(
+						"Viaje por Japón 京都 🌸\n" +
+							"Recuerdos ".repeat(188) +
+							"Fin de la historia",
+					);
+				const long = page.waitForEvent("download");
+				await click("Descargar diario en PDF");
+				await (await long).saveAs("test-results/long.pdf");
+				await click("English");
+			}
 			await click("Remove memory");
 			await click("Cancel");
 			await click("Remove memory");
@@ -315,7 +338,8 @@ for (const width of [360, 1280])
 			await click("A walk through history");
 			await click("Continue");
 			await click("Continue");
-			await page.getByLabel("Travelers").selectOption("2");
+			await page.getByRole("combobox", { name: "Travelers" }).click();
+			await page.getByRole("option", { name: "2", exact: true }).click();
 			const field = page.getByLabel("Total group budget");
 			await field.fill("29");
 			await expect(page.getByText(/Above budget/)).toBeVisible();
@@ -389,6 +413,11 @@ test.describe("Touch controls and offline screens", () => {
 			"true",
 		);
 		await tap("Day 1");
+		await tap("Streets");
+		await expect(page.locator(".routeMap")).toContainText(
+			"Street map unavailable",
+		);
+		await tap("Adventure");
 		await checkSize(".routeMap button");
 		await page.locator(".routeMap button").last().tap();
 		await expect(page.locator(".scheduleStops button").last()).toHaveAttribute(
@@ -402,6 +431,9 @@ test.describe("Touch controls and offline screens", () => {
 			"animation-name",
 			"none",
 		);
+		await page.touchscreen.tap(3, 3);
+		await expect(page.getByRole("dialog")).toBeHidden();
+		await page.locator(".findTreasure").tap();
 		await tap("Back to the map");
 		await tap("Travel journal");
 		await tap("4 out of 5");
@@ -411,4 +443,89 @@ test.describe("Touch controls and offline screens", () => {
 		).toBeLessThanOrEqual(320);
 		expect(failures).toEqual([]);
 	});
+});
+
+for (const width of [320, 1366])
+	test(
+		"About, custom controls and free navigation at " + width,
+		async ({ page }) => {
+			await page.setViewportSize({ width, height: 720 });
+			await page.goto("/");
+			const click = (name: string) =>
+				page.getByRole("button", { name, exact: true }).click();
+			await click("About Hoploop");
+			const modal = page.getByRole("dialog");
+			await modal.getByRole("heading").click();
+			const box = await modal.boundingBox();
+			expect(box?.y).toBeGreaterThan(45);
+			expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(720);
+			await expect(
+				modal.getByRole("link", { name: "LinkedIn" }),
+			).toHaveAttribute("href", "https://www.linkedin.com/in/jmbv-dev");
+			await expect(modal.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+				"href",
+				"https://github.com/jmbvdev",
+			);
+			await expect(modal.locator("a[href^='mailto:']")).toHaveAttribute(
+				"href",
+				"mailto:jmbv.dev@gmail.com",
+			);
+			await expect(page.locator("a[href^='tel:']")).toHaveCount(0);
+			await page.screenshot({ path: "test-results/about-" + width + ".png" });
+			await page.mouse.click(2, 2);
+			await expect(modal).toBeHidden();
+			await expect(
+				page.getByRole("button", { name: "About Hoploop" }),
+			).toBeFocused();
+			await click("Choose a destination");
+			await click("Budget");
+			await page.getByLabel(/Total group budget/).fill("90");
+			const picker = page.getByRole("combobox", { name: "Travelers" });
+			await picker.click();
+			await page.keyboard.press("ArrowDown");
+			await page.screenshot({ path: "test-results/picker-" + width + ".png" });
+			await page.keyboard.press("Enter");
+			await click("Time");
+			await click("2");
+			await click("Interests");
+			await click("Photo walk");
+			await click("City");
+			await page.getByRole("button", { name: /Paris.*France/ }).click();
+			await click("Budget");
+			await expect(picker).toHaveText("2");
+			await expect(page.getByLabel(/Total group budget/)).toHaveValue("90");
+			await expect(page.locator(".question")).toContainText("Photo walk");
+			await expect(page.locator(".question")).toContainText("2 days");
+			await click("Back");
+			await expect(
+				page.getByRole("combobox", { name: "Start each day at" }),
+			).toBeVisible();
+		},
+	);
+
+test("Street tile failure keeps the illustrated path usable", async ({
+	page,
+}) => {
+	await page.route("https://tile.openstreetmap.org/**", (route) =>
+		route.abort(),
+	);
+	await page.goto("/");
+	const click = (name: string) =>
+		page.getByRole("button", { name, exact: true }).click();
+	await click("Choose a destination");
+	await click("Budget");
+	await click("Create my itinerary");
+	await click("Streets");
+	await expect(page.locator(".routeMap")).toContainText(
+		"Street map unavailable",
+	);
+	await page.locator(".routeMap button").last().click();
+	await expect(page.locator(".scheduleStops button").last()).toHaveAttribute(
+		"aria-pressed",
+		"true",
+	);
+	await expect(page.locator(".dayMap .openRoute")).toHaveAttribute(
+		"href",
+		/travelmode=walking/,
+	);
 });

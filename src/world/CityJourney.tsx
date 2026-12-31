@@ -342,6 +342,7 @@ function Schedule({
 					<label>
 						{t("Private note")}
 						<textarea
+							aria-describedby="journal-hint"
 							name="note"
 							rows={2}
 							maxLength={500}
@@ -349,6 +350,11 @@ function Schedule({
 							onChange={(e) => update({ note: e.target.value })}
 						/>
 					</label>
+					<small id="journal-hint">
+						{t(
+							"Keep this moment. At the end of your trip, download your notes, memories and ratings as a private PDF journal.",
+						)}
+					</small>
 					{stop.done ? (
 						<div className="row">
 							<strong role="status">✓ {t("Visited")} +25 XP</strong>
@@ -377,7 +383,13 @@ function Schedule({
 							<h2>
 								{t("Day map")} · {active + 1}
 							</h2>
-							<RouteMap chapters={today} index={index} pick={select} />
+							<RouteMap
+								scene={city?.scene}
+								visited={today.map((c) => trip.stops[c.index].done)}
+								chapters={today}
+								index={index}
+								pick={select}
+							/>
 							{map && (
 								<TravelLink className="openRoute" href={map}>
 									<Icon name="pin" />
