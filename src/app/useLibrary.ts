@@ -1,17 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-	type Adventure,
-	mergeOffline,
-	validateSave,
-} from "../travel/adventure.ts";
+import { type Trip, parseTrip, reconcile } from "../travel/library.ts";
 import { read, write, post, message } from "./client.ts";
-type Entry = { trip: Adventure; version: number; dirty?: boolean };
+type Entry = { trip: Trip; version: number; dirty?: boolean };
 export function useLibrary(space: string, signed: boolean, online: boolean) {
 	const storage = `hop.v1.${space}`;
 	const [entries, set] = useState<Entry[]>(() =>
 		read<Entry[]>(storage, []).filter((e) => {
 			try {
-				validateSave(e.trip);
+				parseTrip(e.trip);
 				return true;
 			} catch {
 				return false;
@@ -34,7 +30,7 @@ export function useLibrary(space: string, signed: boolean, online: boolean) {
 		},
 		[storage],
 	);
-	function save(trip: Adventure) {
+	function save(trip: Trip) {
 		const rest = latest.current.filter((e) => e.trip.uid !== trip.uid);
 		replace([
 			{
@@ -110,7 +106,7 @@ export function useLibrary(space: string, signed: boolean, online: boolean) {
 						);
 						if (local) {
 							try {
-								const merged = mergeOffline(local.trip, remote.trip);
+								const merged = reconcile(local.trip, remote.trip);
 								replace(
 									latest.current.map((r) =>
 										r === local

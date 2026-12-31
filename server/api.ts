@@ -3,7 +3,7 @@ import { promisify } from "node:util";
 import { z } from "zod";
 import { briefSchema } from "../src/travel/brief.ts";
 import { plan } from "../src/travel/plan.ts";
-import { validateSave } from "../src/travel/adventure.ts";
+import { parseTrip } from "../src/travel/library.ts";
 import { interpret } from "../src/travel/ai.ts";
 import { Problem, type Store, digest, token, utcDay } from "./store.ts";
 import { sign, accept, state } from "./billing.ts";
@@ -239,7 +239,7 @@ export function api(store: Store, settings: { ai: boolean; admin?: string }) {
 					) >= 20
 				)
 					throw new Problem(409, "Library full.");
-				const trip = validateSave(
+				const trip = parseTrip(
 					payload.trip,
 					old ? JSON.parse(String(old.data)) : undefined,
 				);
