@@ -149,3 +149,36 @@ test("An extra day of a food tour never adds a paid museum ticket", () => {
 		assert.equal(itinerary(city, day, planStops(city, day, [])).tickets, 0);
 	}
 });
+
+import {
+	daySuggestions,
+	walkingMinutes,
+	photoUrl,
+} from "../src/world/sideTrips.ts";
+test("Three days of distinct side quests and unscheduled picks in all illustrated cities", () => {
+	for (const city of cities) {
+		const day = { ...base, days: 3 };
+		const { chapters } = itinerary(city, day, planStops(city, day, []));
+		const used = new Set(chapters.map((c) => c.place));
+		const seen = new Set<number>();
+		for (let i = 0; i < 3; i++) {
+			const { first, field, ideas } = daySuggestions(city, chapters, i);
+			assert.ok(field);
+			assert.ok(field.blog.startsWith("https://"));
+			assert.equal(field.tips.length, 2);
+			assert.ok(first.source.startsWith("https://"));
+			assert.ok(walkingMinutes(first.points) > 0);
+			seen.add(first.id);
+			assert.ok(ideas.length >= 4, city.name);
+			for (const { point } of ideas) {
+				assert.ok(!used.has(point[0]));
+				used.add(point[0]);
+			}
+		}
+		assert.equal(seen.size, 3);
+	}
+	assert.equal(
+		new URL(photoUrl("A & B", "C #1")).searchParams.get("q"),
+		"C #1, A & B",
+	);
+});

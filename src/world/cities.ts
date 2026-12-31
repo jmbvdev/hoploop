@@ -8,6 +8,7 @@ export type Guide = {
 	currency: "EUR" | "JPY" | "HUF";
 	places: Partial<Record<Activity, Location>>;
 	community?: Partial<Record<Activity, { page: string; category: string }>>;
+	listings?: { point: Location; category: string; page: string }[];
 	local?: { activity: Activity; author: string; url: string; tip: string };
 	ticket?: {
 		place: Location;

@@ -117,6 +117,44 @@ for (const width of [320, 390, 820, 1366])
 			await click("Día 2");
 			await click("Día 1");
 			await expect(page.getByText("Inside Kyoto")).toBeVisible();
+			await expect(
+				page.locator(".dayMap").getByRole("link", { name: /Abrir ruta a pie/ }),
+			).toHaveAttribute("href", /travelmode=walking/);
+			await expect(page.locator("#chapter .photos")).toHaveAttribute(
+				"href",
+				/udm=2.*Kyoto/,
+			);
+			await page.locator(".bonusJump").click();
+			await expect(page.locator(".selectTrail option")).toHaveCount(3);
+			await expect(page.locator(".reading a").first()).toHaveAttribute(
+				"href",
+				/kyoto-three-day-itinerary/,
+			);
+			await page.locator(".extraList summary").click();
+			expect(
+				await page.locator(".extraList li").count(),
+			).toBeGreaterThanOrEqual(5);
+			await layout();
+			await page.locator(".extraList summary").click();
+			await page.locator(".findTreasure").click();
+			const chest = page.getByRole("dialog");
+			await expect(chest).toBeVisible();
+			await expect(
+				chest.getByRole("link", { name: /Ver fuente/ }),
+			).toHaveAttribute("href", /^https:/);
+			await layout();
+			await page.screenshot({
+				path: "test-results/chest-" + width + ".png",
+				animations: "disabled",
+			});
+			await page.keyboard.press("Escape");
+			await expect(chest).toBeHidden();
+			await expect(page.locator(".findTreasure")).toBeFocused();
+			await expect(page.getByText("Volver a abrir")).toBeVisible();
+			await expect(
+				page.locator(".scheduleStops button").first(),
+			).not.toContainText("✓");
+
 			await page.getByLabel("Nota privada").fill("Fideos");
 			await layout();
 			await page.screenshot({
@@ -172,6 +210,7 @@ for (const width of [320, 390, 820, 1366])
 			await page.getByRole("button", { name: /Back to itinerary/ }).click();
 			await page.locator(".scheduleStops button").first().click();
 			await expect(page.getByLabel("Private note")).toHaveValue("Fideos");
+			await expect(page.getByText("Reopen chest")).toBeVisible();
 			await click("Español");
 			await page.reload();
 			await click("Probar ejemplo");
