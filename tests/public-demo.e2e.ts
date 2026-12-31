@@ -1,5 +1,28 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function checkDialogPosition(page: Page) {
+	const modal = page.getByRole("dialog");
+	const screen = page.viewportSize();
+	if (!screen) throw Error("Viewport required");
+	await expect(modal).toBeVisible();
+	await expect
+		.poll(async () => {
+			const box = await modal.boundingBox();
+			if (!box) return false;
+			const flushRight = Math.round(box.x + box.width) === screen.width;
+			const flushBottom = Math.round(box.y + box.height) === screen.height;
+			const fits =
+				screen.width <= 760
+					? box.x === 0 && box.y >= 53
+					: box.y === 0 && box.x > 0 && box.width >= 560;
+			return flushRight && flushBottom && fits;
+		})
+		.toBe(true);
+	expect(
+		await modal.evaluate((node) => node.scrollWidth <= node.clientWidth),
+	).toBe(true);
+}
 for (const width of [390, 1280])
 	test(`Public demo stays on device at ${width}`, async ({
 		page,
@@ -47,6 +70,7 @@ for (const width of [390, 1280])
 		await click("My trips");
 		await expect(page.getByText("Saved adventures")).toBeVisible();
 		await page.getByRole("button", { name: "Settings and privacy" }).click();
+		await checkDialogPosition(page);
 		await page.getByText("Clear saved trips", { exact: true }).click();
 		await click("Delete all demo data");
 		await click("My trips");
@@ -153,7 +177,7 @@ for (const width of [320, 390, 820, 1366])
 			await page.locator(".extraList summary").click();
 			await page.locator(".findTreasure").click();
 			const chest = page.getByRole("dialog");
-			await expect(chest).toBeVisible();
+			await checkDialogPosition(page);
 			await expect(
 				chest.getByRole("link", { name: /Ver fuente/ }),
 			).toHaveAttribute("href", /^https:/);
@@ -431,6 +455,7 @@ test.describe("Touch controls and offline screens", () => {
 			"animation-name",
 			"none",
 		);
+		await expect(page.getByRole("dialog")).toHaveCSS("animation-name", "none");
 		await page.touchscreen.tap(3, 3);
 		await expect(page.getByRole("dialog")).toBeHidden();
 		await page.locator(".findTreasure").tap();
@@ -456,9 +481,7 @@ for (const width of [320, 1366])
 			await click("About Hoploop");
 			const modal = page.getByRole("dialog");
 			await modal.getByRole("heading").click();
-			const box = await modal.boundingBox();
-			expect(box?.y).toBeGreaterThan(45);
-			expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(720);
+			await checkDialogPosition(page);
 			await expect(
 				modal.getByRole("link", { name: "LinkedIn" }),
 			).toHaveAttribute("href", "https://www.linkedin.com/in/jmbv-dev");
@@ -528,4 +551,18 @@ test("Street tile failure keeps the illustrated path usable", async ({
 		"href",
 		/travelmode=walking/,
 	);
+});
+
+test("An open sheet adapts across the tablet breakpoint", async ({ page }) => {
+	await page.setViewportSize({ width: 760, height: 644 });
+	await page.goto("/");
+	await page.getByRole("button", { name: "About Hoploop" }).click();
+	const modal = page.getByRole("dialog");
+	await checkDialogPosition(page);
+	await page.setViewportSize({ width: 761, height: 644 });
+	await checkDialogPosition(page);
+	await page.setViewportSize({ width: 600, height: 420 });
+	await checkDialogPosition(page);
+	await modal.getByRole("button", { name: "Close" }).click();
+	await expect(modal).toBeHidden();
 });

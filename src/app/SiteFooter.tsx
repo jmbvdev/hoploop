@@ -50,12 +50,13 @@ export function SiteFooter({
 			</div>
 			<Modal
 				ref={settings}
-				className="postcard footerTools"
+				className="footerTools"
 				aria-labelledby="settings-title"
 			>
 				<div className="row spread">
 					<h2 id="settings-title">{t("Settings and privacy")}</h2>
 					<button
+						className="sheetClose"
 						aria-label={t("Close")}
 						type="button"
 						onClick={() => settings.current?.close()}
@@ -114,11 +115,12 @@ export function SiteFooter({
 					</p>
 				</details>
 			</Modal>
-			<Modal ref={about} aria-labelledby="about-title" className="postcard">
+			<Modal ref={about} aria-labelledby="about-title">
 				<div className="postcardSky">
 					<img src="/hero0.webp" alt="" width="86" />
 					<button
 						type="button"
+						className="sheetClose"
 						aria-label={t("Close")}
 						onClick={() => about.current?.close()}
 					>

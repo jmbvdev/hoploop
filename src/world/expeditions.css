@@ -4,7 +4,6 @@
 .dayMap,
 .sideQuest,
 .extraList,
-.treasure,
 .daily {
 	border: var(--edge);
 	border-radius: 22px;
@@ -138,41 +137,35 @@
 		600 1.16rem Fredoka,
 		sans-serif;
 }
-.treasure {
-	position: fixed;
-	inset: 0;
-	padding: 0;
-	width: min(420px, 92vw);
-	max-height: 90svh;
-	overflow: auto;
-	color: var(--ink);
-	margin: auto;
-}
-.treasure::backdrop {
-	background: #071831ad;
-}
 .treasureScene {
 	position: relative;
-	height: 155px;
+	height: clamp(200px, 32dvh, 300px);
 	overflow: hidden;
 	background: #85c1c5;
 }
 .treasureScene .panorama {
 	position: absolute;
 	width: 100%;
+	min-height: 100%;
 	aspect-ratio: 2.25;
 	top: 50%;
 	transform: translateY(-50%);
 }
 .treasureScene .chestIcon {
 	position: absolute;
-	left: calc(50% - 65px);
-	width: 130px;
+	left: 50%;
+	translate: -50% 0;
+	width: clamp(135px, 23dvh, 200px);
 	bottom: 6px;
 	filter: drop-shadow(0 0 12px #fff3ae);
 }
+.treasureScene .sheetClose {
+	position: absolute;
+	top: 14px;
+	right: 14px;
+}
 .loot {
-	padding: 22px;
+	padding: var(--sheet-space);
 }
 .loot strong {
 	color: var(--jade);
@@ -328,6 +321,5 @@
 	}
 	.treasureScene .chestIcon {
 		width: 100px;
-		left: calc(50% - 50px);
 	}
 }
