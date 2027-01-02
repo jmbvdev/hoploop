@@ -77,9 +77,9 @@
 .character:focus-visible {
 	outline: none;
 }
-.character:focus-visible .name {
-	text-decoration: underline 3px;
-	text-underline-offset: 4px;
+.character[aria-pressed="false"]:focus-visible .name {
+	background: var(--ink);
+	color: var(--text-inverse);
 }
 .pointer {
 	position: absolute;

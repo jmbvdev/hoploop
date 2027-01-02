@@ -1,10 +1,14 @@
 import { roles, type Role } from "../../../domain/city/trip.ts";
-import { useRef, useEffect } from "react";
+import { useRef, useLayoutEffect } from "react";
 
-export function useTravelerKeyboard(role: Role, choose: (role: Role) => void) {
+export function useTravelerKeyboard(
+	role: Role,
+	choose: (role: Role) => void,
+	confirmTraveler: () => void,
+) {
 	const party = useRef<HTMLDivElement>(null);
 
-	useEffect(() => {
+	useLayoutEffect(() => {
 		function navigate(event: KeyboardEvent) {
 			const group = party.current;
 			if (
@@ -19,6 +23,7 @@ export function useTravelerKeyboard(role: Role, choose: (role: Role) => void) {
 				return;
 			if (
 				!event.key.startsWith("Arrow") &&
+				event.key !== "Enter" &&
 				event.key !== "Home" &&
 				event.key !== "End"
 			)
@@ -37,6 +42,12 @@ export function useTravelerKeyboard(role: Role, choose: (role: Role) => void) {
 			const current = focused < 0 ? roles.indexOf(role) : focused;
 			let next = current;
 			switch (event.key) {
+				case "Enter":
+					event.preventDefault();
+					if (event.repeat) return;
+					if (focused >= 0) choose(roles[focused]);
+					confirmTraveler();
+					return;
 				case "ArrowRight":
 					next++;
 					break;
@@ -66,6 +77,6 @@ export function useTravelerKeyboard(role: Role, choose: (role: Role) => void) {
 		}
 		document.addEventListener("keydown", navigate);
 		return () => document.removeEventListener("keydown", navigate);
-	}, [role, choose]);
+	}, [role, choose, confirmTraveler]);
 	return party;
 }
