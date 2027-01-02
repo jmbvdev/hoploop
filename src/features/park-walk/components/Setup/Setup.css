@@ -1,0 +1,30 @@
+@import "./fields.css";
+@import "../CharacterStep/CharacterStep.css";
+@media (max-width: 760px) {
+	.classes,
+	.tabs {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+	}
+	.grid {
+		gap: var(--space-4);
+	}
+	.grid :where(label) {
+		margin: var(--space-1) 0;
+	}
+	.tabs button,
+	.tools button {
+		padding: var(--space-4) 11px;
+	}
+	.tabs {
+		gap: 5px;
+	}
+	.setup {
+		padding: 17px;
+	}
+}
+@media (max-width: 410px) {
+	.grid {
+		grid-template-columns: 1fr;
+	}
+}

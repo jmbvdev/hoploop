@@ -1,0 +1,28 @@
+.interestList {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+	margin: 15px 0;
+}
+.interestList button {
+	font-size: 0.9rem;
+	padding: var(--space-3) var(--space-6);
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+	.themeOptions .chapterArt {
+		width: 40px;
+	}
+}
+@media (max-width: 760px) {
+	.themeOptions .chapterArt {
+		width: 36px;
+		border-radius: 9px;
+	}
+}
+@media (max-width: 370px) {
+	.themeOptions button {
+		flex-direction: column;
+		text-align: center;
+		align-items: center;
+	}
+}

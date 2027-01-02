@@ -1,0 +1,75 @@
+.panorama {
+	background-color: var(--sky);
+	background-image: url("/cities.webp");
+	background-repeat: no-repeat;
+	background-size: 201% 302%;
+	background-position: 0 0;
+}
+.panorama:not([data-scene]) {
+	background: url("/world.webp") center / cover;
+}
+.panorama:is(
+	[data-scene="canals"],
+	[data-scene="coast"],
+	[data-scene="metro"],
+	[data-scene="asia"],
+	[data-scene="latin"],
+	[data-scene="desert"]
+) {
+	background-image: url("/regions.webp");
+}
+.panorama:is([data-scene="barcelona"], [data-scene="coast"]) {
+	background-position: 100% 0;
+}
+.panorama:is([data-scene="lisbon"], [data-scene="metro"]) {
+	background-position: 0 50%;
+}
+.panorama:is([data-scene="paris"], [data-scene="asia"]) {
+	background-position: 100% 50%;
+}
+.panorama:is([data-scene="kyoto"], [data-scene="latin"]) {
+	background-position: 0 100%;
+}
+.panorama:is([data-scene="budapest"], [data-scene="desert"]) {
+	background-position: 100% 100%;
+}
+.skyline {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	border: var(--edge);
+	border-radius: var(--radius-panel);
+	aspect-ratio: 1.55;
+	display: flex;
+	align-items: end;
+	gap: var(--space-6);
+	padding: 4%;
+	box-shadow: var(--raised);
+}
+.skyline .panorama {
+	position: absolute;
+	height: 100%;
+	aspect-ratio: 2.25;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: -1;
+}
+.skyline .traveler {
+	height: 42%;
+	filter: drop-shadow(0 5px 2px #17294488);
+}
+.skyline strong {
+	font: 600 clamp(1.4rem, 3vw, 2.3rem) / 1.1 var(--font-display);
+	background: var(--surface-panel);
+	border: var(--edge);
+	border-radius: var(--radius-control);
+	padding: 7px var(--space-7);
+	box-shadow: var(--shadow-md);
+}
+@media (max-width: 760px) {
+	.skyline {
+		aspect-ratio: 2.24;
+		border-radius: var(--radius-card);
+	}
+}

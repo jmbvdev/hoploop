@@ -1,0 +1,53 @@
+.loadingTrail {
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	gap: var(--space-4);
+	min-height: 48svh;
+	font: 600 var(--text-lg) var(--font-display);
+	color: var(--text-primary);
+}
+#root > .loadingTrail {
+	min-height: 100dvh;
+	background: linear-gradient(var(--sky), var(--horizon));
+}
+.loadingTrail svg {
+	width: min(220px, 70%);
+	overflow: visible;
+}
+.loadingTrail[data-compact="true"] {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--tap);
+	font-size: var(--text-base);
+}
+.loadingTrail[data-compact="true"] svg {
+	width: 88px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.trailPack {
+		animation: trail-hop 680ms ease-in-out infinite;
+	}
+	.trailSteps {
+		animation: trail-walk 680ms linear infinite;
+	}
+	.trailSpark {
+		animation: trail-glint 1360ms steps(2) infinite;
+	}
+	@keyframes trail-hop {
+		50% {
+			transform: translateY(-6px);
+		}
+	}
+	@keyframes trail-walk {
+		to {
+			stroke-dashoffset: 11;
+		}
+	}
+	@keyframes trail-glint {
+		50% {
+			opacity: 0.25;
+		}
+	}
+}

@@ -1,0 +1,51 @@
+.journalCover .skyline {
+	aspect-ratio: 1.75;
+}
+.journalCover b {
+	color: #765000;
+	background: #ffe598;
+	border-radius: 20px;
+	padding: var(--space-2) var(--space-6);
+	white-space: nowrap;
+	margin-left: var(--space-2);
+}
+.journalPrompts {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--space-8);
+	border-top: 1px dashed #9ba9ae;
+	list-style: none;
+	padding: var(--space-9) 0 0;
+	margin: var(--space-2) 0 0;
+}
+.journalPrompts li {
+	display: flex;
+	align-items: center;
+	gap: var(--space-6);
+	line-height: 1.3;
+	font-size: 0.96rem;
+	font-weight: 750;
+}
+.journalPrompts .chapterArt {
+	width: clamp(44px, 5vw, 58px);
+	border: 3px solid var(--surface-control);
+	border-radius: var(--radius-xs);
+	outline: 1px solid var(--stroke);
+	box-shadow: 0 2px var(--stroke);
+	rotate: -4deg;
+}
+.journalPrompts li:nth-child(even) .chapterArt {
+	rotate: 4deg;
+}
+@media (max-width: 650px) {
+	.journalPrompts {
+		grid-template-columns: 1fr;
+		gap: var(--space-5);
+	}
+}
+@media (max-width: 760px) {
+	.journalCover .skyline {
+		aspect-ratio: 2;
+	}
+}

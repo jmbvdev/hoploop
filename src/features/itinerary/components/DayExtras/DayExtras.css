@@ -1,0 +1,17 @@
+@import "../TrailPath/TrailPath.css";
+@import "../Chest/Chest.css";
+@import "./layout.css";
+@import "../TreasureDialog/TreasureDialog.css";
+@import "../NearbyPlaces/NearbyPlaces.css";
+@import "../LocalTips/LocalTips.css";
+@media (max-width: 760px) {
+	.daily {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.treasureScene {
+		height: 118px;
+	}
+	.treasureScene .chestIcon {
+		width: 100px;
+	}
+}

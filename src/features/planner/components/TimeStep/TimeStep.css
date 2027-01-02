@@ -1,0 +1,32 @@
+.days,
+.hours {
+	gap: 7px;
+}
+.days button,
+.hours button {
+	flex: 1;
+	padding: var(--space-5) 0;
+}
+.hours button {
+	flex-direction: column;
+	gap: var(--space-1);
+	font-size: 1.25rem;
+}
+@media (max-width: 370px) {
+	.days {
+		gap: var(--space-3);
+	}
+	.hours button {
+		font-size: var(--text-base);
+	}
+	.hours small {
+		font-size: 0.76rem;
+	}
+}
+@media (max-width: 400px) {
+	.days {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(44px, 1fr));
+		gap: var(--space-3);
+	}
+}

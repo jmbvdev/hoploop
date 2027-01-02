@@ -1,0 +1,21 @@
+@media (max-width: 760px) {
+	.backButton {
+		flex: none;
+		width: var(--tap);
+		padding: 0;
+		border-radius: var(--radius-round);
+		border: var(--edge);
+		background: var(--surface-panel);
+		box-shadow: var(--shadow-sm);
+	}
+	.backButton svg {
+		width: 24px;
+		height: 24px;
+		stroke-width: 2.6;
+	}
+}
+@media (max-width: 760px) {
+	:where(.backButton) span {
+		display: none;
+	}
+}

@@ -1,0 +1,30 @@
+.journalEntry {
+	border-color: #b9cddd;
+	box-shadow: 0 3px #d2e3ed;
+}
+.journalEntry h3 {
+	font-size: var(--text-lg);
+}
+.entryIntro,
+.scores {
+	display: flex;
+	align-items: center;
+	gap: var(--space-6);
+	min-width: 0;
+}
+.entryIntro label {
+	flex: 1;
+}
+.entryNote {
+	grid-column: 2;
+	grid-row: 1 / span 3;
+}
+.removeMemory {
+	justify-self: start;
+}
+@media (max-width: 760px) {
+	.entryNote {
+		grid-column: auto;
+		grid-row: auto;
+	}
+}

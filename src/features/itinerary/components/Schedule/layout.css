@@ -1,0 +1,29 @@
+.chapterTitle,
+.stopLinks,
+.dayNav a {
+	display: flex;
+	align-items: center;
+	gap: var(--space-5);
+}
+.chapter,
+.localTip,
+.routeHero {
+	background: var(--surface-panel);
+	padding: clamp(18px, 2.1vw, 30px);
+	border: var(--edge);
+	border-radius: var(--radius-panel);
+	box-shadow: var(--raised);
+}
+.routeGrid,
+.routeHero {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+	align-items: start;
+	gap: clamp(18px, 2.4vw, 36px);
+}
+@media (max-width: 760px) {
+	.routeGrid {
+		grid-template-columns: 100%;
+		gap: var(--space-8);
+	}
+}

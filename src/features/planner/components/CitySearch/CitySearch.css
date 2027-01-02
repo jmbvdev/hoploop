@@ -1,0 +1,56 @@
+.citySearch {
+	position: relative;
+	margin: 0 0 var(--space-9);
+}
+.citySearch svg {
+	position: absolute;
+	left: 14px;
+}
+.citySearch input[type="search"] {
+	margin: 0;
+	padding-left: 44px;
+	font-weight: 650;
+}
+.cityChoices .panorama {
+	width: 60px;
+	aspect-ratio: 1.45;
+	border-radius: var(--radius-xs);
+	flex: none;
+}
+.question .browse,
+.question .parkLink {
+	display: flex;
+	margin: var(--space-4) auto 0;
+	border: none;
+	color: var(--jade);
+	background: var(--surface-highlight);
+}
+.cityChoices svg:last-child {
+	margin-left: auto;
+	flex: none;
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+	.cityChoices .panorama {
+		width: 44px;
+	}
+	.cityChoices svg:last-child {
+		display: none;
+	}
+}
+@media (max-width: 760px) {
+	.cityChoices .panorama {
+		width: 38px;
+		aspect-ratio: 1.2;
+	}
+	.cityChoices svg:last-child {
+		display: none;
+	}
+	.citySearch {
+		margin-bottom: var(--space-6);
+	}
+}
+@media (max-width: 370px) {
+	.cityChoices .panorama {
+		display: none;
+	}
+}

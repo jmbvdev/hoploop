@@ -1,0 +1,47 @@
+.routeHero h1 {
+	font-size: clamp(1.8rem, 3vw, 2.5rem);
+	margin: 0 0 var(--space-9);
+	text-wrap: balance;
+}
+.routeHero {
+	padding: var(--space-7);
+	align-items: center;
+	grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+.routeHero .skyline {
+	aspect-ratio: 2.2;
+	box-shadow: none;
+	border-radius: 15px;
+}
+.routeHero h1 {
+	margin-bottom: var(--space-3);
+}
+.routeHero p {
+	margin: 0 0 var(--space-6);
+}
+.routeHero small {
+	margin-top: var(--space-4);
+}
+.totals {
+	gap: var(--space-4) 24px;
+}
+.totals span {
+	font-size: 0.9rem;
+}
+.totals b {
+	display: block;
+	font-size: 1.16rem;
+}
+@media (max-width: 760px) {
+	.routeHero {
+		grid-template-columns: 100%;
+		gap: var(--space-8);
+		padding: var(--space-5);
+	}
+	.routeHero > div + div {
+		padding: 5px var(--space-3);
+	}
+	.routeHero h1 {
+		font-size: 1.6rem;
+	}
+}

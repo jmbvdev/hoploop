@@ -1,0 +1,33 @@
+.chapterArt {
+	flex: none;
+	display: block;
+	width: 52px;
+	aspect-ratio: 1;
+	border-radius: var(--radius-md);
+	background: url("/quests.webp") 0 0 / 304% 203% no-repeat;
+}
+.chapterArt:is(
+	[data-art="compass"],
+	[data-art="watch"],
+	[data-art="coins"],
+	[data-art="square"],
+	[data-art="market"],
+	[data-art="view"]
+) {
+	background-image: url("/gear.webp");
+}
+.chapterArt:is([data-art="history"], [data-art="coins"]) {
+	background-position: 99.6% 1%;
+}
+.chapterArt:is([data-art="photo"], [data-art="watch"]) {
+	background-position: 50% 1%;
+}
+.chapterArt:is([data-art="craft"], [data-art="square"]) {
+	background-position: 0 99%;
+}
+.chapterArt:is([data-art="garden"], [data-art="market"]) {
+	background-position: 50% 99%;
+}
+.chapterArt:is([data-art="music"], [data-art="view"]) {
+	background-position: 99.6% 99%;
+}

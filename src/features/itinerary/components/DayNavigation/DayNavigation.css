@@ -1,0 +1,113 @@
+.dayNav,
+.dayTools {
+	display: flex;
+	align-items: center;
+	gap: var(--space-8);
+	flex-wrap: wrap;
+	justify-content: space-between;
+}
+.dayNav {
+	margin: var(--space-12) 0 var(--space-8);
+}
+.tripProgress {
+	display: grid;
+	gap: var(--space-3);
+	min-width: 176px;
+	font-variant-numeric: tabular-nums;
+}
+.tripProgress small {
+	font-weight: 850;
+	color: var(--text-primary);
+}
+.tripProgress progress {
+	appearance: none;
+	display: block;
+	width: 100%;
+	height: 8px;
+	overflow: hidden;
+	border: 0;
+	border-radius: var(--radius-xs);
+	background: var(--track);
+	accent-color: var(--jade);
+}
+.tripProgress progress::-webkit-progress-bar {
+	background: var(--track);
+}
+.tripProgress progress::-webkit-progress-value {
+	background: var(--surface-selected);
+	border-radius: var(--radius-xs);
+}
+.tripProgress progress::-moz-progress-bar {
+	background: var(--surface-selected);
+}
+.dayPicker {
+	margin: 0 0 var(--space-9);
+	gap: var(--space-4);
+}
+.bonusJump {
+	min-height: 44px;
+}
+@media (max-width: 760px) {
+	.dayNav {
+		gap: var(--space-6);
+	}
+	.dayNav a {
+		min-height: var(--tap);
+	}
+}
+
+@media (max-width: 760px) {
+	.dayTools {
+		width: 100%;
+		gap: var(--space-4);
+	}
+	.tripProgress {
+		width: 100%;
+		grid-template-columns: auto minmax(52px, 1fr);
+		align-items: center;
+		gap: var(--space-6);
+	}
+	.dayPicker {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+		gap: var(--space-3);
+	}
+	.dayPicker button {
+		padding-inline: var(--space-3);
+	}
+	.dayNav .bonusJump {
+		gap: var(--space-2);
+	}
+	.dayTools .readJournal {
+		padding-inline: var(--space-6);
+	}
+}
+@media (max-width: 400px) {
+	.dayTools {
+		font-size: 0.91rem;
+	}
+	.dayTools .readJournal {
+		padding-inline: var(--space-4);
+	}
+}
+@media (max-width: 375px) {
+	.dayNav .bonusJump {
+		font-size: var(--text-sm);
+	}
+	.dayNav .bonusJump svg {
+		width: 16px;
+	}
+	.dayTools {
+		gap: var(--space-2);
+	}
+}
+@media (max-width: 340px) {
+	.dayTools {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--space-5);
+	}
+	.dayTools .bonusJump {
+		line-height: 1.2;
+	}
+}

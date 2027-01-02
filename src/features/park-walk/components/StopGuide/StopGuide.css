@@ -1,0 +1,4 @@
+.guide h2 {
+	font-size: var(--text-2xl);
+	margin-top: var(--space-5);
+}
