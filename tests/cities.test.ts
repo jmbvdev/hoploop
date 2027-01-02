@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cities } from "../src/world/cities.ts";
+import { cities } from "../src/domain/city/cities.ts";
 import {
 	planStops,
 	itinerary,
@@ -8,8 +8,8 @@ import {
 	themes,
 	type Day,
 	capacity,
-} from "../src/world/itinerary.ts";
-import { parseWorld, routes } from "../src/world/trip.ts";
+} from "../src/domain/city/itinerary.ts";
+import { parseWorld, routes } from "../src/domain/city/trip.ts";
 const base: Day = {
 	theme: "A walk through history",
 	hours: 6,
@@ -109,7 +109,7 @@ test("Food interests group nearby market streets before crossing Paris", () => {
 	assert.ok(chapters.every((c) => (c.travel?.metres ?? 0) < 600));
 });
 import { readFileSync } from "node:fs";
-import { communityGuide, type Listing } from "../src/world/community.ts";
+import { communityGuide, type Listing } from "../src/domain/city/community.ts";
 
 test("All community destinations produce real named stops and preserve unverified prices", () => {
 	const listings: Listing[] = JSON.parse(
@@ -154,7 +154,7 @@ import {
 	daySuggestions,
 	walkingMinutes,
 	photoUrl,
-} from "../src/world/sideTrips.ts";
+} from "../src/domain/city/sideTrips.ts";
 test("Three days of distinct side quests and unscheduled picks in all illustrated cities", () => {
 	for (const city of cities) {
 		const day = { ...base, days: 3 };

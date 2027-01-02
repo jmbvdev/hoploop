@@ -1,0 +1,51 @@
+button:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+button[aria-pressed="true"],
+button[aria-current="step"] {
+	background: var(--surface-selected);
+	color: var(--text-inverse);
+	border-color: var(--jade);
+}
+.language button[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--text-inverse);
+}
+button:hover:where(:not(:disabled)) {
+	border-color: var(--ink);
+}
+main:focus-visible {
+	outline: none;
+}
+header button:hover {
+	background: #e2f4ff;
+}
+.brand:hover {
+	background: none;
+}
+
+.primary:not(:disabled):hover {
+	background: var(--action-hover);
+}
+.countries button:hover,
+.saved:hover {
+	background: #def6ff;
+}
+.mission label {
+	margin: 17px 0;
+}
+.countries button:focus-visible {
+	outline-offset: -4px;
+}
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition: none;
+		animation: none;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.primary:active {
+		translate: none;
+	}
+}

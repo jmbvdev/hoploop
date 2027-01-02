@@ -1,8 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { decode } from "../src/travel/ai.ts";
-import { briefSchema, sample, ticket } from "../src/travel/brief.ts";
-import { plan, total, keys, sequence, open } from "../src/travel/plan.ts";
+import { decode } from "../src/domain/park-walk/suggestion.ts";
+import { briefSchema, sample, ticket } from "../src/domain/park-walk/brief.ts";
+import {
+	plan,
+	total,
+	keys,
+	sequence,
+	open,
+} from "../src/domain/park-walk/plan.ts";
 test("civil dates and time windows survive DST", () => {
 	const b = {
 		...sample,

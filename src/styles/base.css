@@ -1,0 +1,126 @@
+@font-face {
+	font-family: Fredoka;
+	src: url("/fredoka.woff2");
+	font-weight: 300 700;
+	font-display: swap;
+}
+@font-face {
+	font-family: Nunito;
+	src: url("/nunito.woff2");
+	font-weight: 200 1000;
+	font-display: swap;
+}
+:root {
+	color: var(--text-primary);
+	background: var(--horizon);
+	font: 600 16px / 1.45 var(--font-body);
+}
+* {
+	box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3 {
+	margin: 0;
+}
+button,
+input,
+textarea,
+select {
+	font: inherit;
+	color: inherit;
+	max-width: 100%;
+}
+button,
+summary,
+select,
+a,
+input[type="checkbox"] {
+	cursor: pointer;
+}
+:focus-visible {
+	outline: 4px solid var(--focus);
+	outline-offset: 3px;
+}
+h1,
+h2,
+h3,
+.brand,
+.name,
+.primary {
+	font-family: Fredoka, var(--font-body);
+	font-weight: 600;
+	line-height: 1.1;
+}
+h1 {
+	font-size: clamp(2rem, 4vw, 3rem);
+	margin: var(--space-9) 0;
+}
+h2 {
+	font-size: var(--text-xl);
+}
+p {
+	margin: var(--space-5) 0 var(--space-8);
+}
+small,
+.muted {
+	display: block;
+	color: var(--text-secondary);
+	font-size: 0.92rem;
+}
+a {
+	text-decoration: none;
+	color: var(--jade);
+	font-weight: 800;
+}
+.traveler {
+	height: 56px;
+	display: block;
+}
+.planner,
+.worldPlan {
+	margin: var(--space-11) auto;
+	max-width: 620px;
+	box-shadow: var(--raised);
+	border: var(--edge);
+}
+.planner h1,
+.worldPlan h1 {
+	font-size: clamp(1.95rem, 4vw, 2.6rem);
+}
+.eyebrow {
+	font-weight: 850;
+}
+.routeSummary {
+	font-size: 0.96rem;
+	color: #304d64;
+}
+:where(.paper),
+.timeline,
+.map,
+.budget,
+.callout {
+	border-radius: 22px;
+	border: 1px solid var(--stroke);
+	background: var(--surface-panel);
+	padding: clamp(18px, 3vw, 36px);
+	margin: var(--space-9) 0;
+}
+
+::selection {
+	color: var(--text-primary);
+	background: #ffe487;
+}
+:root {
+	scrollbar-color: #537490 #e4f2fc;
+	caret-color: var(--jade);
+}
+::placeholder {
+	color: var(--text-secondary);
+	opacity: 1;
+}
+
+a:hover {
+	color: var(--focus);
+}

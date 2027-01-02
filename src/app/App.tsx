@@ -1,59 +1,9 @@
-import { SiteFooter } from "./SiteFooter.tsx";
-import { useEffect, useState, lazy, Suspense } from "react";
-import {
-	type Adventure,
-	create,
-	current,
-	revise,
-} from "../travel/adventure.ts";
-import { Account } from "./Account.tsx";
-import { useLibrary } from "./useLibrary.ts";
-import {
-	type Session,
-	post,
-	read,
-	write,
-	download,
-	publicDemo,
-} from "./client.ts";
-import {
-	LanguageContext,
-	useLanguage,
-	type Language,
-} from "../i18n/language.ts";
-import { Icon } from "../ui/Icon.tsx";
-import { Chooser, Avatar } from "../world/Chooser.tsx";
-import { WorldJourney } from "../world/WorldJourney.tsx";
-import { destination, type Role } from "../world/trip.ts";
-const Journal = lazy(() =>
-	import("../journey/Journal.tsx").then((m) => ({ default: m.Journal })),
-);
-const Setup = lazy(() =>
-	import("../setup/Setup.tsx").then((m) => ({ default: m.Setup })),
-);
-const Journey = lazy(() =>
-	import("../journey/Journey.tsx").then((m) => ({ default: m.Journey })),
-);
-const Destination = lazy(() =>
-	import("../world/Destination.tsx").then((m) => ({ default: m.Destination })),
-);
-const CityJourney = lazy(() =>
-	import("../world/CityJourney.tsx").then((m) => ({ default: m.CityJourney })),
-);
-type Page =
-	| "journal"
-	| "destination"
-	| "library"
-	| "home"
-	| "setup"
-	| "trip"
-	| "edit"
-	| "account"
-	| "recruit";
-const invitation = publicDemo
-	? ""
-	: (location.hash.match(/^#invite=([\w-]{43})$/)?.[1] ?? "");
-if (invitation) history.replaceState(null, "", "/");
+import { useEffect, useState } from "react";
+import { type Session, post, publicDemo } from "../shared/api.ts";
+import { LanguageContext, type Language } from "../shared/i18n/language.ts";
+import { read, write } from "../shared/storage.ts";
+import { Workspace } from "./Workspace.tsx";
+
 export function App() {
 	const [language, change] = useState<Language>(() =>
 		read("hop.language", navigator.language.startsWith("es") ? "es" : "en"),
@@ -66,20 +16,21 @@ export function App() {
 				: "Hoploop · Travel adventures";
 		write("hop.language", language);
 	}, [language]);
-	const [session, set] = useState<Session | null>(null),
-		[ready, start] = useState(false),
-		[online, connect] = useState(navigator.onLine);
+	const [session, setSession] = useState<Session | null>(null);
+	const [ready, setReady] = useState(false);
+	const [online, setOnline] = useState(navigator.onLine);
+
 	useEffect(() => {
-		const up = () => connect(true),
-			down = () => connect(false);
+		const up = () => setOnline(true),
+			down = () => setOnline(false);
 		window.addEventListener("online", up);
 		window.addEventListener("offline", down);
 		if (online && !publicDemo)
 			post<Session>("session")
-				.then(set)
+				.then(setSession)
 				.catch(down)
-				.finally(() => start(true));
-		else start(true);
+				.finally(() => setReady(true));
+		else setReady(true);
 		return () => {
 			window.removeEventListener("online", up);
 			window.removeEventListener("offline", down);
@@ -95,317 +46,10 @@ export function App() {
 				change={change}
 				key={space}
 				session={session}
-				update={set}
+				update={setSession}
 				online={online}
 				space={space}
 			/>
 		</LanguageContext.Provider>
-	);
-}
-function Workspace({
-	change,
-	space,
-	session,
-	update,
-	online,
-}: {
-	change: (language: Language) => void;
-	space: string;
-	session: Session | null;
-	update: (s: Session) => void;
-	online: boolean;
-}) {
-	const { t, language } = useLanguage();
-	const [role, choose] = useState<Role>("Explorer");
-	const library = useLibrary(space, !!session?.name, online);
-	const [page, show] = useState<Page>(invitation ? "setup" : "home"),
-		[uid, select] = useState(""),
-		[invite, setInvite] = useState(invitation);
-	const [preview, propose] = useState<Adventure | null>(null);
-	useEffect(() => {
-		write("hop.space", space);
-	}, [space]);
-	const selected = library.entries.find((e) => e.trip.uid === uid)?.trip;
-	const world = selected && "country" in selected ? selected : null;
-	const active = selected && "history" in selected ? selected : null;
-	function go(to: Page) {
-		show(to);
-		propose(null);
-		window.scrollTo(0, 0);
-		document.querySelector("main")?.focus();
-	}
-	function openJournal(id: string) {
-		select(id);
-		go("journal");
-	}
-	function view(id: string) {
-		select(id);
-		go("trip");
-	}
-	return (
-		<>
-			<div className={page === "home" ? "screen home" : "screen"}>
-				<header>
-					<button type="button" className="brand" onClick={() => go("home")}>
-						<img src="/mark.svg" height="42" width="42" alt="" />
-						hoploop
-					</button>
-					<nav className="row">
-						<button
-							type="button"
-							aria-label={t("My trips")}
-							title={t("My trips")}
-							onClick={() => go("library")}
-						>
-							<Icon name="book" />
-							<span>{t("My trips")}</span>
-						</button>
-						<fieldset className="language" aria-label={t("Language")}>
-							<Icon name="globe" />
-							{(["es", "en"] as const).map((lang) => (
-								<button
-									type="button"
-									key={lang}
-									lang={lang}
-									aria-label={lang === "es" ? "Español" : "English"}
-									aria-pressed={lang === language}
-									onClick={() => change(lang)}
-								>
-									{lang.toUpperCase()}
-								</button>
-							))}
-						</fieldset>
-						{!publicDemo && (
-							<button
-								type="button"
-								className="account"
-								aria-label={session?.name ?? t("Sign in")}
-								title={session?.name ?? t("Sign in")}
-								onClick={() => go("account")}
-							>
-								<Icon name="user" />
-								<span>{session?.name ?? t("Sign in")}</span>
-							</button>
-						)}
-					</nav>
-				</header>
-				<main tabIndex={-1}>
-					{!online && (
-						<p className="callout" role="status">
-							{t("Offline · saved snapshot only. Changes stay on this device.")}
-						</p>
-					)}
-					{library.status && <p role="status">{t(library.status)}</p>}
-					{library.conflict && (
-						<div className="callout">
-							{t("Different edits found. Sync paused.")}{" "}
-							<button
-								type="button"
-								onClick={() =>
-									download(
-										library.entries.find(
-											(e) => e.trip.uid === library.conflict?.trip.uid,
-										)?.trip,
-									)
-								}
-							>
-								{t("Export private backup")}
-							</button>
-							<button type="button" onClick={library.fork}>
-								{t("Keep both as separate trips")}
-							</button>
-							<button type="button" onClick={library.resolve}>
-								{t("Discard device changes and use server copy")}
-							</button>
-						</div>
-					)}
-					<Suspense fallback={<p role="status">{t("Loading…")}</p>}>
-						{page === "home" && (
-							<Chooser
-								role={role}
-								choose={choose}
-								next={() => go("destination")}
-							/>
-						)}
-						{page === "destination" && (
-							<Destination
-								role={role}
-								back={() => go("home")}
-								guide={() => go("setup")}
-								start={(trip) => {
-									library.save(trip);
-									view(trip.uid);
-								}}
-							/>
-						)}
-						{page === "library" && (
-							<section className="paper planner library">
-								<div className="row spread">
-									<h1>{t("My trips")}</h1>
-									<button
-										className="primary"
-										type="button"
-										onClick={() => go("home")}
-									>
-										{t("New trip")}
-									</button>
-								</div>
-								{library.entries.length ? (
-									<>
-										<h2>{t("Saved adventures")}</h2>
-										{library.entries.map(({ trip }) => {
-											const global = "country" in trip;
-											return (
-												<div className="savedRow" key={trip.uid}>
-													<button
-														className="saved"
-														type="button"
-														onClick={() => view(trip.uid)}
-													>
-														<Avatar role={global ? trip.role : "Explorer"} />
-														<span>
-															{global
-																? trip.day
-																	? t(trip.city)
-																	: destination(trip, language)
-																: "Budapest · " + current(trip).brief.start}
-															<small>
-																{global
-																	? (trip.name || t(trip.role)) + " · "
-																	: ""}
-																{global
-																	? trip.stops.filter((s) => s.done).length
-																	: trip.done.length}{" "}
-																{t("visited")}
-															</small>
-														</span>
-														<Icon name="arrow" />
-													</button>
-													<button
-														type="button"
-														className="readJournal"
-														onClick={() => openJournal(trip.uid)}
-													>
-														{t("Travel journal")}
-													</button>
-												</div>
-											);
-										})}
-									</>
-								) : (
-									<p>
-										{t(
-											"Start by choosing a traveler or try the Budapest walk.",
-										)}
-									</p>
-								)}
-								<div className="guideLink">
-									<h2>{t("Budapest walking guide")}</h2>
-									<p>
-										{t(
-											"Explore City Park with walking times and a ticket budget.",
-										)}
-									</p>
-									<div className="row">
-										<button type="button" onClick={() => go("setup")}>
-											{t("Plan a walk in Budapest")}
-										</button>
-									</div>
-									{!publicDemo && session && (
-										<small>
-											{session.credits} {t("free plans left")}
-										</small>
-									)}
-								</div>
-							</section>
-						)}
-						{page === "journal" && selected && (
-							<Journal
-								key={uid}
-								trip={selected}
-								back={() => view(uid)}
-								save={library.save}
-							/>
-						)}
-						{page === "trip" && world?.day && (
-							<CityJourney
-								key={world.uid}
-								trip={world}
-								day={world.day}
-								save={library.save}
-								journal={() => openJournal(uid)}
-							/>
-						)}
-						{page === "trip" && world && !world.day && (
-							<WorldJourney
-								key={world.uid}
-								trip={world}
-								save={library.save}
-								journal={() => openJournal(uid)}
-							/>
-						)}
-						{(page === "setup" || (page === "edit" && active)) && (
-							<Setup
-								space={space}
-								initial={
-									page === "edit" && active ? current(active).brief : undefined
-								}
-								invite={invite}
-								session={session}
-								launch={(brief, plan, s) => {
-									if (page === "edit" && active) {
-										if (
-											active.expenses.length &&
-											brief.currency !== current(active).brief.currency
-										)
-											throw Error(
-												"Keep the original currency while expenses exist.",
-											);
-										const next = revise(
-											active,
-											brief,
-											{},
-											"Updated preferences",
-										);
-										view(uid);
-										propose(next);
-										return;
-									}
-									const a = create(brief, plan);
-									library.save(a);
-									if (s) {
-										update(s);
-										setInvite("");
-									}
-									view(a.uid);
-								}}
-							/>
-						)}
-						{page === "trip" && active && (
-							<Journey
-								journal={() => openJournal(uid)}
-								key={active.uid}
-								a={active}
-								save={library.save}
-								edit={() => go("edit")}
-								preview={preview}
-								propose={propose}
-							/>
-						)}
-						{!publicDemo && (page === "account" || page === "recruit") && (
-							<Account
-								key={page}
-								session={session}
-								update={update}
-								clear={library.clear}
-								pending={library.entries.some((e) => e.dirty)}
-								recruit={page === "recruit"}
-							/>
-						)}
-					</Suspense>
-				</main>
-			</div>
-			<SiteFooter recruit={() => go("recruit")} clear={library.clear} />
-		</>
 	);
 }

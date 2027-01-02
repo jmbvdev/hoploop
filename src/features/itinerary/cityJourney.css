@@ -1,0 +1,289 @@
+.chapterTitle,
+.stopLinks,
+.dayNav a {
+	display: flex;
+	align-items: center;
+	gap: var(--space-5);
+}
+.routeGrid,
+.routeHero {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+	align-items: start;
+	gap: clamp(18px, 2.4vw, 36px);
+}
+.chapter,
+.localTip,
+.routeHero {
+	background: var(--surface-panel);
+	padding: clamp(18px, 2.1vw, 30px);
+	border: var(--edge);
+	border-radius: var(--radius-panel);
+	box-shadow: var(--raised);
+}
+.routeHero h1 {
+	font-size: clamp(1.8rem, 3vw, 2.5rem);
+	margin: 0 0 var(--space-9);
+	text-wrap: balance;
+}
+.routeHero {
+	padding: var(--space-7);
+	align-items: center;
+	grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+.routeHero .skyline {
+	aspect-ratio: 2.2;
+	box-shadow: none;
+	border-radius: 15px;
+}
+.routeHero h1 {
+	margin-bottom: var(--space-3);
+}
+.routeHero p {
+	margin: 0 0 var(--space-6);
+}
+.routeHero small {
+	margin-top: var(--space-4);
+}
+.totals {
+	gap: var(--space-4) 24px;
+}
+.totals span {
+	font-size: 0.9rem;
+}
+.totals b {
+	display: block;
+	font-size: 1.16rem;
+}
+.dayNav,
+.dayTools {
+	display: flex;
+	align-items: center;
+	gap: var(--space-8);
+	flex-wrap: wrap;
+	justify-content: space-between;
+}
+.dayNav {
+	margin: var(--space-12) 0 var(--space-8);
+}
+.tripProgress {
+	display: grid;
+	gap: var(--space-3);
+	min-width: 176px;
+	font-variant-numeric: tabular-nums;
+}
+.tripProgress small {
+	font-weight: 850;
+	color: var(--text-primary);
+}
+.tripProgress progress {
+	appearance: none;
+	display: block;
+	width: 100%;
+	height: 8px;
+	overflow: hidden;
+	border: 0;
+	border-radius: var(--radius-xs);
+	background: var(--track);
+	accent-color: var(--jade);
+}
+.tripProgress progress::-webkit-progress-bar {
+	background: var(--track);
+}
+.tripProgress progress::-webkit-progress-value {
+	background: var(--surface-selected);
+	border-radius: var(--radius-xs);
+}
+.tripProgress progress::-moz-progress-bar {
+	background: var(--surface-selected);
+}
+.dayPicker {
+	margin: 0 0 var(--space-9);
+	gap: var(--space-4);
+}
+.bonusJump {
+	min-height: 44px;
+}
+
+.scheduleStops {
+	margin-bottom: var(--space-8);
+}
+.scheduleStops button {
+	width: 100%;
+	gap: var(--space-8);
+	padding: var(--space-5);
+	justify-content: start;
+	text-align: left;
+	border-radius: var(--radius-card);
+}
+.scheduleStops .chapterArt {
+	width: 66px;
+}
+.scheduleStops b {
+	font-size: 1.13rem;
+	line-height: 1.2;
+	display: block;
+	margin: 3px 0;
+}
+.scheduleStops small {
+	font-weight: 650;
+}
+.transfer {
+	border-left: 3px dotted #579a95;
+	padding: var(--space-3) var(--space-7);
+	margin-left: 42px;
+}
+.scheduleStops > div + div:where(:not(:has(.transfer))) {
+	margin-top: var(--space-4);
+}
+.chapter {
+	scroll-margin: 20px;
+}
+.chapterTitle {
+	gap: var(--space-8);
+}
+.chapterTitle .chapterArt {
+	width: clamp(68px, 8vw, 100px);
+}
+.chapterTitle h2,
+.localTip h2 {
+	margin-top: 5px;
+}
+.stopLinks {
+	flex-wrap: wrap;
+	margin: 15px 0;
+}
+.guideExtras {
+	margin: 26px 0;
+	align-items: stretch;
+}
+.localTip {
+	background: var(--cream);
+}
+.routeMap {
+	border: var(--edge);
+	border-radius: 20px;
+	background: #d9f3ea;
+	overflow: hidden;
+}
+.routeMap svg {
+	display: block;
+	width: 100%;
+	max-height: 234px;
+}
+.routeMap button {
+	width: var(--tap);
+	height: var(--tap);
+	min-height: var(--tap);
+	padding: 0;
+	border-radius: var(--radius-round);
+	border: var(--edge);
+	font-size: 18px;
+}
+.routeMap button[aria-pressed="true"] {
+	background: var(--gold-light);
+	color: var(--text-primary);
+}
+.routeMap button:focus-visible {
+	outline-offset: -5px;
+}
+.routeMap small {
+	text-align: center;
+	padding: var(--space-4);
+}
+.scheduleStops [aria-pressed="true"] small {
+	color: var(--text-inverse);
+}
+@media (max-width: 760px) {
+	.routeGrid,
+	.routeHero {
+		grid-template-columns: 100%;
+		gap: var(--space-8);
+	}
+	.routeHero {
+		padding: var(--space-5);
+	}
+	.routeHero > div + div {
+		padding: 5px var(--space-3);
+	}
+	.routeHero h1 {
+		font-size: 1.6rem;
+	}
+	.dayNav {
+		gap: var(--space-6);
+	}
+	.dayNav a {
+		min-height: var(--tap);
+	}
+	.chapterTitle h2 {
+		font-size: var(--text-lg);
+	}
+	.scheduleStops .chapterArt {
+		width: 56px;
+	}
+	.scheduleStops button {
+		gap: var(--space-6);
+	}
+	.scheduleStops b {
+		font-size: var(--text-base);
+	}
+	.transfer {
+		margin-left: 36px;
+	}
+}
+
+@media (max-width: 760px) {
+	.dayTools {
+		width: 100%;
+		gap: var(--space-4);
+	}
+	.tripProgress {
+		width: 100%;
+		grid-template-columns: auto minmax(52px, 1fr);
+		align-items: center;
+		gap: var(--space-6);
+	}
+	.dayPicker {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+		gap: var(--space-3);
+	}
+	.dayPicker button {
+		padding-inline: var(--space-3);
+	}
+	.dayNav .bonusJump {
+		gap: var(--space-2);
+	}
+	.dayTools .readJournal {
+		padding-inline: var(--space-6);
+	}
+}
+@media (max-width: 400px) {
+	.dayTools {
+		font-size: 0.91rem;
+	}
+	.dayTools .readJournal {
+		padding-inline: var(--space-4);
+	}
+}
+@media (max-width: 375px) {
+	.dayNav .bonusJump {
+		font-size: var(--text-sm);
+	}
+	.dayNav .bonusJump svg {
+		width: 16px;
+	}
+	.dayTools {
+		gap: var(--space-2);
+	}
+}
+@media (max-width: 340px) {
+	.dayTools {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--space-5);
+	}
+	.dayTools .bonusJump {
+		line-height: 1.2;
+	}
+}

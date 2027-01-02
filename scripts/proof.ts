@@ -1,6 +1,7 @@
-import { interpret } from "../src/travel/ai.ts";
-import { sample, clock } from "../src/travel/brief.ts";
-import { plan, total } from "../src/travel/plan.ts";
+import { interpret } from "../server/interpret.ts";
+import { clock } from "../src/domain/clock.ts";
+import { sample } from "../src/domain/park-walk/brief.ts";
+import { plan, total } from "../src/domain/park-walk/plan.ts";
 const start = performance.now();
 const { draft, usage } = await interpret(
 	"Somos dos en Budapest del 14 al 15 de enero de 2027, con 18000 HUF para actividades en total. Ritmo relajado, arquitectura y museos.",

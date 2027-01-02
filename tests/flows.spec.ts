@@ -2,10 +2,8 @@ import { openSavedParkWalk } from "./parkWalk.ts";
 import { expect, test, type Page } from "@playwright/test";
 const click = (page: Page, name: string) =>
 	page.getByRole("button", { name, exact: true }).click();
-test("a typed request is reviewed before a credit is consumed", async ({
-	page,
-}) => {
-	await page.setViewportSize({ width: 360, height: 800 });
+
+async function enterParkRequest(page: Page) {
 	await page.goto("/");
 	await click(page, "My trips");
 	await click(page, "Plan a walk in Budapest");
@@ -13,9 +11,16 @@ test("a typed request is reviewed before a credit is consumed", async ({
 	await page
 		.getByLabel("Trip request")
 		.fill("Budapest 2027-01-15 to 2027-01-16, 2 people, €40 architecture");
-	await click(page, "Suggest fields without AI");
+	await click(page, "Suggest fields");
 	await expect(page.getByText("people · 2")).toBeVisible();
 	await click(page, "Use suggestions and review");
+}
+
+test("a typed request is reviewed before a credit is consumed", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 360, height: 800 });
+	await enterParkRequest(page);
 	await click(page, "Trip");
 	await expect(page.getByLabel("First day")).toHaveValue("2027-01-15");
 	await expect(page.getByLabel("People")).toHaveValue("2");
@@ -26,6 +31,40 @@ test("a typed request is reviewed before a credit is consumed", async ({
 		await page.evaluate(() => document.documentElement.scrollWidth),
 	).toBeLessThanOrEqual(360);
 });
+
+test("retrying a plan keeps its request key until the traveler edits the trip", async ({
+	page,
+}) => {
+	const keys: string[] = [];
+	await page.route("**/api/generate", async (route) => {
+		keys.push(route.request().postDataJSON().key);
+		await route.fulfill({
+			status: 503,
+			json: { error: "Try again" },
+		});
+	});
+	await enterParkRequest(page);
+	await click(page, "Review");
+
+	async function attempt() {
+		await click(page, "Confirm and generate");
+		await expect(page.getByRole("status")).toHaveText("Try again");
+	}
+
+	await attempt();
+	await attempt();
+	await click(page, "Trip");
+	await page.getByLabel("People").fill("3");
+	await click(page, "Review");
+	await attempt();
+
+	expect(keys).toHaveLength(3);
+	expect(keys[0]).toBeTruthy();
+	expect(keys[1]).toBe(keys[0]);
+	expect(keys[2]).toBeTruthy();
+	expect(keys[2]).not.toBe(keys[0]);
+});
+
 test("request requires a manual decision and yields a local limited link", async ({
 	page,
 }) => {

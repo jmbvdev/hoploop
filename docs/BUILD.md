@@ -1,10 +1,12 @@
-# Feasibility and local operating policy
+# Data sources and local runtime
 
-Research snapshot 2026-12-30. Recheck terms before any remote launch. All enabled runtime components are local. No hosted account, conversion feed, map API, voice service, Stripe key or external deployment is required. Netlify builds the static demo from GitHub using netlify.toml.
+[README](../README.md) · [Budapest sources](#scope-and-evidence) · [Provider decisions](#provider-decisions) · [Local measurements](#quotas-and-measurements) · [Limits](#limits-of-the-local-prototype)
+
+These research notes date from 30 December 2026. Provider terms and ticket prices may have changed. The public site serves static files. Accounts, SQLite storage and optional text extraction run only in the local app.
 
 ## Scope and evidence
 
-The Budapest guide covers one walkable cluster and up to two civil days. Seven stops cannot credibly support a four-day Budapest itinerary. Data lives in [catalog.ts](../src/travel/catalog.ts). Each entry has a coordinate item, a primary link, an original short explanation and an observation challenge. The traveler selection uses an original fantasy landscape. Worldwide activity plans are independent of this catalogue and store the destination as a country code and optional city. No downloaded photos, venue text dumps or street tiles.
+The Budapest guide covers seven stops in City Park over one or two days. The source data lives in [catalog.ts](../src/domain/park-walk/catalog.ts). Each entry has a coordinate item, a primary link, an original short explanation and an observation challenge. The traveler selection uses an original fantasy landscape. Worldwide activity plans are independent of this catalogue and store the destination as a country code and optional city. No downloaded photos, venue text dumps or street tiles.
 
 - Coordinates derived from [Wikidata CC0](https://www.wikidata.org/wiki/Wikidata:Licensing) statements (degrees converted to decimal) for [Heroes’ Square](https://www.wikidata.org/wiki/Q299973), [Kunsthalle](https://www.wikidata.org/wiki/Q368537), [castle](https://www.wikidata.org/wiki/Q1092030), [Fine Arts](https://www.wikidata.org/wiki/Q840886), [House of Music](https://www.wikidata.org/wiki/Q108325313) and the [current Ethnography building](https://www.wikidata.org/wiki/Q636088). Building points are not guaranteed entrances. Roof and gallery share coordinates.
 - [Budapest tourism](https://budapestinfo.hu/en/spend-the-day-in-city-park-varosliget), [Kunsthalle](https://budapestinfo.hu/en/kunsthalle-en), [Liget](https://ligetbudapest.hu/en/top-locations/house-of-hungarian-music) and [roof rules](https://www.neprajz.hu/en/latogatasok/green-roof.html) supply factual context. Exterior observation budgets no admission. The public roof is accessed from outdoors. Other exterior hours are unknown.
@@ -31,9 +33,8 @@ Local generation and interpretation have separate limits. Three successful serve
 
 Hypothetical hosted budget only. On a confirmed exclusive Workers Free account, reserve 6,000 public + 2,000 invitation + 2,000 safety of 10,000 Neurons/day. At 1,600 input and 320 output tokens per complete trip, one call, no retry, round up the total per call. [Gemma](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/) at 9,091/27,273 per million gives 24 Neurons or 250 + 83 plans. [Qwen](https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/) at 40,909/290,909 gives 159 or 37 + 12. Neither remote quality nor usage measured. Never extrapolate local tokens to hosted Neurons. Require verified account-wide headroom, model eligibility, tokenizer limits, price reconciliation and atomic worst-case reservation before any call. Unknown state means zero calls.
 
-## Acceptance and backlog
+## Limits of the local prototype
 
-1. Local demonstration delivered when the walk is navigable by keyboard, prices and sources are visible, rain and ticket changes can be rejected or undone, and completion survives a reload. See verification notes.
-2. Before claiming practical multi-day coverage, add a licensed pedestrian graph, verified facilities, meal options, holiday and access data, freshness enforcement, optional start locations and more independent clusters. Only add a city after the same validation.
-3. Before any internet use, add RLS and session hardening, durable deletion and retention policies, abuse protection, real provider measurements, privacy review and audited synchronization. Review real browser speech, physical devices, keyboard and screen readers. Richer model explanations must remain tied to retrieved facts.
-4. Any hosted CI, notification delivery, provider testing or deployment is outside local mode. Real billing remains excluded pending explicit commercial, licensing, Spanish tax, consumer, privacy and unemployment-benefit review.
+The City Park planner estimates walking times and checks a limited set of opening hours. Broader coverage would require pedestrian routes, verified facilities, holiday schedules and a process for keeping the data current.
+
+The public deployment is a static build. The local API assumes a private device. Hosting that API would require a review of session security, access controls, retention, deletion, abuse prevention and synchronization. Email delivery and payment processing are outside the prototype.

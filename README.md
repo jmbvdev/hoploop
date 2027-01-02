@@ -1,41 +1,132 @@
 # Hoploop
 
-Choose one of four illustrated travelers and search for a destination. Move between interests, time and budget in any order. Switch between English and Spanish without losing the itinerary.
+[Open the live demo](https://hoploop.netlify.app/) · [Run locally](#run-locally) · [Explore the code](#architecture)
 
-**Adventure** shows stop order over a pixel-art scene. **Streets** requests the visible map tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright) on demand. Lines connect stops in order. Open the walking route for directions. The illustrated view works offline after the app has cached its files.
+How much of Kyoto can you see in six hours? Pick a travel style, set a budget and follow the stops on an illustrated map. Mark the places you visit and turn your notes into a PDF journal. You can switch between English and Spanish at any point in the trip.
 
-**Travel journal** combines notes, ratings, visits, extra memories and discoveries. The browser builds the illustrated PDF on the device. It includes private notes. Anyone with a copy can read them.
+## Contents
 
-**My trips** also includes a detailed walking guide for seven City Park stops in Budapest. Plan one or two days, compare revisions, track expenses and save visits.
+- [Try a trip](#try-a-trip)
+- [Architecture](#architecture)
+- [How a trip works](#how-a-trip-works)
+- [Design system](#design-system)
+- [Tools](#tools)
+- [Run locally](#run-locally)
+- [Checks and builds](#checks-and-builds)
+- [Data and privacy](#data-and-privacy)
+- [Optional local features](#optional-local-features)
+
+## Try a trip
+
+1. Choose **Explorer**, select **Kyoto** and allow six hours. On the budget screen, switch between **Free visits only** and **No limit**. Watch what happens to the museum visit.
+2. Create the itinerary and select a stop. **Adventure** shows the route over an illustration. **Streets** shows the same stops on [OpenStreetMap](https://www.openstreetmap.org/copyright). Lines indicate visit order. Open the walking route for directions.
+3. Mark a visit, add a note and open **Travel journal**. Give the stop a rating and download the PDF. Reopen the trip from **My trips** to pick up where you left off.
+
+For a different planning problem, open **My trips → Plan a walk in Budapest**. The City Park guide lets you compare routes, protect a timed visit and track expenses across one or two days.
+
+## Architecture
+
+Hoploop has two builds. The **public demo** runs in the browser and saves trips on that device. The **local app** adds accounts, private trip sync and a Node.js API backed by SQLite. Both builds use the same React screens and scheduling rules.
+
+```mermaid
+flowchart TD
+  App[App and Workspace] --> Screens[React features]
+  Screens --> Shared[Shared UI, language and browser adapters]
+  Screens --> Rules[Trip models and scheduling rules]
+  Shared --> Rules
+  Shared --> Storage[Browser storage]
+  Shared -. Local app only .-> API[Node.js API]
+  API --> Rules
+  API --> DB[(SQLite)]
+```
+
+[App](src/app/App.tsx) restores the language and session. [Workspace](src/app/Workspace.tsx) owns navigation and the selected trip ID. It looks up the current trip in the library, so the itinerary and journal always read from the same saved record.
+
+| Directory | Responsibility |
+| --- | --- |
+| [`src/app`](src/app) | Compose screens, load larger views on demand and render the shared header and footer. |
+| [`src/features`](src/features) | Keep each screen’s components, hooks and styles together. The seven areas are home, planner, itinerary, library, journal, park walk and account. |
+| [`src/domain`](src/domain) | Define trip schemas, build routes, calculate distances and reconcile edits. These modules run independently of React. |
+| [`src/shared`](src/shared) | Provide reusable controls, city artwork, translations, storage and the HTTP client. |
+| [`src/styles`](src/styles) | Define design tokens, document defaults, shared controls and interaction states. |
+| [`server`](server) | Validate requests, manage sessions and store versioned trips. The optional model client lives here. |
+| [`scripts`](scripts) and [`tests`](tests) | Prepare offline assets, inspect the demo build and exercise the app from individual rules through browser journeys. |
+
+Features communicate through callbacks in `Workspace`. For example, the itinerary asks to open the journal by ID. It has no dependency on the journal component or PDF library. [Architecture tests](tests/architecture.test.ts) check import direction, cycles and stylesheet references.
+
+## How a trip works
+
+### Plan a city visit
+
+[Destination](src/features/planner/Destination.tsx) combines the illustrated guides with a searchable catalog. [TripQuestions](src/features/planner/TripQuestions.tsx) keeps activity choices by destination and budgets by currency. You can change cities and return without losing those choices.
+
+[planStops](src/domain/city/itinerary.ts) scores the activities that fit the time left in each day. It weighs interests and walking distance, and reserves stops for later days. The result is a suggested order. Street directions come from a separate map link.
+
+The [City Park planner](src/domain/park-walk/plan.ts) uses a different approach. With seven stops and a two-day limit, it can compare possible orders against opening hours, timed visits and ticket costs. [The walkthrough](docs/PROJECT-WALKTHROUGH.md#how-the-planner-works) explains the estimates and trade-offs.
+
+### Save and resume
+
+[useTripProgress](src/features/itinerary/useTripProgress.ts) keeps the selected stop separate from the next unvisited stop. Looking back at yesterday’s notes leaves today’s progress intact.
+
+[useLibrary](src/features/library/useLibrary.ts) saves changes to the browser. For signed-in local users it also sends the expected trip version to the server. If two copies of a city trip differ only in which stops were visited, [reconciliation](src/domain/library.ts) combines those visits. Conflicting notes pause sync so the traveler can keep both copies or choose the server version.
+
+### Export a journal
+
+[Journal](src/features/journal/Journal.tsx) loads the [PDF renderer](src/features/journal/journalPdf.ts) when you request an export. The browser builds the file on the device. It includes private notes, so read it before sharing.
+
+## Design system
+
+[Tokens](src/styles/tokens.css) define the palette, type scale, spacing, radii, shadows and touch targets. Controls use names tied to their purpose. For example, `--surface-selected` supplies the background for a selected option, while `--action-primary` fills the main action.
+
+[The app stylesheet](src/app/site.css) sets the order for global rules. Screens such as [the planner](src/features/planner/planner.css) and [the itinerary](src/features/itinerary/cityJourney.css) own their responsive layouts. [Shared controls](src/shared/ui) handle details such as picker navigation and dialog dismissal.
+
+## Tools
+
+| Tool | Use in Hoploop |
+| --- | --- |
+| React 19 and strict TypeScript | Screen composition, typed trip models and local interaction state |
+| Vite | Separate local and demo builds, with code splitting for larger screens and PDF export |
+| Zod | Validate trip data, user input and API payloads at runtime |
+| Node.js and SQLite | Serve the local app and apply account and trip changes in transactions |
+| pdf-lib | Create the illustrated journal in the browser |
+| Biome, Node’s test runner and Playwright | Check source code, domain rules, API behavior and browser flows |
 
 ## Run locally
 
-Use Node 26.15 and npm. With dependencies already installed, start at the second command. The first requires a populated local npm cache.
+Use Node.js 26.15 and npm. Skip the first command if dependencies are already installed. With a populated npm cache, you can add `--offline` to `npm ci`.
 
 ```sh
-npm ci --offline --ignore-scripts --no-audit --no-fund
+npm ci --ignore-scripts --no-audit --no-fund
 npm run build
 npm start
 ```
 
-Open [127.0.0.1:4173](http://127.0.0.1:4173). The Node server binds only to loopback. Keep the same origin for cookies and offline data. The production shell is cached on first use. Rebuild and restart after changes. Use `npm run verify` for all local checks with installed Chrome or `npm run check` without browser tests.
+Open [127.0.0.1:4173](http://127.0.0.1:4173). The server listens on loopback. Keep the same origin for cookies and offline data. Rebuild and restart after changes.
 
-No GitHub Actions, billing credentials, tokens or model downloads needed. Use synthetic data on a private device. SQLite lives in the ignored `.local` folder. Guest routes stay on the device. Sign in before creating a trip for private server saves.
+## Checks and builds
 
-## Public Netlify demo
+| Command | What it covers |
+| --- | --- |
+| `npm run check` | Lint, TypeScript, unit and integration tests, local production build |
+| `npm run verify` | Everything in `check` plus local Playwright flows in installed Chrome |
+| `npm run build:demo` | Static build and checks for unexpected files and server references |
+| `npm run test:demo` | Playwright against the static build, including keyboard, touch, translation and offline flows |
 
-Run `npm run build:demo` and `npm run test:demo`. The output is a separate, browser-only planner. For a Git-connected project, `netlify.toml` selects that build and publishes only `netlify-demo/`. No GitHub Actions workflow is needed. Verify the team's Free plan and remaining usage before triggering production. The build checks the output file list and rejects local server references. For a manual deploy, upload only `netlify-demo/`, never the repository or the local app's `dist/`.
+Run the demo build before its browser tests. [Netlify](netlify.toml) publishes only `netlify-demo/`. The local app uses `dist/`.
 
-The public version uses keyword hints and deterministic scheduling. Trips and progress stay in the current browser. There is no login, model, email service, billing, server sync or generation credit use. In the footer, **Settings and privacy → Clear saved trips** removes this browser's demo data. The local-only server features described below remain available separately.
+## Data and privacy
+
+- [Six illustrated guides](src/domain/city/cities.ts) cover Barcelona, Budapest, Kyoto, Lisbon, Madrid and Paris. The [extended catalog](public/destinations.json) draws on 500 guides from [English Wikivoyage contributors](https://en.wikivoyage.org/wiki/) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Outside the catalog, you can choose activities and look up places manually.
+- Times, distances and prices are estimates. Check access, opening times and ticket availability before you go. See [Budapest sources and assumptions](docs/BUILD.md#scope-and-evidence).
+- The [service worker](public/sw.js) caches application assets for offline visits. It skips API responses and external map tiles. Opening directions shares the route with Google Maps.
+- Clear public demo data under **Settings and privacy → Clear saved trips**. Local accounts use SQLite in `.local/`. Browser storage and the database are unencrypted. Use sample data on a private device.
 
 ## Optional local features
 
-- Text hints work without inference. To enable actual extraction separately, use an existing llama.cpp server with Qwen3 4B Instruct 2507 Q4_K_M on 127.0.0.1 port 18776, context 4096, one slot. Set `LOCAL_AI=1` for the Node process. The optional `npm run proof` directly invokes that model on a synthetic request, regardless of the app setting. Leave it unused for zero inference.
-- For the test inbox, set a private random `ADMIN_SECRET` of at least 32 characters in the server environment before starting. Enter it under Administrator while signed in. Clear it and restart after enrollment. Never commit it. [Environment example](.env.example) lists settings, with no automatic dotenv loading.
-- Invitations stay local. Email is off. Membership uses signed local events only. No card fields or payment processor.
+The server reads environment variables at startup. See [.env.example](.env.example). It does not load dotenv files automatically.
 
-## What to inspect
+- **Request parsing** — Keyword matching works by default. To try the optional model, run llama.cpp with Qwen3 4B Instruct 2507 Q4_K_M at `127.0.0.1:18776` with a 4096-token context and one slot. Set `LOCAL_AI=1` for the Node process. The separate `npm run proof` script sends a synthetic request directly to the model regardless of that flag.
+- **Demo access** — Set a random `ADMIN_SECRET` of at least 32 characters. Sign in, enter it under Administrator, then clear the variable and restart the server. Keep the secret out of Git.
+- **Invitations and membership** — Invitations stay local. Membership changes use signed test events. The app sends no email and processes no payments.
 
-[Walkthrough, architecture, API and verification](docs/PROJECT-WALKTHROUGH.md) · [Data sources, costs, model evidence and backlog](docs/BUILD.md)
-
-The Budapest map shows estimated legs. Check actual paths, accessibility, holiday hours and prices before traveling. Worldwide itineraries are activity suggestions. Only the Budapest guide includes sourced stops, estimated distances, opening hours and ticket budgets. There is no live routing, weather or booking. The Node backend is for local use only.
+[API contract](docs/PROJECT-WALKTHROUGH.md#api-contract) · [Local model notes](docs/BUILD.md#quotas-and-measurements) · [Back to top](#hoploop)

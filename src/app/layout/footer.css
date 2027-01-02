@@ -1,0 +1,129 @@
+.siteFooter {
+	background: var(--surface-panel);
+	border-top: var(--edge);
+}
+.footerActions,
+.contactLinks,
+.contactLinks a {
+	display: flex;
+	align-items: center;
+}
+.footerActions {
+	justify-content: center;
+	gap: var(--space-8);
+	padding: var(--space-4) var(--space-3);
+}
+.footerActions button {
+	background: none;
+	border: none;
+	padding: var(--space-3) var(--space-6);
+	color: var(--text-primary);
+	font-size: 0.96rem;
+}
+.footerActions button:hover {
+	background: var(--surface-highlight);
+	color: var(--jade);
+}
+.footerActions svg {
+	width: 19px;
+	color: var(--jade);
+}
+.footerActions .settingsToggle {
+	width: 44px;
+	background: var(--surface-highlight);
+	border-radius: var(--radius-round);
+}
+.footerTools .spread {
+	flex-wrap: nowrap;
+}
+.footerTools summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-6);
+}
+.footerTools summary::-webkit-details-marker {
+	display: none;
+}
+.footerTools summary svg {
+	width: 17px;
+}
+.footerTools details[open] summary svg {
+	rotate: 45deg;
+}
+.footerTools .erase {
+	color: #992e28;
+}
+.contactLinks {
+	flex-wrap: wrap;
+}
+.postcardSky {
+	display: flex;
+	align-items: start;
+	justify-content: space-between;
+	height: clamp(110px, 22svh, 185px);
+	background: var(--sky) url("/world.webp") center 60% / cover;
+	padding: var(--space-6);
+	border-bottom: var(--edge);
+}
+.postcardSky img {
+	align-self: end;
+	width: auto;
+	height: 82%;
+	margin-left: 5%;
+}
+.postcardCopy {
+	padding: var(--sheet-space);
+}
+.postcardCopy h2 {
+	font-size: 1.85rem;
+}
+.postcardCopy strong {
+	font: 600 1.15rem var(--font-display);
+}
+.contactLinks {
+	margin-top: var(--space-7);
+	border-top: 1px dashed #9ba9ae;
+	padding-top: var(--space-4);
+	gap: 0 var(--space-10);
+}
+.contactLinks a {
+	gap: 5px;
+	min-height: var(--tap);
+	flex-wrap: nowrap;
+}
+
+@media (max-width: 490px) {
+	.footerActions {
+		gap: var(--space-2);
+		padding-block: var(--space-3);
+	}
+	.footerActions button {
+		font-size: 0.9rem;
+		padding-inline: var(--space-3);
+		gap: 5px;
+	}
+}
+
+@media (width > 760px) {
+	.postcardSky {
+		height: clamp(185px, 32dvh, 320px);
+		padding: var(--space-10);
+	}
+	.postcardSky img {
+		height: 78%;
+	}
+	.postcardCopy p {
+		margin-block: var(--space-10);
+	}
+	.contactLinks {
+		margin-top: var(--space-12);
+		padding-top: var(--space-8);
+	}
+	.footerTools .spread {
+		margin-bottom: 28px;
+	}
+	.footerTools summary {
+		padding-block: var(--space-7);
+	}
+}
