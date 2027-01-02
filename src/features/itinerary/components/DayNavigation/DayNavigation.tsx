@@ -1,6 +1,6 @@
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
 import { Icon } from "../../../../shared/ui/Icon/Icon.tsx";
-import { type ScheduleModel } from "../../hooks/useSchedule.ts";
+import type { ScheduleModel } from "../../hooks/useSchedule.ts";
 
 export function DayNavigation({
 	count,

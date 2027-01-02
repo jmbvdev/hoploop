@@ -1,6 +1,6 @@
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
 import { post, type Session } from "../../../../shared/api.ts";
-import { type AccountActions } from "../../hooks/useAccount.ts";
+import type { AccountActions } from "../../hooks/useAccount.ts";
 
 export function SignInForm({ actions }: { actions: AccountActions }) {
 	const { t } = useLanguage();

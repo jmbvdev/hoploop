@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { type Guide } from "../../../domain/city/cities.ts";
+import type { Guide } from "../../../domain/city/cities.ts";
 import { planStops, type Day } from "../../../domain/city/itinerary.ts";
 import {
 	activities,

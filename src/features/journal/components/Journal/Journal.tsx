@@ -1,7 +1,7 @@
 import { BackButton } from "../../../../shared/ui/BackButton/BackButton.tsx";
 import { useState } from "react";
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
-import { type Trip } from "../../../../domain/library.ts";
+import type { Trip } from "../../../../domain/library.ts";
 import { memoryLimit } from "../../../../domain/journal.ts";
 import { JournalCover } from "../JournalCover/JournalCover.tsx";
 import { JournalEntry } from "../JournalEntry/JournalEntry.tsx";

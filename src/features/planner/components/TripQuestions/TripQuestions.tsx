@@ -1,7 +1,7 @@
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
 import { Icon } from "../../../../shared/ui/Icon/Icon.tsx";
-import { type Guide } from "../../../../domain/city/cities.ts";
-import { type Role, type WorldTrip } from "../../../../domain/city/trip.ts";
+import type { Guide } from "../../../../domain/city/cities.ts";
+import type { Role, WorldTrip } from "../../../../domain/city/trip.ts";
 import { useTripPreferences } from "../../hooks/useTripPreferences.ts";
 import { InterestsStep } from "../InterestsStep/InterestsStep.tsx";
 import { TimeStep } from "../TimeStep/TimeStep.tsx";

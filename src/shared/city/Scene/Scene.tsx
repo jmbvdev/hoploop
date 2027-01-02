@@ -1,4 +1,4 @@
-import { type Role } from "../../../domain/city/trip.ts";
+import type { Role } from "../../../domain/city/trip.ts";
 import { Avatar } from "../Avatar/Avatar.tsx";
 import "./Scene.css";
 

@@ -2,7 +2,7 @@ import { useLanguage } from "../../../shared/i18n/hooks/useLanguage.ts";
 import { Modal } from "../../../shared/ui/Modal/Modal.tsx";
 import { Icon } from "../../../shared/ui/Icon/Icon.tsx";
 import { publicDemo } from "../../../shared/api.ts";
-import { type RefObject } from "react";
+import type { RefObject } from "react";
 import { PostcardHeader } from "../PostcardHeader/PostcardHeader.tsx";
 
 export function SettingsDialog({

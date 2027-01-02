@@ -1,7 +1,7 @@
 import { Picker } from "../../../../shared/ui/Picker/Picker.tsx";
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
 import { capacity } from "../../../../domain/city/itinerary.ts";
-import { type TripPreferences } from "../../hooks/useTripPreferences.ts";
+import type { TripPreferences } from "../../hooks/useTripPreferences.ts";
 
 export function TimeStep({
 	schedule,

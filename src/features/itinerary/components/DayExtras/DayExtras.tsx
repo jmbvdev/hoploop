@@ -1,9 +1,9 @@
 import { Picker } from "../../../../shared/ui/Picker/Picker.tsx";
 import { useState, useRef } from "react";
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
-import { type Guide } from "../../../../domain/city/cities.ts";
-import { type Chapter } from "../../../../domain/city/itinerary.ts";
-import { type WorldTrip } from "../../../../domain/city/trip.ts";
+import type { Guide } from "../../../../domain/city/cities.ts";
+import type { Chapter } from "../../../../domain/city/itinerary.ts";
+import type { WorldTrip } from "../../../../domain/city/trip.ts";
 import { LocalTips } from "../LocalTips/LocalTips.tsx";
 import { NearbyPlaces } from "../NearbyPlaces/NearbyPlaces.tsx";
 import { TreasureDialog } from "../TreasureDialog/TreasureDialog.tsx";

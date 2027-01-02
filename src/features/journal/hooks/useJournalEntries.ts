@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLanguage } from "../../../shared/i18n/hooks/useLanguage.ts";
-import { type Trip } from "../../../domain/library.ts";
+import type { Trip } from "../../../domain/library.ts";
 import { today, type Memory } from "../../../domain/journal.ts";
 import { places, ids, type Id } from "../../../domain/park-walk/catalog.ts";
 import { current } from "../../../domain/park-walk/adventure.ts";

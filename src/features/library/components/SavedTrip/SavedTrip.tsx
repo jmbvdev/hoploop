@@ -1,6 +1,6 @@
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
 import { current } from "../../../../domain/park-walk/adventure.ts";
-import { type Trip } from "../../../../domain/library.ts";
+import type { Trip } from "../../../../domain/library.ts";
 import { Icon } from "../../../../shared/ui/Icon/Icon.tsx";
 import { Avatar } from "../../../../shared/city/Avatar/Avatar.tsx";
 import { destination } from "../../../../domain/city/trip.ts";

@@ -1,9 +1,9 @@
 import { useRef } from "react";
 import { useLanguage } from "../../../shared/i18n/hooks/useLanguage.ts";
-import { type Guide } from "../../../domain/city/cities.ts";
+import type { Guide } from "../../../domain/city/cities.ts";
 import { useTripProgress } from "./useTripProgress.ts";
 import { missions } from "../../../domain/city/content.ts";
-import { type WorldTrip } from "../../../domain/city/trip.ts";
+import type { WorldTrip } from "../../../domain/city/trip.ts";
 import {
 	itinerary,
 	localMoney,

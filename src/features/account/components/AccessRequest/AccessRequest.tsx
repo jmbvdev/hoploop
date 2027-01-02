@@ -1,7 +1,7 @@
 import { Picker } from "../../../../shared/ui/Picker/Picker.tsx";
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
 import { post } from "../../../../shared/api.ts";
-import { type AccountActions } from "../../hooks/useAccount.ts";
+import type { AccountActions } from "../../hooks/useAccount.ts";
 
 export function AccessRequest({ actions }: { actions: AccountActions }) {
 	const { t } = useLanguage();

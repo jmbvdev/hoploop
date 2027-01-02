@@ -1,9 +1,6 @@
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
 import { Art } from "../../../../shared/city/Art/Art.tsx";
-import {
-	type Entry,
-	type JournalEntries,
-} from "../../hooks/useJournalEntries.ts";
+import type { Entry, JournalEntries } from "../../hooks/useJournalEntries.ts";
 import { Stars } from "../Stars/Stars.tsx";
 
 export function JournalEntry({

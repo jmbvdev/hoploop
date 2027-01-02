@@ -1,6 +1,6 @@
 import { RouteLine } from "../RouteLine/RouteLine.tsx";
 import { useState } from "react";
-import { type Chapter } from "../../../../domain/city/itinerary.ts";
+import type { Chapter } from "../../../../domain/city/itinerary.ts";
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
 import { ChapterArt } from "../../../../shared/city/ChapterArt/ChapterArt.tsx";
 import { markerPositions, streetMap } from "../../utils/streetMap.ts";

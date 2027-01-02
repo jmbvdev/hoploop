@@ -4,7 +4,7 @@ import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
 import { Scene } from "../../../../shared/city/Scene/Scene.tsx";
 import { Art } from "../../../../shared/city/Art/Art.tsx";
 import { TripQuestions } from "../TripQuestions/TripQuestions.tsx";
-import { type Role, type WorldTrip } from "../../../../domain/city/trip.ts";
+import type { Role, WorldTrip } from "../../../../domain/city/trip.ts";
 import { useDestinationSearch } from "../../hooks/useDestinationSearch.ts";
 import { CitySearch } from "../CitySearch/CitySearch.tsx";
 import { steps } from "../../utils/steps.ts";

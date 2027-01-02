@@ -1,6 +1,6 @@
 import { TravelLink } from "../../../../shared/ui/TravelLink/TravelLink.tsx";
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
-import { type Guide } from "../../../../domain/city/cities.ts";
+import type { Guide } from "../../../../domain/city/cities.ts";
 import {
 	localMoney,
 	reviewDate,

@@ -1,5 +1,5 @@
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
-import { type Entry } from "../../hooks/useJournalEntries.ts";
+import type { Entry } from "../../hooks/useJournalEntries.ts";
 
 export function Stars({ entry }: { entry: Entry }) {
 	const { t } = useLanguage();

@@ -1,5 +1,5 @@
 import { useLanguage } from "../../../shared/i18n/hooks/useLanguage.ts";
-import { type Language } from "../../../shared/i18n/language.ts";
+import type { Language } from "../../../shared/i18n/language.ts";
 import { Icon } from "../../../shared/ui/Icon/Icon.tsx";
 
 export function LanguageSwitcher({

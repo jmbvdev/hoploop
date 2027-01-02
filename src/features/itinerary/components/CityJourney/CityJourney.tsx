@@ -2,7 +2,7 @@ import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
 import { cityFor } from "../../../../domain/city/cities.ts";
 import { communityGuide } from "../../../../domain/city/community.ts";
 import { useCatalog } from "../../../../shared/city/hooks/useCatalog.ts";
-import { type ScheduleProps } from "../../hooks/useSchedule.ts";
+import type { ScheduleProps } from "../../hooks/useSchedule.ts";
 import { Schedule } from "../Schedule/Schedule.tsx";
 import { LoadingTrail } from "../../../../shared/ui/LoadingTrail/LoadingTrail.tsx";
 

@@ -1,6 +1,6 @@
 import { TravelLink } from "../../../../shared/ui/TravelLink/TravelLink.tsx";
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
-import { type Location } from "../../../../domain/city/cities.ts";
+import type { Location } from "../../../../domain/city/cities.ts";
 import { mapRoute } from "../../../../domain/city/itinerary.ts";
 import { walkingMinutes } from "../../../../domain/city/sideTrips.ts";
 

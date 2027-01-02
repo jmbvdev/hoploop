@@ -1,5 +1,5 @@
 import "./Schedule.css";
-import { type Guide } from "../../../../domain/city/cities.ts";
+import type { Guide } from "../../../../domain/city/cities.ts";
 import { useSchedule, type ScheduleProps } from "../../hooks/useSchedule.ts";
 import { RouteSummary } from "../RouteSummary/RouteSummary.tsx";
 import { DayNavigation } from "../DayNavigation/DayNavigation.tsx";

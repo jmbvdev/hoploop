@@ -18,12 +18,12 @@ import { Account } from "../../../features/account/components/Account/Account.ts
 import { useLibrary } from "../../../features/library/hooks/useLibrary.ts";
 import { type Session, publicDemo } from "../../../shared/api.ts";
 import { write } from "../../../shared/storage.ts";
-import { type Language } from "../../../shared/i18n/language.ts";
+import type { Language } from "../../../shared/i18n/language.ts";
 import { SiteHeader } from "../../layout/SiteHeader/SiteHeader.tsx";
 import { SyncNotice } from "../../../features/library/components/SyncNotice/SyncNotice.tsx";
 import { Chooser } from "../../../features/home/components/Chooser/Chooser.tsx";
 import { WorldJourney } from "../../../features/itinerary/components/WorldJourney/WorldJourney.tsx";
-import { type Role } from "../../../domain/city/trip.ts";
+import type { Role } from "../../../domain/city/trip.ts";
 import { LoadingTrail } from "../../../shared/ui/LoadingTrail/LoadingTrail.tsx";
 import { useNavigation } from "../../hooks/useNavigation.ts";
 

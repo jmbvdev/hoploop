@@ -32,7 +32,8 @@ export function useTravelerKeyboard(role: Role, choose: (role: Role) => void) {
 				return;
 			if (document.querySelector("dialog[open]")) return;
 			const buttons = Array.from(group.querySelectorAll("button"));
-			const focused = buttons.findIndex((button) => button === target);
+			const focused =
+				target instanceof HTMLButtonElement ? buttons.indexOf(target) : -1;
 			const current = focused < 0 ? roles.indexOf(role) : focused;
 			let next = current;
 			switch (event.key) {

@@ -1,8 +1,8 @@
 import { Picker } from "../../../../shared/ui/Picker/Picker.tsx";
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
-import { type Guide } from "../../../../domain/city/cities.ts";
+import type { Guide } from "../../../../domain/city/cities.ts";
 import { localMoney, wantsTicket } from "../../../../domain/city/itinerary.ts";
-import { type TripPreferences } from "../../hooks/useTripPreferences.ts";
+import type { TripPreferences } from "../../hooks/useTripPreferences.ts";
 
 export function BudgetStep({
 	city,

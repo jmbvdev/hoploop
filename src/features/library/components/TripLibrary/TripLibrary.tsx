@@ -1,5 +1,5 @@
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
-import { type Trip } from "../../../../domain/library.ts";
+import type { Trip } from "../../../../domain/library.ts";
 import { SavedTrip } from "../SavedTrip/SavedTrip.tsx";
 
 type TripLibraryProps = {

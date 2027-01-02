@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLanguage } from "../../../shared/i18n/hooks/useLanguage.ts";
-import { type Trip } from "../../../domain/library.ts";
-import { type JournalEntries } from "./useJournalEntries.ts";
+import type { Trip } from "../../../domain/library.ts";
+import type { JournalEntries } from "./useJournalEntries.ts";
 
 export function useJournalExport(
 	trip: Trip,

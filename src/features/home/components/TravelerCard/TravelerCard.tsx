@@ -1,7 +1,7 @@
 import { Avatar } from "../../../../shared/city/Avatar/Avatar.tsx";
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
 import { Icon } from "../../../../shared/ui/Icon/Icon.tsx";
-import { type Role } from "../../../../domain/city/trip.ts";
+import type { Role } from "../../../../domain/city/trip.ts";
 
 export function TravelerCard({
 	role,

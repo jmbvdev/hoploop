@@ -1,6 +1,6 @@
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
 import { ChapterArt } from "../../../../shared/city/ChapterArt/ChapterArt.tsx";
-import { type ScheduleModel } from "../../hooks/useSchedule.ts";
+import type { ScheduleModel } from "../../hooks/useSchedule.ts";
 
 export function StopList({
 	today,

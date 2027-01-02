@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { type Adventure } from "../../domain/park-walk/adventure.ts";
+import type { Adventure } from "../../domain/park-walk/adventure.ts";
 import { publicDemo } from "../../shared/api.ts";
 
 type Page =

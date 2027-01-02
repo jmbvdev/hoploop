@@ -1,6 +1,6 @@
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
 import { Scene } from "../../../../shared/city/Scene/Scene.tsx";
-import { type ScheduleModel } from "../../hooks/useSchedule.ts";
+import type { ScheduleModel } from "../../hooks/useSchedule.ts";
 
 export function RouteSummary({
 	trip,

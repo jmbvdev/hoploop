@@ -1,6 +1,6 @@
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
 import { missions } from "../../../../domain/city/content.ts";
-import { type Guide } from "../../../../domain/city/cities.ts";
+import type { Guide } from "../../../../domain/city/cities.ts";
 import { themes } from "../../../../domain/city/itinerary.ts";
 import {
 	activities,
@@ -8,7 +8,7 @@ import {
 	type Theme,
 } from "../../../../domain/city/trip.ts";
 import { Art } from "../../../../shared/city/Art/Art.tsx";
-import { type TripPreferences } from "../../hooks/useTripPreferences.ts";
+import type { TripPreferences } from "../../hooks/useTripPreferences.ts";
 
 const themeArt: Record<Theme, string> = {
 	"City highlights": "square",

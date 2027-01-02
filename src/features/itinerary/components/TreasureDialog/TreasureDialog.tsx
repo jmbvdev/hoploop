@@ -3,7 +3,7 @@ import { Icon } from "../../../../shared/ui/Icon/Icon.tsx";
 import { Modal } from "../../../../shared/ui/Modal/Modal.tsx";
 import { TravelLink } from "../../../../shared/ui/TravelLink/TravelLink.tsx";
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
-import { type Guide } from "../../../../domain/city/cities.ts";
+import type { Guide } from "../../../../domain/city/cities.ts";
 import type { daySuggestions } from "../../../../domain/city/sideTrips.ts";
 import { PhotoLink } from "../PhotoLink/PhotoLink.tsx";
 import type { RefObject } from "react";

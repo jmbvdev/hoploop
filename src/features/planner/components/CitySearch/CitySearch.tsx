@@ -2,7 +2,7 @@ import { publicDemo } from "../../../../shared/api.ts";
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
 import { countryName } from "../../../../domain/city/trip.ts";
 import { Icon } from "../../../../shared/ui/Icon/Icon.tsx";
-import { type DestinationSearch } from "../../hooks/useDestinationSearch.ts";
+import type { DestinationSearch } from "../../hooks/useDestinationSearch.ts";
 import { LoadingTrail } from "../../../../shared/ui/LoadingTrail/LoadingTrail.tsx";
 
 export function CitySearch({

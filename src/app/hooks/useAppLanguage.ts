@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { type Language } from "../../shared/i18n/language.ts";
+import type { Language } from "../../shared/i18n/language.ts";
 import { read, write } from "../../shared/storage.ts";
 
 export function useAppLanguage() {

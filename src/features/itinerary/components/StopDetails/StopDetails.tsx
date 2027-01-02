@@ -6,7 +6,7 @@ import { articleUrl } from "../../../../domain/city/community.ts";
 import { missions } from "../../../../domain/city/content.ts";
 import { searchUrl } from "../../../../domain/city/trip.ts";
 import { PhotoLink } from "../PhotoLink/PhotoLink.tsx";
-import { type ScheduleModel } from "../../hooks/useSchedule.ts";
+import type { ScheduleModel } from "../../hooks/useSchedule.ts";
 import { Access } from "../Access/Access.tsx";
 
 export function StopDetails({

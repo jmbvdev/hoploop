@@ -1,8 +1,8 @@
 import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
-import { type Trip } from "../../../../domain/library.ts";
+import type { Trip } from "../../../../domain/library.ts";
 import { Art } from "../../../../shared/city/Art/Art.tsx";
 import { Scene } from "../../../../shared/city/Scene/Scene.tsx";
-import { type JournalEntries } from "../../hooks/useJournalEntries.ts";
+import type { JournalEntries } from "../../hooks/useJournalEntries.ts";
 
 const prompts = [
 	{ art: "view", question: "Which view made you stop?" },

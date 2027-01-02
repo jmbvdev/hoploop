@@ -4,7 +4,7 @@ import { articleUrl } from "../../../../domain/city/community.ts";
 import { Icon } from "../../../../shared/ui/Icon/Icon.tsx";
 import { DayExtras } from "../DayExtras/DayExtras.tsx";
 import { RouteMap } from "../RouteMap/RouteMap.tsx";
-import { type ScheduleModel } from "../../hooks/useSchedule.ts";
+import type { ScheduleModel } from "../../hooks/useSchedule.ts";
 
 export function DayGuide({
 	city,

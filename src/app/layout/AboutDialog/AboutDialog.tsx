@@ -2,7 +2,7 @@ import { useLanguage } from "../../../shared/i18n/hooks/useLanguage.ts";
 import { Modal } from "../../../shared/ui/Modal/Modal.tsx";
 import { Icon } from "../../../shared/ui/Icon/Icon.tsx";
 import { TravelLink } from "../../../shared/ui/TravelLink/TravelLink.tsx";
-import { type RefObject } from "react";
+import type { RefObject } from "react";
 import { PostcardHeader } from "../PostcardHeader/PostcardHeader.tsx";
 
 const author = "Juan Manuel Blanco";
