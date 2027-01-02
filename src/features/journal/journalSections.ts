@@ -24,7 +24,9 @@ export type Snapshot = {
 	mean: string;
 };
 export type Story = { title: string; detail?: string; text?: string };
-export type Section = { heading: string; items: Story[] };
+export type Stamp =
+	"compass" | "watch" | "coins" | "square" | "market" | "view";
+export type Section = { heading: string; items: Story[]; stamp: Stamp };
 const join = (...parts: (string | undefined)[]) =>
 	parts.filter(Boolean).join(" · ");
 
@@ -38,8 +40,8 @@ export function journalSections({
 }: Snapshot) {
 	const t = (key: string) => translate(language, key);
 	const sections: Section[] = [];
-	function add(heading: string, items: Story[]) {
-		if (items.length) sections.push({ heading, items });
+	function add(stamp: Stamp, heading: string, items: Story[]) {
+		if (items.length) sections.push({ stamp, heading, items });
 	}
 	const dayLabel = (day: number) => t("Day") + " " + (day + 1);
 	const score = (n?: number) => (n ? n + "/5" : "");
@@ -95,6 +97,7 @@ export function journalSections({
 		}
 		for (let d = 0; d < (day?.days ?? 1); d++) {
 			add(
+				"watch",
 				dayLabel(d),
 				planned.flatMap((e, i) => {
 					if ((trip.stops[i].dayIndex ?? 0) !== d) return [];
@@ -130,6 +133,7 @@ export function journalSections({
 		const included = new Set<string>();
 		for (const [d, day] of days.entries()) {
 			add(
+				"watch",
 				join(dayLabel(d), day.date),
 				day.stops.flatMap((s) => {
 					const e = planned.find((item) => item.key === s.id);
@@ -140,6 +144,7 @@ export function journalSections({
 			);
 		}
 		add(
+			"square",
 			t("Other places"),
 			planned
 				.filter(
@@ -177,8 +182,13 @@ export function journalSections({
 		}
 	}
 	if (front.length)
-		sections.unshift({ heading: t("Trip overview"), items: front });
+		sections.unshift({
+			stamp: "compass",
+			heading: t("Trip overview"),
+			items: front,
+		});
 	add(
+		"view",
 		t("Extra memories"),
 		(journal?.memories ?? []).map((m) => ({
 			title: m.title || t("Extra memory"),
@@ -186,8 +196,8 @@ export function journalSections({
 			text: m.note,
 		})),
 	);
-	add(t("Discoveries"), finds);
-	add(t("Budget"), costs);
+	add("market", t("Discoveries"), finds);
+	add("coins", t("Budget"), costs);
 	return {
 		city,
 		summary,

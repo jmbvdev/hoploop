@@ -1,3 +1,4 @@
+import { publicDemo } from "../../shared/api.ts";
 import { BackButton } from "../../shared/ui/BackButton.tsx";
 import { useState, useRef, useMemo } from "react";
 import { useLanguage, translate } from "../../shared/i18n/language.ts";
@@ -221,7 +222,7 @@ export function Destination({
 							<button type="submit" className="primary" disabled={!ready}>
 								{t("Plan my trip")} <Icon name="arrow" />
 							</button>
-							{current?.scene === "budapest" && (
+							{!publicDemo && current?.scene === "budapest" && (
 								<button type="button" className="parkLink" onClick={guide}>
 									{t("Plan a walk in Budapest")}
 								</button>

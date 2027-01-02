@@ -22,7 +22,7 @@ How much of Kyoto can you see in six hours? Pick a travel style, set a budget an
 2. Create the itinerary and select a stop. **Adventure** shows the route over an illustration. **Streets** shows the same stops on [OpenStreetMap](https://www.openstreetmap.org/copyright). Lines indicate visit order. Open the walking route for directions.
 3. Mark a visit, add a note and open **Travel journal**. Give the stop a rating and download the PDF. Reopen the trip from **My trips** to pick up where you left off.
 
-For a different planning problem, open **My trips → Plan a walk in Budapest**. The City Park guide lets you compare routes, protect a timed visit and track expenses across one or two days.
+Budapest follows the same steps as any other city. Previously saved City Park walks are still available in **My trips**.
 
 ## Architecture
 
@@ -62,7 +62,7 @@ Features communicate through callbacks in `Workspace`. For example, the itinerar
 
 [planStops](src/domain/city/itinerary.ts) scores the activities that fit the time left in each day. It weighs interests and walking distance, and reserves stops for later days. The result is a suggested order. Street directions come from a separate map link.
 
-The [City Park planner](src/domain/park-walk/plan.ts) uses a different approach. With seven stops and a two-day limit, it can compare possible orders against opening hours, timed visits and ticket costs. [The walkthrough](docs/PROJECT-WALKTHROUGH.md#how-the-planner-works) explains the estimates and trade-offs.
+In the local app, choosing Budapest also gives you access to City Park walks. The [City Park planner](src/domain/park-walk/plan.ts) uses a different approach. With seven stops and a two-day limit, it can compare possible orders against opening hours, timed visits and ticket costs. [The walkthrough](docs/PROJECT-WALKTHROUGH.md#how-the-planner-works) explains the estimates and trade-offs.
 
 ### Save and resume
 

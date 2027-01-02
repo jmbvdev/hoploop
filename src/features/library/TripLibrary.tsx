@@ -9,7 +9,6 @@ type TripLibraryProps = {
 	entries: readonly { trip: Trip }[];
 	credits?: number;
 	newTrip: () => void;
-	planWalk: () => void;
 	view: (id: string) => void;
 	openJournal: (id: string) => void;
 };
@@ -58,7 +57,6 @@ export function TripLibrary({
 	entries,
 	credits,
 	newTrip,
-	planWalk,
 	view,
 	openJournal,
 }: TripLibraryProps) {
@@ -85,29 +83,14 @@ export function TripLibrary({
 				</>
 			) : (
 				<p>
-					{t(
-						"Choose New trip to plan a route, or try the Budapest walk below.",
-					)}
+					{t("Your trips will appear here. Choose New trip to get started.")}
 				</p>
 			)}
-			<div className="guideLink">
-				<h2>{t("Budapest walking guide")}</h2>
-				<p>
-					{t(
-						"See how long it takes to walk between stops in City Park and what tickets might cost.",
-					)}
-				</p>
-				<div className="row">
-					<button type="button" onClick={planWalk}>
-						{t("Plan a walk in Budapest")}
-					</button>
-				</div>
-				{credits !== undefined && (
-					<small>
-						{credits} {t("free plans left")}
-					</small>
-				)}
-			</div>
+			{credits !== undefined && (
+				<small>
+					{credits} {t("free plans left")}
+				</small>
+			)}
 		</section>
 	);
 }

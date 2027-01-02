@@ -1,3 +1,4 @@
+import { openSavedParkWalk } from "./parkWalk.ts";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -57,13 +58,8 @@ for (const width of [390, 1280])
 		await expect(page.getByRole("button", { name: "Play sample" })).toHaveCount(
 			0,
 		);
-		await click("Plan a walk in Budapest");
-		await click("Skip character");
-		await page.getByLabel("First day").fill("2027-01-15");
-		await click("Continue →");
-		await page.getByLabel("Budget · EUR").fill("35");
-		await click("Continue →");
-		await click("Confirm and generate");
+		await expect(page.getByRole("main")).not.toContainText(/Budapest/i);
+		await openSavedParkWalk(page);
 		await expect(page.getByText("Your adventure / Budapest")).toBeVisible();
 		await click("Mark visited");
 		await click("Close");
@@ -76,6 +72,14 @@ for (const width of [390, 1280])
 		await expect(page.getByText("Saved adventures")).toBeVisible();
 		await page.getByRole("button", { name: "Settings and privacy" }).click();
 		await checkDialogPosition(page);
+		const illustration = page.getByRole("dialog").locator(".postcardSky img");
+		await expect(illustration).toBeVisible();
+		await expect
+			.poll(() =>
+				illustration.evaluate((img: HTMLImageElement) => img.naturalWidth),
+			)
+			.toBeGreaterThan(0);
+		await page.screenshot({ path: "test-results/settings-" + width + ".png" });
 		await page.getByText("Clear saved trips", { exact: true }).click();
 		await click("Delete all demo data");
 		await click("My trips");
@@ -209,6 +213,9 @@ for (const width of [320, 390, 820, 1366])
 			await click("Diario de viaje");
 			await expect(page.getByLabel("Nota privada")).toHaveValue("Fideos");
 			await click("5 de 5");
+			const prompts = page.getByRole("list", { name: "Ideas para tu diario" });
+			await expect(prompts.locator(".chapterArt")).toHaveCount(3);
+			await expect(prompts).toContainText("¿Qué volverías a pedir?");
 			await page.locator(".journalCover textarea").fill("Nishiki");
 			await page.getByRole("button", { name: /Añadir recuerdo/ }).click();
 			await page.getByLabel("Lugar o experiencia").fill("Café del patio");
@@ -237,6 +244,9 @@ for (const width of [320, 390, 820, 1366])
 			await expect(page.locator(".journalCover textarea")).toHaveValue(
 				"Nishiki",
 			);
+			await expect(
+				page.getByRole("list", { name: "Ideas for your journal" }),
+			).toContainText("What did you find by chance?");
 			const download = page.waitForEvent("download");
 			await click("Download journal PDF");
 			const pdf = await download;
@@ -610,4 +620,63 @@ test("The home footer fits alongside the travelers on common screen sizes", asyn
 		expect(overflow, width + "x" + height).toBeLessThanOrEqual(1);
 		await expect(page.getByRole("contentinfo")).toBeInViewport({ ratio: 0.99 });
 	}
+});
+
+test("only the chosen traveler bobs and reduced motion stops the animation", async ({
+	page,
+}) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.goto("/");
+	const explorer = page.getByRole("button", { name: "Explorer", exact: true });
+	const hermit = page.getByRole("button", { name: "Hermit", exact: true });
+	await expect(explorer.locator("img")).toHaveCSS(
+		"animation-name",
+		"traveler-idle",
+	);
+	await hermit.press("Enter");
+	await expect(explorer.locator("img")).toHaveCSS("animation-name", "none");
+	await expect(hermit.locator("img")).toHaveCSS(
+		"animation-name",
+		"traveler-idle",
+	);
+	const rise = await hermit.locator("img").evaluate((image) => {
+		const [animation] = image.getAnimations();
+		animation.pause();
+		animation.currentTime = 0;
+		const start = image.getBoundingClientRect().top;
+		animation.currentTime = Number(animation.effect?.getTiming().duration) / 2;
+		return start - image.getBoundingClientRect().top;
+	});
+	expect(rise).toBeGreaterThan(0);
+	expect(rise).toBeLessThanOrEqual(7);
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await expect(hermit.locator("img")).toHaveCSS("animation-name", "none");
+});
+
+test("Budapest uses the city planner without a separate demo walk", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await page.getByRole("button", { name: "Español" }).click();
+	await page.getByRole("button", { name: "Mis viajes" }).click();
+	await expect(page.getByRole("main")).not.toContainText(/Budapest/i);
+	await page.getByRole("button", { name: "Nuevo viaje" }).click();
+	await page.getByRole("button", { name: "Elegir destino" }).click();
+	await page.getByRole("searchbox").fill("Budapest");
+	await page.getByRole("button", { name: /Budapest.*Hungría/ }).click();
+	await expect(
+		page.getByRole("button", { name: "Planear un paseo por Budapest" }),
+	).toHaveCount(0);
+	await page.getByRole("button", { name: "Planear mi viaje" }).click();
+	await page.getByRole("button", { name: "Continuar" }).click();
+	await page.getByRole("button", { name: "Continuar" }).click();
+	await page.getByRole("button", { name: "Crear mi itinerario" }).click();
+	await expect(
+		page.getByRole("heading", { name: "Tu itinerario" }),
+	).toBeVisible();
+	await page.getByRole("button", { name: "Mis viajes" }).click();
+	await expect(page.locator(".saved")).toContainText("Budapest");
+	await expect(
+		page.getByRole("button", { name: "Planear un paseo por Budapest" }),
+	).toHaveCount(0);
 });

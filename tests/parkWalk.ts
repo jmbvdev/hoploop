@@ -22,3 +22,10 @@ export async function openSavedParkWalk(page: Page) {
 	await page.getByRole("button", { name: /Budapest .*2027-01-15/ }).focus();
 	await page.keyboard.press("Enter");
 }
+
+export async function planLocalParkWalk(page: Page) {
+	await page.getByRole("button", { name: "New trip" }).click();
+	await page.getByRole("button", { name: "Choose a destination" }).click();
+	await page.getByRole("searchbox").fill("Budapest");
+	await page.getByRole("button", { name: "Plan a walk in Budapest" }).click();
+}

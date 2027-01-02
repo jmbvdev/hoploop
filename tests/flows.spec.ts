@@ -1,4 +1,4 @@
-import { openSavedParkWalk } from "./parkWalk.ts";
+import { openSavedParkWalk, planLocalParkWalk } from "./parkWalk.ts";
 import { expect, test, type Page } from "@playwright/test";
 const click = (page: Page, name: string) =>
 	page.getByRole("button", { name, exact: true }).click();
@@ -6,7 +6,7 @@ const click = (page: Page, name: string) =>
 async function enterParkRequest(page: Page) {
 	await page.goto("/");
 	await click(page, "My trips");
-	await click(page, "Plan a walk in Budapest");
+	await planLocalParkWalk(page);
 	await page.getByText("Type or speak a request").click();
 	await page
 		.getByLabel("Trip request")

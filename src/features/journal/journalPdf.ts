@@ -4,8 +4,13 @@ import {
 	rgb,
 	type PDFFont,
 	type PDFPage,
+	type PDFImage,
 } from "pdf-lib";
-import { journalSections, type Snapshot } from "./journalSections.ts";
+import {
+	journalSections,
+	type Snapshot,
+	type Stamp,
+} from "./journalSections.ts";
 
 const ink = rgb(0.09, 0.16, 0.27),
 	jade = rgb(0.03, 0.39, 0.32),
@@ -53,6 +58,44 @@ async function illustration(scene: string | undefined, hero: number) {
 	return canvas.toDataURL("image/jpeg", 0.92);
 }
 
+// The six square illustrations in gear.webp are arranged in two rows of three.
+const stampTiles: Record<Stamp, number> = {
+	compass: 0,
+	watch: 1,
+	coins: 2,
+	square: 3,
+	market: 4,
+	view: 5,
+};
+
+async function loadStamps(doc: PDFDocument, stamps: Set<Stamp>) {
+	const sheet = new Image();
+	sheet.src = "/gear.webp";
+	await sheet.decode();
+	const canvas = document.createElement("canvas");
+	canvas.width = canvas.height = 96;
+	const ctx = canvas.getContext("2d");
+	if (!ctx) throw Error("Missing drawing context");
+	const size = sheet.naturalWidth / 3;
+	const images = new Map<Stamp, PDFImage>();
+	for (const stamp of stamps) {
+		const index = stampTiles[stamp];
+		ctx.drawImage(
+			sheet,
+			(index % 3) * size + 3,
+			Math.floor(index / 3) * size + 3,
+			size - 6,
+			size - 6,
+			0,
+			0,
+			canvas.width,
+			canvas.height,
+		);
+		images.set(stamp, await doc.embedJpg(canvas.toDataURL("image/jpeg", 0.9)));
+	}
+	return images;
+}
+
 type Line = {
 	text: string;
 	size: number;
@@ -72,7 +115,13 @@ export async function makeJournal(snapshot: Snapshot) {
 	const ctx = canvas.getContext("2d");
 	if (!ctx) throw Error("Missing drawing context");
 	const pen = ctx;
-	const cover = await doc.embedJpg(await illustration(book.scene, book.hero));
+	const [cover, stamps] = await Promise.all([
+		illustration(book.scene, book.hero).then((image) => doc.embedJpg(image)),
+		loadStamps(
+			doc,
+			new Set(book.sections.map((section) => section.stamp)),
+		).catch(() => new Map<Stamp, PDFImage>()),
+	]);
 	let page: PDFPage;
 	let y = 0;
 	function sheet() {
@@ -177,12 +226,13 @@ export async function makeJournal(snapshot: Snapshot) {
 	await draw(wrap(book.summary, 12), margin);
 	y += 15;
 	for (const [number, section] of book.sections.entries()) {
+		const stamp = stamps.get(section.stamp);
 		const heading = wrap(
 			section.heading,
 			18,
 			bold,
 			ink,
-			width - 2 * margin - 46,
+			width - 2 * margin - 46 - (stamp ? 36 : 0),
 		);
 		const headingHeight =
 			heading.reduce((sum, l) => sum + lineHeight(l), 0) + 12;
@@ -218,6 +268,14 @@ export async function makeJournal(snapshot: Snapshot) {
 					font: bold,
 					color: ink,
 				});
+				if (stamp) {
+					page.drawImage(stamp, {
+						x: width - margin - 26,
+						y: height - y - 26,
+						width: 26,
+						height: 26,
+					});
+				}
 				await draw(heading, margin + 40);
 				y += 12;
 			}
