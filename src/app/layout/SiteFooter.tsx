@@ -9,6 +9,33 @@ import "./footer.css";
 const author = "Juan Manuel Blanco";
 const email = "jmbv.dev@gmail.com";
 
+function PostcardHeader({
+	hero,
+	onClose,
+}: {
+	hero: "explorer" | "hermit";
+	onClose: () => void;
+}) {
+	const { t } = useLanguage();
+	return (
+		<div className="postcardSky">
+			<img
+				src={hero === "explorer" ? "/hero0.webp" : "/hero2.webp"}
+				alt=""
+				width="86"
+			/>
+			<button
+				type="button"
+				className="sheetClose"
+				aria-label={t("Close")}
+				onClick={onClose}
+			>
+				<Icon name="close" />
+			</button>
+		</div>
+	);
+}
+
 export function SiteFooter({
 	recruit,
 	clear,
@@ -45,80 +72,69 @@ export function SiteFooter({
 				className="footerTools"
 				aria-labelledby="settings-title"
 			>
-				<div className="row spread">
+				<PostcardHeader
+					hero="hermit"
+					onClose={() => settings.current?.close()}
+				/>
+				<div className="settingsCopy">
 					<h2 id="settings-title">{t("Settings and privacy")}</h2>
-					<button
-						className="sheetClose"
-						aria-label={t("Close")}
-						type="button"
-						onClick={() => settings.current?.close()}
-					>
-						<Icon name="close" />
-					</button>
-				</div>
-				{!publicDemo && (
-					<button
-						type="button"
-						onClick={() => {
-							settings.current?.close();
-							recruit();
-						}}
-					>
-						{t("Are you a recruiter? Request private demo access")}
-					</button>
-				)}
-				{publicDemo && (
+					{!publicDemo && (
+						<button
+							type="button"
+							onClick={() => {
+								settings.current?.close();
+								recruit();
+							}}
+						>
+							{t("Are you a recruiter? Request private demo access")}
+						</button>
+					)}
+					{publicDemo && (
+						<details>
+							<summary>
+								{t("Clear saved trips")}
+								<Icon name="plus" />
+							</summary>
+							<p>
+								{t(
+									"This will permanently delete your trips, notes, progress and draft from this browser.",
+								)}
+							</p>
+							<button
+								className="erase"
+								type="button"
+								onClick={() => {
+									clear();
+									location.reload();
+								}}
+							>
+								{t("Delete all demo data")}
+							</button>
+						</details>
+					)}
 					<details>
 						<summary>
-							{t("Clear saved trips")}
+							{t("Privacy & sources")}
 							<Icon name="plus" />
 						</summary>
 						<p>
 							{t(
-								"This will permanently delete your trips, notes, progress and draft from this browser.",
+								publicDemo
+									? "This browser stores your trips and notes. Select Clear saved trips to delete them."
+									: "Your trips stay in this browser and on the local server. Delete your data from your account.",
+							)}{" "}
+							{t(
+								"Streets loads the displayed area from OpenStreetMap. Opening Maps shares your search with Google. The Budapest guide uses Wikidata coordinates (CC0), checked on 30 December 2026. XP has no monetary value.",
 							)}
 						</p>
-						<button
-							className="erase"
-							type="button"
-							onClick={() => {
-								clear();
-								location.reload();
-							}}
-						>
-							{t("Delete all demo data")}
-						</button>
 					</details>
-				)}
-				<details>
-					<summary>
-						{t("Privacy & sources")}
-						<Icon name="plus" />
-					</summary>
-					<p>
-						{t(
-							publicDemo
-								? "This browser stores your trips and notes. Select Clear saved trips to delete them."
-								: "Your trips stay in this browser and on the local server. Delete your data from your account.",
-						)}{" "}
-						{t(
-							"Streets loads the displayed area from OpenStreetMap. Opening Maps shares your search with Google. The Budapest guide uses Wikidata coordinates (CC0), checked on 30 December 2026. XP has no monetary value.",
-						)}
-					</p>
-				</details>
+				</div>
 			</Modal>
 			<Modal ref={about} aria-labelledby="about-title">
-				<div className="postcardSky">
-					<img src="/hero0.webp" alt="" width="86" />
-					<button
-						type="button"
-						className="sheetClose"
-						aria-label={t("Close")}
-						onClick={() => about.current?.close()}
-					>
-						<Icon name="close" />
-					</button>
-				</div>
+				<PostcardHeader
+					hero="explorer"
+					onClose={() => about.current?.close()}
+				/>
 				<div className="postcardCopy">
 					<h2 id="about-title">{t("About Hoploop")}</h2>
 					<p>

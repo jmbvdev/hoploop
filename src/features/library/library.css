@@ -33,17 +33,9 @@
 .planner form > .primary {
 	width: 100%;
 }
-.guideLink {
-	margin-top: var(--space-12);
-	padding-top: var(--space-9);
-	border-top: 1px solid var(--stroke);
-}
 .saved {
 	margin-top: var(--space-6);
 	justify-content: flex-start;
-}
-.guideLink small {
-	margin-top: var(--space-7);
 }
 
 .savedRow {

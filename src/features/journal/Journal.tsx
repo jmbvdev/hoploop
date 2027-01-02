@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useLanguage } from "../../shared/i18n/language.ts";
 import type { Trip } from "../../domain/library.ts";
 import { memoryLimit, today, type Memory } from "../../domain/journal.ts";
-import { places, ids } from "../../domain/park-walk/catalog.ts";
+import { places, ids, type Id } from "../../domain/park-walk/catalog.ts";
 import { current } from "../../domain/park-walk/adventure.ts";
 import { destination } from "../../domain/city/trip.ts";
 import { missions } from "../../domain/city/content.ts";
@@ -13,6 +13,22 @@ import { communityGuide } from "../../domain/city/community.ts";
 import { useCatalog } from "../../shared/city/useCatalog.ts";
 import { Art, Scene } from "../../shared/city/Scene.tsx";
 import "./journal.css";
+
+const parkArt: Record<Id, string> = {
+	heroes: "square",
+	hall: "craft",
+	fine: "history",
+	castle: "view",
+	music: "music",
+	roof: "garden",
+	zoom: "photo",
+};
+
+const prompts = [
+	{ art: "view", question: "Which view made you stop?" },
+	{ art: "taste", question: "What would you order again?" },
+	{ art: "compass", question: "What did you find by chance?" },
+];
 
 type Entry = {
 	key: string;
@@ -132,7 +148,7 @@ export function Journal({
 					rating: trip.ratings?.[id],
 					visited: trip.done.includes(id),
 					detail: day >= 0 ? t("Day") + " " + (day + 1) : "",
-					art: "history",
+					art: parkArt[id],
 					change: (patch) =>
 						save({
 							...trip,
@@ -240,6 +256,14 @@ export function Journal({
 						/>
 					</label>
 				</div>
+				<ul className="journalPrompts" aria-label={t("Ideas for your journal")}>
+					{prompts.map(({ art, question }) => (
+						<li key={art}>
+							<Art art={art} />
+							<span>{t(question)}</span>
+						</li>
+					))}
+				</ul>
 			</div>
 			<div className="row spread">
 				<h2>{t("My experiences")}</h2>

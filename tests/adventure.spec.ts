@@ -1,4 +1,4 @@
-import { openSavedParkWalk } from "./parkWalk.ts";
+import { openSavedParkWalk, planLocalParkWalk } from "./parkWalk.ts";
 import { test, expect, type Page } from "@playwright/test";
 const btn = (page: Page, name: string) =>
 	page.getByRole("button", { name, exact: true });
@@ -73,7 +73,7 @@ test("register, create and save a trip and use test checkout", async ({
 	await expect(btn(page, "localtester")).toBeVisible();
 	await btn(page, "My trips").click();
 	await expect(page.getByText(/3 free plans left/)).toBeVisible();
-	await btn(page, "Plan a walk in Budapest").click();
+	await planLocalParkWalk(page);
 	await expect(
 		page.getByRole("button", { name: /^Architect Buildings/ }),
 	).toBeVisible();

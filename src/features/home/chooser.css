@@ -352,6 +352,14 @@
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
+	.character[aria-pressed="true"] .traveler {
+		animation: traveler-idle 1.6s ease-in-out infinite;
+	}
+	@keyframes traveler-idle {
+		50% {
+			translate: 0 clamp(-7px, -4%, -3px);
+		}
+	}
 	.character[aria-pressed="true"] .pointer {
 		animation: choose-traveler 240ms var(--ease-arrive);
 	}

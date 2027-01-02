@@ -136,7 +136,6 @@ export function Workspace({
 								entries={library.entries}
 								credits={publicDemo ? undefined : session?.credits}
 								newTrip={() => go("home")}
-								planWalk={() => go("setup")}
 								view={view}
 								openJournal={openJournal}
 							/>

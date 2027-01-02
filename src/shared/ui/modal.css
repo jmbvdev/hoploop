@@ -22,10 +22,6 @@ dialog[data-sheet]:modal {
 dialog[data-sheet]::backdrop {
 	background: #071831ad;
 }
-dialog[data-sheet].footerTools:modal {
-	padding: var(--sheet-space);
-	padding-bottom: calc(var(--sheet-space) + env(safe-area-inset-bottom));
-}
 .sheetClose {
 	width: var(--tap);
 	flex: none;
