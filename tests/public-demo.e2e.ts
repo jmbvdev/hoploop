@@ -786,6 +786,7 @@ test("Enter confirms the initial or tab-focused traveler without a click", async
 	await page.reload();
 	await expect(explorer).toBeVisible();
 	await page.keyboard.press("ArrowRight");
+	await expect(page.getByRole("button", { name: "Crafter" })).toBeFocused();
 	await page.keyboard.press("Tab");
 	await expect(page.getByRole("button", { name: "Hermit" })).toBeFocused();
 	await page.keyboard.press("Enter");

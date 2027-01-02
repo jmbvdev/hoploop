@@ -1,5 +1,5 @@
 import { roles, type Role } from "../../../domain/city/trip.ts";
-import { useRef, useEffect } from "react";
+import { useRef, useLayoutEffect } from "react";
 
 export function useTravelerKeyboard(
 	role: Role,
@@ -8,7 +8,7 @@ export function useTravelerKeyboard(
 ) {
 	const party = useRef<HTMLDivElement>(null);
 
-	useEffect(() => {
+	useLayoutEffect(() => {
 		function navigate(event: KeyboardEvent) {
 			const group = party.current;
 			if (
