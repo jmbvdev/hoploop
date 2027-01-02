@@ -74,6 +74,13 @@
 .character[aria-pressed="true"] .name {
 	background: var(--gold-light);
 }
+.character:focus-visible {
+	outline: none;
+}
+.character:focus-visible .name {
+	text-decoration: underline 3px;
+	text-underline-offset: 4px;
+}
 .pointer {
 	position: absolute;
 	top: -44px;

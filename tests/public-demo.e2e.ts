@@ -739,6 +739,22 @@ for (const width of [390, 1280])
 		}
 		await expect(traveler("Explorer")).toBeVisible();
 		await move("ArrowRight", "Crafter");
+		await expect(traveler("Crafter")).toHaveCSS("outline-style", "none");
+		await expect(traveler("Crafter").locator(".name")).toHaveCSS(
+			"text-decoration-line",
+			"underline",
+		);
+		await page.keyboard.press("Tab");
+		await expect(traveler("Hermit")).toBeFocused();
+		await expect(traveler("Hermit").locator(".name")).toHaveCSS(
+			"text-decoration-line",
+			"underline",
+		);
+		await expect(traveler("Crafter").locator(".name")).toHaveCSS(
+			"text-decoration-line",
+			"none",
+		);
+		await page.keyboard.press("Shift+Tab");
 		await move("ArrowDown", width === 390 ? "Custom" : "Hermit");
 		await move("ArrowUp", "Crafter");
 		await move("Home", "Explorer");
