@@ -416,6 +416,48 @@ test.describe("Touch controls and offline screens", () => {
 		viewport: { width: 320, height: 680 },
 		reducedMotion: "reduce",
 	});
+	test("the traveler picker stays above the mobile keyboard", async ({
+		page,
+	}) => {
+		await page.goto("/");
+		const tap = async (name: string) =>
+			page.getByRole("button", { name, exact: true }).tap();
+		await tap("Choose a destination");
+		await expect(page.getByRole("searchbox")).toHaveAttribute(
+			"enterkeyhint",
+			"go",
+		);
+		await tap("Plan my trip");
+		await tap("Continue");
+		await tap("Continue");
+		const picker = page.getByRole("combobox", { name: "Travelers" });
+		await picker.evaluate((el) => el.scrollIntoView({ block: "center" }));
+		await picker.tap();
+		const list = page.getByRole("listbox");
+		await expect(list).toBeVisible();
+		// Emulate the visual viewport shrinking while the layout viewport stays fixed.
+		const visibleHeight = await picker.evaluate((el) => {
+			const viewport = window.visualViewport;
+			if (!viewport) throw Error("Visual viewport required");
+			const height = el.getBoundingClientRect().bottom + 80;
+			Object.defineProperty(viewport, "height", {
+				configurable: true,
+				value: height,
+			});
+			viewport.dispatchEvent(new Event("resize"));
+			return height;
+		});
+		const box = await list.boundingBox();
+		if (!box) throw Error("Missing traveler list");
+		expect(box.y).toBeGreaterThanOrEqual(0);
+		expect(box.y + box.height).toBeLessThanOrEqual(visibleHeight);
+		await page.getByRole("option", { name: "2", exact: true }).tap();
+		await expect(picker).toBeFocused();
+		await expect(page.getByLabel("Total group budget")).toHaveAttribute(
+			"inputmode",
+			"numeric",
+		);
+	});
 	test("First offline visit to the planner, map, chest and diary", async ({
 		page,
 		context,
@@ -679,4 +721,74 @@ test("Budapest uses the city planner without a separate demo walk", async ({
 	await expect(
 		page.getByRole("button", { name: "Planear un paseo por Budapest" }),
 	).toHaveCount(0);
+});
+
+for (const width of [390, 1280])
+	test(`Arrow keys follow the traveler layout at ${width}`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto("/");
+		const traveler = (name: string) =>
+			page.getByRole("button", { name, exact: true });
+		async function move(key: string, name: string) {
+			await page.keyboard.press(key);
+			await expect(traveler(name)).toBeFocused();
+			await expect(traveler(name)).toHaveAttribute("aria-pressed", "true");
+			await expect(page.locator('.party [aria-pressed="true"]')).toHaveCount(1);
+		}
+		await expect(traveler("Explorer")).toBeVisible();
+		await move("ArrowRight", "Crafter");
+		await move("ArrowDown", width === 390 ? "Custom" : "Hermit");
+		await move("ArrowUp", "Crafter");
+		await move("Home", "Explorer");
+		await move("ArrowLeft", "Custom");
+		await move("ArrowRight", "Explorer");
+		await move("End", "Custom");
+		await page.keyboard.press("Tab");
+		await expect(traveler("Choose a destination")).toBeFocused();
+		await page.keyboard.press("ArrowRight");
+		await expect(traveler("Custom")).toHaveAttribute("aria-pressed", "true");
+		await traveler("About Hoploop").click();
+		await page.keyboard.press("ArrowLeft");
+		await expect(page.getByRole("dialog")).toBeVisible();
+		await page.keyboard.press("Escape");
+		await expect(traveler("Custom")).toHaveAttribute("aria-pressed", "true");
+		await traveler("Hermit").press("Space");
+		await expect(traveler("Hermit")).toHaveAttribute("aria-pressed", "true");
+	});
+
+test.describe("Loading feedback", () => {
+	test.use({ serviceWorkers: "block" });
+	test("the trail follows real loading time and respects reduced motion", async ({
+		page,
+	}) => {
+		let resume!: () => void;
+		const ready = new Promise<void>((resolve) => {
+			resume = resolve;
+		});
+		await page.route("**/assets/Destination-*.js", async (route) => {
+			await ready;
+			await route.continue();
+		});
+		await page.goto("/");
+		const loader = page.locator(".loadingTrail");
+		try {
+			await page.getByRole("button", { name: "Choose a destination" }).click();
+			await expect(loader).toHaveText("Loading…");
+			await expect(loader.locator("image")).toHaveCSS(
+				"animation-name",
+				"trail-hop",
+			);
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await expect(loader.locator("image")).toHaveCSS("animation-name", "none");
+			await loader.screenshot({ path: "test-results/loading-trail.png" });
+		} finally {
+			resume();
+		}
+		await expect(
+			page.getByRole("heading", { name: "Where are we going?" }),
+		).toBeVisible();
+		await expect(loader).toHaveCount(0);
+	});
 });

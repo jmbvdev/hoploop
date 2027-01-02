@@ -95,14 +95,11 @@ button.readJournal {
 	border-color: #76bda3;
 	color: #07503e;
 }
-.travelLink {
-	display: inline-flex;
-	gap: var(--space-2);
-	align-items: center;
-	min-height: var(--tap);
-}
-.travelLink svg:last-child {
-	width: 17px;
-	height: 17px;
-	flex: none;
+
+@media (pointer: coarse) {
+	input:focus,
+	textarea:focus,
+	button[role="combobox"]:focus {
+		scroll-margin-block: var(--space-12);
+	}
 }

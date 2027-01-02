@@ -74,10 +74,6 @@ a {
 	color: var(--jade);
 	font-weight: 800;
 }
-.traveler {
-	height: 56px;
-	display: block;
-}
 .planner,
 .worldPlan {
 	margin: var(--space-11) auto;
@@ -123,4 +119,16 @@ a {
 
 a:hover {
 	color: var(--focus);
+}
+.row,
+header,
+.tabs {
+	display: flex;
+	align-items: center;
+	gap: var(--space-5);
+	flex-wrap: wrap;
+}
+.spread,
+header {
+	justify-content: space-between;
 }

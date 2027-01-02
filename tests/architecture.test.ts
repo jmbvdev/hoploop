@@ -75,3 +75,14 @@ test("every stylesheet is reachable from a browser entry or screen", () => {
 	for (const file of globSync("src/**/*.css"))
 		assert.ok(reachable.has(file.replaceAll("\\", "/")), file);
 });
+
+test("components and hooks have consistent locations", () => {
+	for (const file of graph.keys()) {
+		const name = posix.basename(file);
+		const folder = posix.basename(posix.dirname(file));
+		if (name.endsWith(".tsx") && file !== "src/main.tsx") {
+			assert.equal(name, folder + ".tsx", file);
+		}
+		if (/^use[A-Z].*\.ts$/.test(name)) assert.equal(folder, "hooks", file);
+	}
+});

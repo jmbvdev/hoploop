@@ -1,0 +1,48 @@
+.scheduleStops {
+	margin-bottom: var(--space-8);
+}
+.scheduleStops button {
+	width: 100%;
+	gap: var(--space-8);
+	padding: var(--space-5);
+	justify-content: start;
+	text-align: left;
+	border-radius: var(--radius-card);
+}
+.scheduleStops .chapterArt {
+	width: 66px;
+}
+.scheduleStops b {
+	font-size: 1.13rem;
+	line-height: 1.2;
+	display: block;
+	margin: 3px 0;
+}
+.scheduleStops small {
+	font-weight: 650;
+}
+.transfer {
+	border-left: 3px dotted #579a95;
+	padding: var(--space-3) var(--space-7);
+	margin-left: 42px;
+}
+.scheduleStops > div + div:where(:not(:has(.transfer))) {
+	margin-top: var(--space-4);
+}
+.scheduleStops [aria-pressed="true"] small {
+	color: var(--text-inverse);
+}
+@media (max-width: 760px) {
+	.scheduleStops .chapterArt {
+		width: 56px;
+	}
+	.scheduleStops button {
+		gap: var(--space-6);
+	}
+	.scheduleStops b {
+		font-size: var(--text-base);
+	}
+	.transfer {
+		margin-left: 36px;
+	}
+}

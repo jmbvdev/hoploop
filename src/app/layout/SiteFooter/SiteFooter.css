@@ -1,0 +1,44 @@
+@import "../PostcardHeader/PostcardHeader.css";
+@import "../SettingsDialog/SettingsDialog.css";
+@import "../AboutDialog/AboutDialog.css";
+.siteFooter {
+	background: var(--surface-panel);
+	border-top: var(--edge);
+}
+.footerActions {
+	justify-content: center;
+	gap: var(--space-8);
+	padding: var(--space-4) var(--space-3);
+}
+.footerActions button {
+	background: none;
+	border: none;
+	padding: var(--space-3) var(--space-6);
+	color: var(--text-primary);
+	font-size: 0.96rem;
+}
+.footerActions button:hover {
+	background: var(--surface-highlight);
+	color: var(--jade);
+}
+.footerActions svg {
+	width: 19px;
+	color: var(--jade);
+}
+.footerActions .settingsToggle {
+	width: 44px;
+	background: var(--surface-highlight);
+	border-radius: var(--radius-round);
+}
+
+@media (max-width: 490px) {
+	.footerActions {
+		gap: var(--space-2);
+		padding-block: var(--space-3);
+	}
+	.footerActions button {
+		font-size: 0.9rem;
+		padding-inline: var(--space-3);
+		gap: 5px;
+	}
+}

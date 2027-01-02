@@ -1,0 +1,214 @@
+.questNav,
+.pathSteps,
+.days,
+.hours,
+.speaker,
+.citySearch {
+	display: flex;
+	align-items: center;
+	gap: var(--space-5);
+}
+.questNav {
+	justify-content: space-between;
+	margin: var(--space-5) 0 var(--space-12);
+}
+.pathSteps {
+	gap: var(--space-2);
+	background: #fffef7d9;
+	border-radius: var(--radius-card);
+	padding: var(--space-2);
+	flex-wrap: wrap;
+}
+.pathSteps button:where(:not([aria-current]):enabled:hover) {
+	background: var(--surface-highlight);
+}
+.pathSteps button:where(:not([aria-current])) {
+	background: transparent;
+	border: none;
+}
+.story {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+	align-items: start;
+	gap: clamp(18px, 2.4vw, 36px);
+}
+.story {
+	align-items: center;
+}
+.setting {
+	align-self: start;
+	position: sticky;
+	top: 24px;
+}
+.speaker,
+.question {
+	background: var(--surface-panel);
+	padding: clamp(18px, 2.1vw, 30px);
+	border: var(--edge);
+	border-radius: var(--radius-panel);
+	box-shadow: var(--raised);
+}
+.speaker {
+	margin-top: var(--space-11);
+	padding: var(--space-9);
+	gap: var(--space-8);
+}
+.speaker .chapterArt {
+	width: 72px;
+}
+.speaker strong {
+	font: 600 1.3rem var(--font-display);
+}
+.speaker p {
+	margin: var(--space-2) 0 0;
+}
+.question h1 {
+	font-size: clamp(1.8rem, 3vw, 2.5rem);
+	margin: 0 0 var(--space-9);
+	text-wrap: balance;
+}
+.cityChoices,
+.themeOptions {
+	display: grid;
+	gap: 9px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	max-height: 350px;
+	overflow: auto;
+	padding: 5px;
+	margin: -5px;
+}
+.cityChoices button,
+.themeOptions button {
+	position: relative;
+	font-size: var(--text-base);
+	text-align: left;
+	justify-content: start;
+	padding: 7px;
+	line-height: 1.21;
+	gap: 9px;
+	min-height: 62px;
+}
+.cityChoices small,
+.hours small {
+	font-weight: 600;
+	font-size: 0.81rem;
+	margin-top: 3px;
+}
+.question .primary {
+	width: 100%;
+	margin-top: var(--space-9);
+}
+.question fieldset {
+	border: 0;
+	min-width: 0;
+	padding: 0;
+	margin: var(--space-10) 0;
+}
+.question legend,
+.question label {
+	font-weight: 850;
+	margin-bottom: var(--space-4);
+}
+.pathSteps button:disabled {
+	opacity: 1;
+	color: #3b5366;
+}
+.question h1:focus {
+	outline: none;
+}
+.cityChoices [aria-pressed="true"] small,
+.hours [aria-pressed="true"] small {
+	color: var(--text-inverse);
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+	.story {
+		grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+	}
+}
+@media (width > 760px) and (height <= 800px) {
+	.screen:has(.cityQuest) {
+		padding-bottom: var(--space-8);
+	}
+	main:has(.cityQuest) {
+		padding-top: var(--space-6);
+	}
+	.questNav {
+		margin: 0 0 var(--space-7);
+	}
+	.question {
+		padding-block: var(--space-9);
+	}
+	.question h1 {
+		margin-bottom: var(--space-6);
+	}
+	.setting .skyline {
+		aspect-ratio: 1.75;
+	}
+	.speaker {
+		margin-top: var(--space-8);
+		padding: var(--space-6);
+	}
+}
+@media (max-width: 760px) {
+	.story {
+		grid-template-columns: 100%;
+		gap: var(--space-8);
+	}
+	.setting {
+		position: static;
+	}
+	.speaker {
+		padding: 11px var(--space-7);
+		margin-top: var(--space-7);
+		border-radius: var(--radius-lg);
+		box-shadow: none;
+		font-size: 0.95rem;
+		gap: var(--space-6);
+	}
+	.speaker .chapterArt {
+		width: 48px;
+	}
+	.speaker strong {
+		display: none;
+	}
+	.speaker p {
+		margin: 0;
+	}
+	.questNav {
+		margin: 0 0 var(--space-6);
+		gap: var(--space-2);
+	}
+	.pathSteps {
+		gap: 3px;
+	}
+	.pathSteps button {
+		font-size: 0.94rem;
+		padding: 6px clamp(6px, 1.6vw, 12px);
+	}
+
+	.question {
+		padding: var(--space-8);
+		border-radius: var(--radius-card);
+	}
+	.question h1 {
+		font-size: 1.6rem;
+		margin-bottom: var(--space-7);
+	}
+	.cityChoices button,
+	.themeOptions button {
+		font-size: 0.91rem;
+		padding: 5px;
+		min-height: 54px;
+		gap: var(--space-3);
+	}
+}
+@media (max-width: 439px) {
+	.questNav {
+		gap: var(--space-6);
+	}
+	.pathSteps {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		flex: 1;
+	}
+}

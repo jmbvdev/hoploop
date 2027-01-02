@@ -1,0 +1,22 @@
+.chapter {
+	scroll-margin: 20px;
+}
+.chapterTitle {
+	gap: var(--space-8);
+}
+.chapterTitle .chapterArt {
+	width: clamp(68px, 8vw, 100px);
+}
+.chapterTitle h2,
+.localTip h2 {
+	margin-top: 5px;
+}
+.stopLinks {
+	flex-wrap: wrap;
+	margin: 15px 0;
+}
+@media (max-width: 760px) {
+	.chapterTitle h2 {
+		font-size: var(--text-lg);
+	}
+}

@@ -1,0 +1,37 @@
+.trailPath {
+	padding: 0;
+	list-style: none;
+	margin: 0;
+	display: grid;
+	gap: var(--space-4);
+}
+.trailPath li {
+	display: flex;
+	align-items: center;
+	gap: var(--space-5);
+	font-weight: 760;
+	overflow-wrap: anywhere;
+}
+.trailPath b {
+	position: relative;
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 26px;
+	height: 26px;
+	background: #fffdf1;
+	border: var(--edge);
+	border-radius: var(--radius-round);
+	font-size: 0.85rem;
+}
+.trailPath li:not(:last-child) b:after {
+	content: "";
+	position: absolute;
+	top: 24px;
+	left: 10px;
+	height: 8px;
+	border-left: 2px dashed #7e6043;
+}
+.trailPath :where(li:last-child) b {
+	background: var(--action-primary);
+}

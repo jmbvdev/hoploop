@@ -1,0 +1,60 @@
+.scores {
+	padding: 0;
+	margin: 0;
+	border: none;
+	gap: var(--space-2);
+	flex-wrap: wrap;
+}
+.journalEntry .scores button {
+	font-size: var(--text-xl);
+	background: var(--surface-control);
+	color: #53657a;
+	padding: 0;
+	min-height: var(--tap);
+	width: 44px;
+	box-shadow: none;
+	border: 1px solid #8797aa;
+	border-radius: var(--radius-md);
+}
+.journalEntry .scores button.gold {
+	color: #633800;
+	background: var(--action-primary);
+	border-color: #ad7504;
+}
+.journalEntry .scores button[aria-pressed="true"] {
+	border: var(--edge);
+}
+.journalEntry .scores button.resetScore {
+	background: transparent;
+	border: none;
+}
+@media (max-width: 760px) {
+	.journalEntry .scores {
+		gap: var(--space-2);
+		justify-content: space-between;
+	}
+	.journalEntry .scores button {
+		width: var(--tap);
+		min-width: 0;
+	}
+}
+
+@media (max-width: 365px) {
+	.journalEntry .scores {
+		justify-content: start;
+	}
+	.journalEntry .scores button.resetScore {
+		width: 100%;
+		background: #eef6fa;
+		font-size: 0.94rem;
+	}
+}
+
+.resetLabel {
+	display: none;
+}
+@media (max-width: 365px) {
+	.resetLabel {
+		display: inline;
+	}
+}

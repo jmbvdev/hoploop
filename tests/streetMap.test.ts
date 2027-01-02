@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
 	streetMap,
 	markerPositions,
-} from "../src/features/itinerary/map/streetMap.ts";
+	routePath,
+} from "../src/features/itinerary/utils/streetMap.ts";
 
 test("Street tiles use north-up coordinates and keep crowded stops selectable", () => {
 	const { anchors, tiles } = streetMap(
@@ -39,4 +40,16 @@ test("Street tiles wrap across the date line", () => {
 			tile.url,
 			/^https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png$/,
 		);
+});
+
+test("the illustrated route joins each marker in order", () => {
+	assert.equal(routePath([{ x: 1, y: 2 }]), "M 1 2");
+	assert.equal(
+		routePath([
+			{ x: 2, y: 4 },
+			{ x: 8, y: 9 },
+			{ x: 4, y: 3 },
+		]),
+		"M 2 4 C 5 4 5 9 8 9 C 6 9 6 3 4 3",
+	);
 });

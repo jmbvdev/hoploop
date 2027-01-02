@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hints } from "../src/features/park-walk/setup/hints.ts";
+import { hints } from "../src/features/park-walk/utils/hints.ts";
 test("no-model hints keep missing constraints explicit", () => {
 	const a = hints("Budapest four days, €250, food and photos");
 	assert.equal(a.people, null);

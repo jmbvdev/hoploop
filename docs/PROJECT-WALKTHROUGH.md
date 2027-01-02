@@ -30,9 +30,9 @@ flowchart LR
   API --> Fixture[Signed billing fixtures]
 ```
 
-[App](../src/app/App.tsx) scopes saved trips to the active account. [Workspace](../src/app/Workspace.tsx) selects the current screen. [TripLibrary](../src/features/library/TripLibrary.tsx) displays both city itineraries and Budapest walks. Each row opens the trip or its journal by ID.
+[App](../src/app/components/App/App.tsx) scopes saved trips to the active account. [Workspace](../src/app/components/Workspace/Workspace.tsx) selects the current screen through [useNavigation](../src/app/hooks/useNavigation.ts). [TripLibrary](../src/features/library/components/TripLibrary/TripLibrary.tsx) displays both city itineraries and Budapest walks. Each row opens the trip or its journal by ID.
 
-The city planner keeps the selected stop in React state. [useTripProgress](../src/features/itinerary/useTripProgress.ts) derives the next unvisited stop from the itinerary, so reading an earlier note leaves progress unchanged. [useLibrary](../src/features/library/useLibrary.ts) handles persistence and sync. The server validates incoming trips before saving them.
+The city planner keeps the selected stop in React state. [useTripProgress](../src/features/itinerary/hooks/useTripProgress.ts) derives the next unvisited stop from the itinerary, so reading an earlier note leaves progress unchanged. [useLibrary](../src/features/library/hooks/useLibrary.ts) handles persistence and sync. The server validates incoming trips before saving them.
 
 ### How the planner works
 

@@ -1,0 +1,112 @@
+.guideExtras {
+	scroll-margin: 20px;
+}
+.dayMap,
+.sideQuest,
+.extraList,
+.daily {
+	border: var(--edge);
+	border-radius: 22px;
+	background: var(--surface-panel);
+	padding: clamp(14px, 2vw, 24px);
+	min-width: 0;
+	box-shadow: var(--raised);
+}
+.dayMap,
+.sideQuest {
+	display: grid;
+	gap: var(--space-7);
+	align-content: start;
+	align-self: stretch;
+}
+.dayMap h2,
+.sideQuest h2,
+.loot h2,
+.daily h2 {
+	margin: 0;
+}
+.dayMap .routeMap {
+	border: 1px solid #93ccbe;
+	border-radius: 15px;
+	background:
+		radial-gradient(#22997d20 1px, transparent 1px) 0 0 / 14px 14px,
+		#dbf5e9;
+}
+.dayMap .routeMap svg {
+	max-height: 280px;
+}
+:where(.dayMap) .routeMap small {
+	display: block;
+}
+.openRoute {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-4);
+	min-height: 48px;
+	color: var(--text-inverse);
+	background: var(--surface-selected);
+	border-radius: var(--radius-control);
+	font-weight: 850;
+}
+.openRoute:hover {
+	background: #084737;
+	color: var(--text-inverse);
+}
+.sideQuest {
+	background: var(--cream);
+	gap: var(--space-6);
+}
+.sideQuest .selectTrail {
+	margin: 0;
+	display: grid;
+	gap: 5px;
+	font-weight: 800;
+	min-width: 0;
+}
+.selectTrail .picker {
+	width: 100%;
+	min-width: 0;
+	font: 600 1.18rem var(--font-display);
+}
+.findTreasure {
+	display: flex;
+	justify-content: start;
+	padding: var(--space-5) var(--space-6);
+	border: 2px solid #ad7418;
+	background: #ffdd75;
+	text-align: left;
+	gap: var(--space-5);
+	border-radius: var(--radius-control);
+}
+.findTreasure:hover {
+	background: var(--action-primary);
+}
+.findTreasure span span {
+	display: block;
+	font: 700 0.93rem / 1.3 var(--font-body);
+}
+.findTreasure b {
+	font: 600 1.16rem var(--font-display);
+}
+.guideExtras .routeGrid {
+	align-items: stretch;
+}
+.extraList,
+.daily {
+	grid-column: 1 / -1;
+}
+.extraList summary,
+.daily summary {
+	font-weight: 850;
+	cursor: pointer;
+}
+.daily a,
+.photos,
+.extraList a,
+.sideQuest a,
+.loot a {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--tap);
+}

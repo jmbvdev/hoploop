@@ -1,0 +1,25 @@
+.postcardSky {
+	display: flex;
+	align-items: start;
+	justify-content: space-between;
+	height: clamp(110px, 22svh, 185px);
+	background: var(--sky) url("/world.webp") center 60% / cover;
+	padding: var(--space-6);
+	border-bottom: var(--edge);
+}
+.postcardSky img {
+	align-self: end;
+	width: auto;
+	height: 82%;
+	margin-left: 5%;
+}
+
+@media (width > 760px) {
+	.postcardSky {
+		height: clamp(185px, 32dvh, 320px);
+		padding: var(--space-10);
+	}
+	.postcardSky img {
+		height: 78%;
+	}
+}

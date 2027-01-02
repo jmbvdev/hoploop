@@ -40,7 +40,7 @@ flowchart TD
   API --> DB[(SQLite)]
 ```
 
-[App](src/app/App.tsx) restores the language and session. [Workspace](src/app/Workspace.tsx) owns navigation and the selected trip ID. It looks up the current trip in the library, so the itinerary and journal always read from the same saved record.
+[App](src/app/components/App/App.tsx) restores the language and session. [Workspace](src/app/components/Workspace/Workspace.tsx) uses [useNavigation](src/app/hooks/useNavigation.ts) to keep track of the current screen and trip ID. It looks up the current trip in the library, so the itinerary and journal always read from the same saved record.
 
 | Directory | Responsibility |
 | --- | --- |
@@ -52,13 +52,17 @@ flowchart TD
 | [`server`](server) | Validate requests, manage sessions and store versioned trips. The optional model client lives here. |
 | [`scripts`](scripts) and [`tests`](tests) | Prepare offline assets, inspect the demo build and exercise the app from individual rules through browser journeys. |
 
-Features communicate through callbacks in `Workspace`. For example, the itinerary asks to open the journal by ID. It has no dependency on the journal component or PDF library. [Architecture tests](tests/architecture.test.ts) check import direction, cycles and stylesheet references.
+Features communicate through callbacks in `Workspace`. For example, the itinerary asks to open the journal by ID. It has no dependency on the journal component or PDF library. [Architecture tests](tests/architecture.test.ts) check import direction, cycles, component and hook locations, and stylesheet references.
+
+To trace a change, start with the feature that owns the interaction. In [home](src/features/home), [Chooser](src/features/home/components/Chooser/Chooser.tsx) renders the traveler list. Each [TravelerCard](src/features/home/components/TravelerCard) pairs its markup with its CSS. [useTravelerKeyboard](src/features/home/hooks/useTravelerKeyboard.ts) moves focus and selection with the arrow keys, following the number of columns on screen. Home and End jump to the first and last travelers while a card has focus.
+
+The [screen imports](src/app/screens.ts) keep the planner, journal and city itinerary out of the initial render. [LoadingTrail](src/shared/ui/LoadingTrail) appears while a screen loads and stays still when reduced motion is enabled. Components that only use shared controls inherit their styles. Screens with several layouts load shared rules before component-specific rules.
 
 ## How a trip works
 
 ### Plan a city visit
 
-[Destination](src/features/planner/Destination.tsx) combines the illustrated guides with a searchable catalog. [TripQuestions](src/features/planner/TripQuestions.tsx) keeps activity choices by destination and budgets by currency. You can change cities and return without losing those choices.
+[Destination](src/features/planner/components/Destination/Destination.tsx) uses [useDestinationSearch](src/features/planner/hooks/useDestinationSearch.ts) to combine the illustrated guides with a searchable catalog. [TripQuestions](src/features/planner/components/TripQuestions/TripQuestions.tsx) keeps activity choices by destination and budgets by currency. You can change cities and return without losing those choices.
 
 [planStops](src/domain/city/itinerary.ts) scores the activities that fit the time left in each day. It weighs interests and walking distance, and reserves stops for later days. The result is a suggested order. Street directions come from a separate map link.
 
@@ -66,19 +70,19 @@ In the local app, choosing Budapest also gives you access to City Park walks. Th
 
 ### Save and resume
 
-[useTripProgress](src/features/itinerary/useTripProgress.ts) keeps the selected stop separate from the next unvisited stop. Looking back at yesterday’s notes leaves today’s progress intact.
+[useTripProgress](src/features/itinerary/hooks/useTripProgress.ts) keeps the selected stop separate from the next unvisited stop. Looking back at yesterday’s notes leaves today’s progress intact.
 
-[useLibrary](src/features/library/useLibrary.ts) saves changes to the browser. For signed-in local users it also sends the expected trip version to the server. If two copies of a city trip differ only in which stops were visited, [reconciliation](src/domain/library.ts) combines those visits. Conflicting notes pause sync so the traveler can keep both copies or choose the server version.
+[useLibrary](src/features/library/hooks/useLibrary.ts) saves changes to the browser. For signed-in local users it also sends the expected trip version to the server. If two copies of a city trip differ only in which stops were visited, [reconciliation](src/domain/library.ts) combines those visits. Conflicting notes pause sync so the traveler can keep both copies or choose the server version.
 
 ### Export a journal
 
-[Journal](src/features/journal/Journal.tsx) loads the [PDF renderer](src/features/journal/journalPdf.ts) when you request an export. The browser builds the file on the device. It includes private notes, so read it before sharing.
+[Journal](src/features/journal/components/Journal/Journal.tsx) loads the [PDF renderer](src/features/journal/utils/journalPdf.ts) when you request an export. The browser builds the file on the device. It includes private notes, so read it before sharing.
 
 ## Design system
 
 [Tokens](src/styles/tokens.css) define the palette, type scale, spacing, radii, shadows and touch targets. Controls use names tied to their purpose. For example, `--surface-selected` supplies the background for a selected option, while `--action-primary` fills the main action.
 
-[The app stylesheet](src/app/site.css) sets the order for global rules. Screens such as [the planner](src/features/planner/planner.css) and [the itinerary](src/features/itinerary/cityJourney.css) own their responsive layouts. [Shared controls](src/shared/ui) handle details such as picker navigation and dialog dismissal.
+[The app stylesheet](src/app/site.css) sets the order for global rules. Screens such as [the planner](src/features/planner/components/Destination/Destination.css) and [the itinerary](src/features/itinerary/components/Schedule/Schedule.css) own their responsive layouts. [Shared controls](src/shared/ui) handle details such as picker navigation and dialog dismissal.
 
 ## Tools
 

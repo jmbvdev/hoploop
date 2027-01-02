@@ -1,0 +1,28 @@
+.map {
+	padding: 0;
+	overflow: hidden;
+	border: 1px solid var(--ink);
+}
+.map svg {
+	width: 100%;
+	display: block;
+	font:
+		bold 20px "Segoe UI",
+		sans-serif;
+}
+.map svg a:focus-visible circle {
+	stroke: #b03b14;
+	stroke-width: 6;
+}
+.map small {
+	padding: var(--space-6) var(--space-9);
+}
+.parkLabel {
+	fill: #395d44;
+	font-size: 14px;
+}
+@media (max-width: 760px) {
+	.map {
+		margin-top: 0;
+	}
+}

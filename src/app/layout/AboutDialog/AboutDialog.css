@@ -1,0 +1,36 @@
+.footerActions,
+.contactLinks,
+.contactLinks a {
+	display: flex;
+	align-items: center;
+}
+.contactLinks {
+	flex-wrap: wrap;
+}
+.postcardCopy h2 {
+	font-size: 1.85rem;
+}
+.postcardCopy strong {
+	font: 600 1.15rem var(--font-display);
+}
+.contactLinks {
+	margin-top: var(--space-7);
+	border-top: 1px dashed #9ba9ae;
+	padding-top: var(--space-4);
+	gap: 0 var(--space-10);
+}
+.contactLinks a {
+	gap: 5px;
+	min-height: var(--tap);
+	flex-wrap: nowrap;
+}
+
+@media (width > 760px) {
+	.postcardCopy p {
+		margin-block: var(--space-10);
+	}
+	.contactLinks {
+		margin-top: var(--space-12);
+		padding-top: var(--space-8);
+	}
+}

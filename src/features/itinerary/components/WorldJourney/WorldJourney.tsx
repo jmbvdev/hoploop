@@ -1,0 +1,106 @@
+import { StopProgress } from "../StopProgress/StopProgress.tsx";
+import { useLanguage } from "../../../../shared/i18n/hooks/useLanguage.ts";
+import { Avatar } from "../../../../shared/city/Avatar/Avatar.tsx";
+import {
+	destination,
+	searchUrl,
+	type WorldTrip,
+} from "../../../../domain/city/trip.ts";
+import { useTripProgress } from "../../hooks/useTripProgress.ts";
+import { missions } from "../../../../domain/city/content.ts";
+import { Icon } from "../../../../shared/ui/Icon/Icon.tsx";
+
+export function WorldJourney({
+	trip,
+	save,
+	journal,
+}: {
+	trip: WorldTrip;
+	save: (trip: WorldTrip) => void;
+	journal: () => void;
+}) {
+	const { language, t } = useLanguage();
+	const { stops, role, name } = trip;
+	const { index, pick, stop, count, next, update } = useTripProgress(
+		trip,
+		save,
+	);
+	const [title, challenge] = missions[stop.activity];
+	return (
+		<section className="paper worldPlan">
+			<div className="row identity">
+				<Avatar role={role} />
+				<strong>{name || t(role)}</strong>
+				<span>
+					{count}/{stops.length} {t("stops")}
+				</span>
+			</div>
+			<h1>
+				{t("Your day in")} {destination(trip, language)}
+			</h1>
+			<p>
+				{next < 0
+					? t("Adventure complete!")
+					: t("Look up each stop on the map or add a place you already know.")}
+			</p>
+			<button className="readJournal" type="button" onClick={journal}>
+				{t("Travel journal")}
+			</button>
+			<div className="questGrid">
+				<div className="questPath">
+					{stops.map((s, i) => (
+						<button
+							type="button"
+							key={s.activity}
+							aria-pressed={index === i}
+							onClick={() => pick(i)}
+						>
+							<b>{s.done ? "✓" : i + 1}</b>
+							{s.place.trim() || t(missions[s.activity][0])}
+						</button>
+					))}
+				</div>
+				<article className="mission">
+					<small>
+						{t(stop.place.trim() ? "Your choice" : "Suggested stop")}
+					</small>
+					<h2>{t(title)}</h2>
+					<details key={stop.activity}>
+						<summary>{t("Optional challenge")} · 25 XP</summary>
+						<p>{t(challenge)}</p>
+					</details>
+					<a
+						href={searchUrl(trip, stop.place.trim() || t(title), language)}
+						target="_blank"
+						rel="noreferrer"
+					>
+						<Icon name="pin" />
+						{t(
+							stop.place.trim()
+								? "Open in Google Maps"
+								: "Find a place on Google Maps",
+						)}{" "}
+						↗
+					</a>
+					<label>
+						{t("Chosen place (optional)")}
+						<input
+							maxLength={120}
+							readOnly={stop.done}
+							value={stop.place}
+							onChange={(e) => update({ place: e.target.value })}
+						/>
+					</label>
+					<StopProgress
+						stop={stop}
+						update={update}
+						next={next}
+						select={pick}
+						journal={journal}
+					/>
+				</article>
+			</div>
+			<small>{t("Check opening hours and prices before you go.")}</small>
+		</section>
+	);
+}

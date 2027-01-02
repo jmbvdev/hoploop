@@ -1,0 +1,34 @@
+.footerTools h2 {
+	margin-bottom: var(--space-8);
+}
+.footerTools summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-6);
+}
+.footerTools summary::-webkit-details-marker {
+	display: none;
+}
+.footerTools summary svg {
+	width: 17px;
+}
+.footerTools details[open] summary svg {
+	rotate: 45deg;
+}
+.footerTools .erase {
+	color: #992e28;
+}
+.settingsCopy,
+.postcardCopy {
+	padding: var(--sheet-space);
+}
+
+@media (width > 760px) {
+	.footerTools h2 {
+		margin-bottom: 28px;
+	}
+	.footerTools summary {
+		padding-block: var(--space-7);
+	}
+}

@@ -1,0 +1,18 @@
+.budget {
+	padding: var(--space-3) var(--space-10);
+	margin: 0;
+	background: #f8ecd1;
+}
+table {
+	width: 100%;
+	text-align: left;
+	border-spacing: 0;
+	font-size: 0.92rem;
+	margin: var(--space-7) 0;
+}
+td,
+th {
+	border-bottom: 1px solid var(--stroke);
+	padding: 9px var(--space-1);
+	overflow-wrap: anywhere;
+}

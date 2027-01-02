@@ -1,0 +1,10 @@
+.quote {
+	padding: var(--space-7);
+	background: #fff0c1;
+	border-radius: var(--radius-control);
+}
+.budgetNote {
+	font-size: 0.94rem;
+	color: var(--text-secondary);
+	margin-top: var(--space-8);
+}
