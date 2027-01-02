@@ -512,6 +512,12 @@ for (const width of [320, 1366])
 			await expect(
 				page.getByRole("button", { name: "About Hoploop" }),
 			).toBeFocused();
+			await click("Español");
+			await click("Sobre Hoploop");
+			await expect(modal).toContainText("Creé Hoploop");
+			await checkDialogPosition(page);
+			await page.keyboard.press("Escape");
+			await click("English");
 			await click("Choose a destination");
 			await click("Budget");
 			await page.getByLabel(/Total group budget/).fill("90");
