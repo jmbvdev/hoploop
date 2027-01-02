@@ -675,7 +675,7 @@ test("only the chosen traveler bobs and reduced motion stops the animation", asy
 		"animation-name",
 		"traveler-idle",
 	);
-	await hermit.press("Enter");
+	await hermit.press("Space");
 	await expect(explorer.locator("img")).toHaveCSS("animation-name", "none");
 	await expect(hermit.locator("img")).toHaveCSS(
 		"animation-name",
@@ -742,18 +742,15 @@ for (const width of [390, 1280])
 		await expect(traveler("Crafter")).toHaveCSS("outline-style", "none");
 		await expect(traveler("Crafter").locator(".name")).toHaveCSS(
 			"text-decoration-line",
-			"underline",
+			"none",
 		);
 		await page.keyboard.press("Tab");
 		await expect(traveler("Hermit")).toBeFocused();
 		await expect(traveler("Hermit").locator(".name")).toHaveCSS(
-			"text-decoration-line",
-			"underline",
+			"background-color",
+			"rgb(23, 41, 68)",
 		);
-		await expect(traveler("Crafter").locator(".name")).toHaveCSS(
-			"text-decoration-line",
-			"none",
-		);
+		await expect(traveler("Crafter")).toHaveAttribute("aria-pressed", "true");
 		await page.keyboard.press("Shift+Tab");
 		await move("ArrowDown", width === 390 ? "Custom" : "Hermit");
 		await move("ArrowUp", "Crafter");
@@ -772,7 +769,28 @@ for (const width of [390, 1280])
 		await expect(traveler("Custom")).toHaveAttribute("aria-pressed", "true");
 		await traveler("Hermit").press("Space");
 		await expect(traveler("Hermit")).toHaveAttribute("aria-pressed", "true");
+		await move("ArrowLeft", "Crafter");
+		await page.keyboard.press("Enter");
+		await expect(page.getByRole("searchbox")).toBeVisible();
+		await expect(page.locator(".speaker strong")).toHaveText("Crafter");
 	});
+
+test("Enter confirms the initial or tab-focused traveler without a click", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const explorer = page.getByRole("button", { name: "Explorer", exact: true });
+	await expect(explorer).toBeVisible();
+	await page.keyboard.press("Enter");
+	await expect(page.locator(".speaker strong")).toHaveText("Explorer");
+	await page.reload();
+	await expect(explorer).toBeVisible();
+	await page.keyboard.press("ArrowRight");
+	await page.keyboard.press("Tab");
+	await expect(page.getByRole("button", { name: "Hermit" })).toBeFocused();
+	await page.keyboard.press("Enter");
+	await expect(page.locator(".speaker strong")).toHaveText("Hermit");
+});
 
 test.describe("Loading feedback", () => {
 	test.use({ serviceWorkers: "block" });

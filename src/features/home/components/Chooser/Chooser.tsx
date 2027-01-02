@@ -16,7 +16,7 @@ export function Chooser({
 }) {
 	const { t } = useLanguage();
 	const [title, description] = profiles[role];
-	const party = useTravelerKeyboard(role, choose);
+	const party = useTravelerKeyboard(role, choose, next);
 	return (
 		<section className="chooser">
 			<div className="welcome">
