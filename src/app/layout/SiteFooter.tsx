@@ -123,12 +123,12 @@ export function SiteFooter({
 					<h2 id="about-title">{t("About Hoploop")}</h2>
 					<p>
 						{t(
-							"I built Hoploop because my list of saved places never told me where to start or how much I could fit into a day.",
+							"I built Hoploop because I wanted every trip to feel like an adventure. I was looking for a way to plan around my interests, time and budget without spending hours on research.",
 						)}
 					</p>
 					<p>
 						{t(
-							"Pick a traveler, set a budget and follow the route at your own pace. The journal is for the things you couldn’t plan, like the café you found on a detour.",
+							"Once I got there, I wanted to learn the little stories behind each place, follow local tips and keep a journal of everything that happened along the way.",
 						)}
 					</p>
 					<strong>{author}</strong>
