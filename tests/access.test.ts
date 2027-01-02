@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { api } from "../server/api.ts";
 import { Store, token } from "../server/store.ts";
 import { accept, sign } from "../server/billing.ts";
-import { sample } from "../src/travel/brief.ts";
+import { sample } from "../src/domain/park-walk/brief.ts";
 import {
 	create,
 	complete,
@@ -11,7 +11,7 @@ import {
 	mergeOffline,
 	revise,
 	undo,
-} from "../src/travel/adventure.ts";
+} from "../src/domain/park-walk/adventure.ts";
 function client(store: Store) {
 	const handle = api(store, { ai: false });
 	let sid = "";

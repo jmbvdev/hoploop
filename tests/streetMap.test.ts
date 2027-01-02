@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { streetMap, markerPositions } from "../src/world/streetMap.ts";
+import {
+	streetMap,
+	markerPositions,
+} from "../src/features/itinerary/map/streetMap.ts";
 
 test("Street tiles use north-up coordinates and keep crowded stops selectable", () => {
 	const { anchors, tiles } = streetMap(

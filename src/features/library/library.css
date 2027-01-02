@@ -1,0 +1,72 @@
+.countries {
+	max-height: 40svh;
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+.countries button,
+.country,
+.saved {
+	width: 100%;
+	justify-content: space-between;
+	text-align: left;
+	gap: var(--space-6);
+}
+.countries button {
+	background: transparent;
+	border: none;
+	border-radius: 0;
+	border-bottom: 1px solid var(--stroke);
+	padding: var(--space-6);
+}
+.countries span {
+	color: #535e71;
+	font-size: 0.85rem;
+}
+.country {
+	background: #e6f9ee;
+	justify-content: flex-start;
+}
+.country small,
+.saved svg {
+	margin-left: auto;
+}
+.planner form > .primary {
+	width: 100%;
+}
+.guideLink {
+	margin-top: var(--space-12);
+	padding-top: var(--space-9);
+	border-top: 1px solid var(--stroke);
+}
+.saved {
+	margin-top: var(--space-6);
+	justify-content: flex-start;
+}
+.guideLink small {
+	margin-top: var(--space-7);
+}
+
+.savedRow {
+	display: grid;
+	min-width: 0;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	margin-top: var(--space-6);
+	gap: var(--space-4);
+}
+.savedRow .saved {
+	margin: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+	.savedRow {
+		grid-template-columns: minmax(0, 1fr);
+		padding-bottom: var(--space-6);
+		border-bottom: 1px solid var(--stroke);
+	}
+	.savedRow .readJournal {
+		justify-self: end;
+	}
+}

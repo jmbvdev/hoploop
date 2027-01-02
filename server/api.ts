@@ -1,10 +1,10 @@
 import { scrypt, randomBytes, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { z } from "zod";
-import { briefSchema } from "../src/travel/brief.ts";
-import { plan } from "../src/travel/plan.ts";
-import { parseTrip } from "../src/travel/library.ts";
-import { interpret } from "../src/travel/ai.ts";
+import { briefSchema } from "../src/domain/park-walk/brief.ts";
+import { plan } from "../src/domain/park-walk/plan.ts";
+import { parseTrip } from "../src/domain/library.ts";
+import { interpret } from "./interpret.ts";
 import { Problem, type Store, digest, token, utcDay } from "./store.ts";
 import { sign, accept, state } from "./billing.ts";
 const hash = promisify(scrypt);

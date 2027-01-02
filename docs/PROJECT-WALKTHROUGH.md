@@ -1,4 +1,6 @@
-# Walkthrough
+# Hoploop walkthrough
+
+[README](../README.md) · [City trips](#worldwide-itineraries) · [Budapest](#budapest-and-local-accounts) · [Architecture](#boundaries) · [Scheduling](#how-the-planner-works) · [API](#api-contract) · [Tests](#verification)
 
 ## Worldwide itineraries
 
@@ -28,15 +30,17 @@ flowchart LR
   API --> Fixture[Signed billing fixtures]
 ```
 
-The root entry mounts React and registers the worker. App composes the active account and trip. Setup owns editable fields. Journey owns selection, budget and previews. Travel owns facts, money, scheduling and progression. The server validates every request independently. Plain fetch and a narrow sync hook suffice for one library. TanStack Query would add a second cache without resolving conflicting revisions.
+[App](../src/app/App.tsx) scopes saved trips to the active account. [Workspace](../src/app/Workspace.tsx) selects the current screen. [TripLibrary](../src/features/library/TripLibrary.tsx) displays both city itineraries and Budapest walks. Each row opens the trip or its journal by ID.
+
+The city planner keeps the selected stop in React state. [useTripProgress](../src/features/itinerary/useTripProgress.ts) derives the next unvisited stop from the itinerary, so reading an earlier note leaves progress unchanged. [useLibrary](../src/features/library/useLibrary.ts) handles persistence and sync. The server validates incoming trips before saving them.
 
 ### How the planner works
 
-[plan.ts](../src/travel/plan.ts) builds a matrix of local equirectangular distances at 111,195 m per degree times a 1.45 walking detour assumption. Speed is 48/63/76 metres per minute and visit length varies by pace. It explores feasible visit prefixes without repetitions, with 3/4/5 stops per day, starting at the selected park landmark each day. The score rewards class and interest matches, penalizes long transfers, waiting and uneven loading, and discounts outdoor stops in rain mode. Filters enforce hard constraints, protected windows and ticket ceiling. Ordered manual edits replay a specific sequence. The estimate omits the return journey. No mathematical claim about optimal street routes. Enumeration is tractable for seven stops and two days. Larger cities will need clustering and bounded search.
+[plan.ts](../src/domain/park-walk/plan.ts) builds a matrix of local equirectangular distances at 111,195 m per degree times a 1.45 walking detour assumption. Speed is 48/63/76 metres per minute and visit length varies by pace. It explores feasible visit prefixes without repetitions, with 3/4/5 stops per day, starting at the selected park landmark each day. The score rewards class and interest matches, penalizes long transfers, waiting and uneven loading, and discounts outdoor stops in rain mode. Filters enforce hard constraints, protected windows and ticket ceiling. Ordered manual edits replay a specific sequence. The estimate omits the return journey. No mathematical claim about optimal street routes. Enumeration is tractable for seven stops and two days. Larger cities will need clustering and bounded search.
 
 Budapest civil minutes run from 06:00 to 22:00. ISO dates are calendar labels, UTC is used only for weekday and day-difference arithmetic. This avoids browser timezone shifts and both DST transition hours. A late lunch buffer is included for qualifying midday sequences. Budget is in integer euro cents or whole HUF. Full group EUR ticket charges round up per stop. Reserves cover the whole trip or each person as selected. Actual expenses are recorded as group amounts and do not rewrite quoted tickets.
 
-[adventure.ts](../src/travel/adventure.ts) separates up to 50 route revisions from completed IDs, locks, notes and actuals. Each unique manual completion earns 25 XP. Badges unlock at 1, 3 and 5. Changes derive scores again from the same ledger. A duplicate awards nothing. A completion can block undo if its visit would disappear. Server saves use optimistic versions. Compatible offline completions merge by union. Other changes pause for explicit choice or forking. No background tracking.
+[adventure.ts](../src/domain/park-walk/adventure.ts) separates up to 50 route revisions from completed IDs, locks, notes and actuals. Each unique manual completion earns 25 XP. Badges unlock at 1, 3 and 5. Changes derive scores again from the same ledger. A duplicate awards nothing. A completion can block undo if its visit would disappear. Server saves use optimistic versions. Compatible offline completions merge by union. Other changes pause for explicit choice or forking. No background tracking.
 
 ### API contract
 
@@ -47,20 +51,17 @@ POST JSON to the local origin with the HttpOnly SameSite Strict cookie. Successf
 | session, logout, delete | null → current identity, opaque space, remaining credits, admin and sandbox state |
 | register, login | username field named name and password → rotated session. Salted scrypt with random 16-byte salt. |
 | extract | string → validated draft and token usage. Optional loopback process only. No raw text persisted by Hoploop. |
-| generate | key UUID, confirmed [brief](../src/travel/brief.ts), optional invitation → chapters and session. Invalid plans consume no credit. |
+| generate | key UUID, confirmed [brief](../src/domain/park-walk/brief.ts), optional invitation → chapters and session. Invalid plans consume no credit. |
 | list, save | null → private trips, or space, trip and expected version → new version. Version mismatch returns 409. |
 | request | name, email, company, type, linkedin, message and empty website → local pending record. Honeypot and rate limits. |
 | claim, inbox | local bootstrap secret → admin session, or null → pending and reviewed entries. No secret bundled. |
 | approve, reject, revoke | request UUID → optional 256-bit invitation secret. A fragment keeps it out of HTTP request URLs. Only its digest is stored. |
 | simulate, premium | active, canceled, payment_failed or expired → test session. Null → gated feature. Local timestamped HMAC fixtures reject live mode, replayed IDs and invalid signatures. No Stripe endpoint. |
 
-### Verification on Windows
+### Verification
 
-Node 26.15.0. Local check runs Biome lint, strict TypeScript, node:test and Vite. Browser suite uses an isolated SQLite memory database, installed Chrome with sandbox enabled, and reduced motion. No remote CI. See [tests](../tests).
+Run `npm run verify` for the local app. Playwright uses Chrome with sandboxing, reduced motion and an isolated in-memory SQLite database. [The account flows](../tests/flows.spec.ts) cover request review and credit use. [The journey tests](../tests/adventure.spec.ts) cover the Budapest walk and offline recovery.
 
-- PASS locally for lint, typecheck, 11 unit/integration and 7 Playwright cases, and production build. Widths 360/390/820/1366 px, keyboard sample entry, denied location fallback, account save, offline reload, reconnection, journal, ticket changes, invitation and simulated checkout. Browser errors, warnings and HTTP failures are asserted in the main journey suite. Production JS approximately 111 kB gzip.
-- PASS for the checked structure. Empty source baseline to one browser entry, feature folders and separate server, scripts and tests. Static relative-import trace found no cycles or client imports from server. No local model endpoint or admin variable in the built JS. This is a targeted check, not an external audit.
-- PARTIAL for accessibility and performance. No field data, Lighthouse, full keyboard or assistive technology audit, DevTools Issues inspection, physical mobile, Safari, physical microphone, positive GPS or speech-pack verification. Public indexing N/A for loopback.
-- BLOCKED by local-only scope for provider usage measurements, hosted CI, RLS on PostgreSQL, live email, public sharing and real Stripe sandbox integration. Fixtures validate domain behavior only. Browser storage and SQLite are not encrypted. Never enter sensitive data. Local sessions expire in seven days. The browser cache may outlive that session. Delete data before leaving the device.
+For the public build, run `npm run build:demo` followed by `npm run test:demo`. [The browser tests](../tests/public-demo.e2e.ts) exercise keyboard navigation, narrow layouts, translation, maps, journal exports and offline visits. Viewport and touch emulation cover a subset of real device behavior.
 
-Interview prompt: describe why interpreting preferences and charging a generation belong to different boundaries. Then explain what happens when two devices complete different stops offline and one also moves a locked visit.
+Use fictional data. Browser storage and SQLite are unencrypted. Local sessions expire after seven days, and cached data can remain on the device after sign-out.

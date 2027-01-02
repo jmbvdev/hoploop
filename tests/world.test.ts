@@ -8,8 +8,8 @@ import {
 	routes,
 	defaults,
 	searchUrl,
-} from "../src/world/trip.ts";
-import { parseTrip, reconcile } from "../src/travel/library.ts";
+} from "../src/domain/city/trip.ts";
+import { parseTrip, reconcile } from "../src/domain/library.ts";
 
 const trip: WorldTrip = {
 	uid: crypto.randomUUID(),

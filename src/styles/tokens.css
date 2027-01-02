@@ -1,0 +1,70 @@
+:root {
+	/* Palette */
+	--ink: #172944;
+	--muted: #495f72;
+	--paper: #fffef7;
+	--white: #fff;
+	--sky: #bce9ff;
+	--horizon: #eff8ff;
+	--gold: #ffcf42;
+	--gold-light: #ffda50;
+	--mint: #e2f7ec;
+	--cream: #fff1c6;
+	--jade: #086552;
+	--focus: #5739c3;
+	--stroke: #cfdbde;
+
+	/* Semantic colors */
+	--text-primary: var(--ink);
+	--text-secondary: var(--muted);
+	--text-inverse: var(--white);
+	--text-error: #a53618;
+	--surface-control: var(--white);
+	--surface-panel: var(--paper);
+	--surface-selected: var(--jade);
+	--surface-highlight: var(--mint);
+	--action-primary: var(--gold);
+	--action-hover: #ffdf60;
+	--track: #b3d4e5;
+	--border-control: #b2c5d5;
+
+	/* Typography */
+	--font-body: Nunito, sans-serif;
+	--font-display: Fredoka, sans-serif;
+	--text-sm: 0.875rem;
+	--text-base: 1rem;
+	--text-lg: 1.3rem;
+	--text-xl: 1.55rem;
+	--text-2xl: 2rem;
+
+	/* Spacing uses a 2px step. */
+	--space-1: 2px;
+	--space-2: 4px;
+	--space-3: 6px;
+	--space-4: 8px;
+	--space-5: 10px;
+	--space-6: 12px;
+	--space-7: 14px;
+	--space-8: 16px;
+	--space-9: 18px;
+	--space-10: 20px;
+	--space-11: 22px;
+	--space-12: 24px;
+
+	/* Shape and interaction */
+	--radius-xs: 8px;
+	--radius-sm: 10px;
+	--radius-md: 12px;
+	--radius-control: 14px;
+	--radius-lg: 16px;
+	--radius-card: 18px;
+	--radius-panel: 24px;
+	--radius-round: 50%;
+	--edge: 2px solid var(--ink);
+	--shadow-sm: 0 2px var(--ink);
+	--shadow-md: 0 3px var(--ink);
+	--raised: 0 4px var(--ink);
+	--shadow-action: inset 0 3px #fff3a3, inset 0 -4px #f4a731, var(--shadow-md);
+	--tap: 44px;
+	--ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
+}

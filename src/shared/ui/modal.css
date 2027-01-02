@@ -1,0 +1,70 @@
+html:has(dialog[data-sheet]:modal) {
+	overflow: hidden;
+}
+dialog[data-sheet]:modal {
+	position: fixed;
+	inset: auto 0 0;
+	width: 100%;
+	max-width: 100%;
+	max-height: min(91dvh, calc(100dvh - 54px));
+	margin: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	border: var(--edge);
+	border-bottom: 0;
+	border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+	padding: 0 0 env(safe-area-inset-bottom);
+	background: var(--surface-panel);
+	color: var(--text-primary);
+	--sheet-in: 0 100%;
+	--sheet-space: clamp(18px, 5vw, 28px);
+}
+dialog[data-sheet]::backdrop {
+	background: #071831ad;
+}
+dialog[data-sheet].footerTools:modal {
+	padding: var(--sheet-space);
+	padding-bottom: calc(var(--sheet-space) + env(safe-area-inset-bottom));
+}
+.sheetClose {
+	width: var(--tap);
+	flex: none;
+	padding: 0;
+	background: var(--surface-panel);
+	border-radius: var(--radius-round);
+	border: var(--edge);
+}
+.sheetClose:hover {
+	background: var(--surface-highlight);
+}
+@media (width > 760px) {
+	dialog[data-sheet]:modal {
+		inset: 0 0 0 auto;
+		width: clamp(560px, 46vw, 700px);
+		height: 100dvh;
+		max-height: 100dvh;
+		border-width: 0 0 0 2px;
+		border-radius: 0;
+		box-shadow: -8px 0 40px #07183133;
+		--sheet-in: 100% 0;
+		--sheet-space: clamp(32px, 3vw, 48px);
+		font-size: 1.0625rem;
+		line-height: 1.6;
+	}
+	dialog[data-sheet] h2 {
+		font-size: clamp(1.9rem, 2.4vw, 2.3rem);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	dialog[data-sheet]:modal {
+		animation: open-sheet 250ms var(--ease-arrive);
+	}
+	@keyframes open-sheet {
+		from {
+			translate: var(--sheet-in);
+		}
+		to {
+			translate: 0 0;
+		}
+	}
+}

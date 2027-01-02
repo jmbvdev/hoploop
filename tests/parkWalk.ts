@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
-import { create } from "../src/travel/adventure.ts";
-import { sample, type Brief } from "../src/travel/brief.ts";
-import { plan } from "../src/travel/plan.ts";
+import { create } from "../src/domain/park-walk/adventure.ts";
+import { sample, type Brief } from "../src/domain/park-walk/brief.ts";
+import { plan } from "../src/domain/park-walk/plan.ts";
 
 export async function openSavedParkWalk(page: Page) {
 	const brief: Brief = { ...sample, must: ["heroes"] };

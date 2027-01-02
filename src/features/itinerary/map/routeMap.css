@@ -1,0 +1,89 @@
+.mapModes {
+	display: flex;
+	background: var(--surface-highlight);
+	padding: var(--space-2);
+	border-radius: var(--radius-lg);
+}
+.mapModes button {
+	flex: 1;
+	border: 0;
+	padding: var(--space-3);
+}
+.mapModes button[aria-pressed="false"] {
+	background: none;
+}
+.mapCanvas {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+}
+.mapCanvas img,
+.mapCanvas .panorama {
+	position: absolute;
+	z-index: -1;
+	pointer-events: none;
+}
+.mapCanvas .panorama {
+	inset: 0;
+	image-rendering: pixelated;
+}
+.mapCanvas .panorama:after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: #fff2cb36;
+}
+.mapCanvas button {
+	position: relative;
+	box-shadow: var(--shadow-sm);
+}
+.mapCanvas button:has(.chapterArt) {
+	border-radius: var(--radius-control);
+}
+.mapCanvas .chapterArt {
+	width: 36px;
+	border-radius: var(--radius-sm);
+}
+.mapCanvas button:has(.chapterArt) span:last-child {
+	position: absolute;
+	bottom: -1px;
+	right: -1px;
+	background: var(--ink);
+	color: var(--text-inverse);
+	min-width: 21px;
+	padding-inline: 3px;
+	font-size: 14px;
+	line-height: 21px;
+	border-radius: var(--radius-xs);
+}
+.mapCanvas [aria-pressed="true"]:has(.chapterArt) span:last-child {
+	background: var(--action-primary);
+	color: var(--text-primary);
+}
+.mapCanvas [aria-pressed="true"] {
+	outline: 3px solid var(--ink);
+	outline-offset: -3px;
+}
+.mapCanvas button:focus-visible {
+	outline: 4px solid var(--focus);
+}
+.mapCredit {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	background: var(--surface-control);
+	font-size: 0.86rem;
+}
+
+.pinCheck {
+	position: absolute;
+	top: 0;
+	left: 0;
+	background: var(--surface-selected);
+	color: var(--text-inverse);
+	width: 17px;
+	line-height: 17px;
+	border-radius: var(--radius-xs);
+	font-size: 13px;
+}

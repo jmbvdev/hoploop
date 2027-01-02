@@ -1,0 +1,66 @@
+button.picker,
+.pickerList [role="option"] {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-6);
+	min-height: 48px;
+	width: 100%;
+	text-align: left;
+	border-radius: var(--radius-md);
+	padding: var(--space-4) var(--space-6);
+	font-weight: 750;
+	overflow-wrap: anywhere;
+}
+button.picker {
+	border: 1.5px solid #79988f;
+	background: var(--surface-panel);
+	margin-top: var(--space-3);
+	color: var(--text-primary);
+}
+.picker svg {
+	background: var(--surface-highlight);
+	color: var(--jade);
+	width: 30px;
+	height: 30px;
+	border-radius: var(--radius-sm);
+	padding: 5px;
+	flex: none;
+	stroke-width: 3;
+}
+button.picker[aria-expanded="true"] {
+	border-color: var(--jade);
+}
+.picker[aria-expanded="true"] svg {
+	rotate: 180deg;
+}
+.pickerList {
+	position: fixed;
+	z-index: 100;
+	overflow: auto;
+	overscroll-behavior: contain;
+	border: var(--edge);
+	background: var(--surface-panel);
+	border-radius: var(--radius-lg);
+	box-shadow:
+		var(--raised),
+		0 12px 32px #17294429;
+	padding: 5px;
+}
+.pickerList [role="option"] {
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+}
+.pickerList button[aria-selected="true"] {
+	color: var(--jade);
+	background: var(--surface-highlight);
+}
+.pickerList [role="option"] svg {
+	flex: none;
+}
+.pickerList [role="option"]:hover,
+.pickerList button[data-active="true"] {
+	background: var(--surface-selected);
+	color: var(--text-inverse);
+}
